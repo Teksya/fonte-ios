@@ -4,12 +4,14 @@ import FonteKit
 
 /// La nutrition du jour : objectifs calculés depuis le profil et la dernière pesée, journal par repas, eau.
 struct NutritionTab: View {
+    @Environment(AppRouter.self) private var router
     @State private var date = Date.now
     @State private var day: LiveQuery<NutritionDay> = NutritionTab.query(for: Day.key())
     @State private var adding: Meal?
     @State private var manual = false
     @State private var profile = ProfileStore.load()
     @State private var editingProfile = false
+    @State private var showWeek = false
 
     private static func query(for key: String) -> LiveQuery<NutritionDay> {
         LiveQuery(NutritionDay(day: key, entries: [], waterMl: 0)) { db in try NutritionDay.load(key, db) }
@@ -34,6 +36,16 @@ struct NutritionTab: View {
                     }
                 }
                 Section {
+                    HStack {
+                        Label("Protéines rapides", systemImage: "bolt.fill").font(.subheadline).foregroundStyle(.pink)
+                        Spacer()
+                        ForEach([10, 20, 30], id: \.self) { grams in
+                            Button("+\(grams) g") {
+                                attempt { try service.logManual(label: "Protéines", macros: Macros(protein: Double(grams)), meal: Meal.at(.now), day: today.day) }
+                            }
+                            .buttonStyle(.bordered).tint(.pink)
+                        }
+                    }
                     WaterRow(ml: today.waterMl, goalL: needs.waterL,
                              add: { attempt { try service.addWater($0, day: today.day) } },
                              undo: { attempt { try service.undoWater(day: today.day) } })
@@ -50,6 +62,13 @@ struct NutritionTab: View {
                             Spacer()
                             if !entries.isEmpty {
                                 Text("\(Int(entries.reduce(0) { $0 + ($1.kcal ?? 0) })) kcal").monospacedDigit()
+                            }
+                            Menu {
+                                Button { attempt { try service.copyMeal(meal, from: previousDay(today.day), to: today.day) } } label: {
+                                    Label("Recopier celui de la veille", systemImage: "doc.on.doc")
+                                }
+                            } label: {
+                                Image(systemName: "ellipsis.circle")
                             }
                         }
                     }
@@ -72,11 +91,23 @@ struct NutritionTab: View {
                     Button { shift(1) } label: { Image(systemName: "chevron.right") }.disabled(Calendar.current.isDateInToday(date))
                 }
                 ToolbarItemGroup(placement: .topBarTrailing) {
+                    Button { showWeek = true } label: { Image(systemName: "chart.bar") }
                     Button { manual = true } label: { Image(systemName: "square.and.pencil") }
                     Button { editingProfile = true } label: { Image(systemName: "slider.horizontal.3") }
                 }
             }
             .sheet(item: $adding) { meal in FoodSearchView(meal: meal, day: today.day) }
+            .sheet(isPresented: $showWeek) { NutritionWeekView(profile: profile) }
+            .onChange(of: day.value) { _, _ in Task { await ReminderService.refresh() } }
+            .onChange(of: router.mealToLog) { _, meal in
+                guard let meal else { return }
+                if !Calendar.current.isDateInToday(date) { date = .now; day = Self.query(for: Day.key()) }
+                adding = meal
+                router.mealToLog = nil
+            }
+            .onAppear {
+                if let meal = router.mealToLog { adding = meal; router.mealToLog = nil }
+            }
             .sheet(isPresented: $manual) { ManualEntryView(day: today.day).presentationDetents([.medium, .large]) }
             .sheet(isPresented: $editingProfile, onDismiss: { profile = ProfileStore.load() }) {
                 NavigationStack {
@@ -85,6 +116,10 @@ struct NutritionTab: View {
                 }
             }
         }
+    }
+
+    private func previousDay(_ key: String) -> String {
+        Day.key(Calendar.current.date(byAdding: .day, value: -1, to: Day.date(key) ?? .now) ?? .now)
     }
 
     private func shift(_ days: Int) {

@@ -70,6 +70,51 @@ struct NutritionService {
         try database.writer.write { db in try copy.insert(db) }
     }
 
+    /// Recopie un repas d'un autre jour (le petit-déj d'hier, souvent le même).
+    func copyMeal(_ meal: Meal, from source: String, to day: String) throws {
+        try database.writer.write { db in
+            let entries = try FoodEntry.filter(sql: "day = ? AND meal = ?", arguments: [source, meal.rawValue]).fetchAll(db)
+            for entry in entries {
+                var copy = entry
+                copy.id = nil
+                copy.uuid = UUID()
+                copy.day = day
+                copy.createdAt = .now
+                try copy.insert(db)
+            }
+        }
+    }
+
+    /// Un aliment à soi (étiquette d'un produit, plat maison), valeurs pour 100 g.
+    func saveCustomFood(name: String, per100: Macros) throws {
+        var food = Food(ref: "mine:\(UUID().uuidString)", name: name, search: Foods.searchable(name), group: "Mes aliments",
+                        kcal: per100.kcal, protein: per100.protein, carbs: per100.carbs, fat: per100.fat, isFavorite: true)
+        try database.writer.write { db in try food.insert(db) }
+    }
+
+    /// Les totaux des derniers jours, et les pesées, pour la vue semaine et la dépense réelle.
+    func history(days: Int) throws -> (intakes: [DailyIntake], totals: [String: Macros], weighIns: [WeighIn]) {
+        try database.writer.read { db in
+            let since = Day.key(Date.now.addingTimeInterval(-Double(days) * 86_400))
+            let rows = try Row.fetchAll(db, sql: """
+                SELECT day, SUM(COALESCE(kcal, 0)) AS kcal, SUM(COALESCE(protein, 0)) AS protein,
+                       SUM(COALESCE(carbs, 0)) AS carbs, SUM(COALESCE(fat, 0)) AS fat
+                FROM foodEntry WHERE day >= ? GROUP BY day
+                """, arguments: [since])
+            var totals: [String: Macros] = [:]
+            var intakes: [DailyIntake] = []
+            for row in rows {
+                let key: String = row["day"]
+                let macros = Macros(kcal: row["kcal"], protein: row["protein"], carbs: row["carbs"], fat: row["fat"])
+                totals[key] = macros
+                if let date = Day.date(key) { intakes.append(DailyIntake(day: date, kcal: macros.kcal)) }
+            }
+            let weighIns = try BodyMetric.filter(sql: "weightKg IS NOT NULL AND date >= ?", arguments: [Date.now.addingTimeInterval(-Double(days + 14) * 86_400)])
+                .fetchAll(db).map { WeighIn(date: $0.date, kg: $0.weightKg!) }
+            return (intakes, totals, weighIns)
+        }
+    }
+
     func delete(_ entry: FoodEntry) throws {
         _ = try database.writer.write { db in try entry.delete(db) }
     }

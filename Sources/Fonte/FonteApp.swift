@@ -1,8 +1,10 @@
 import SwiftUI
+import UserNotifications
 import FonteKit
 
 @main
 struct FonteApp: App {
+    @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @State private var restTimer = RestTimer()
     @State private var health = HealthService()
 
@@ -15,26 +17,96 @@ struct FonteApp: App {
             RootView()
                 .environment(restTimer)
                 .environment(health)
+                .environment(AppRouter.shared)
                 .task { await RestTimer.requestPermission() }
         }
     }
 }
 
+enum AppTab: Hashable {
+    case session, nutrition, progress, history, me
+}
+
+/// Où aller quand on touche une notification (noter un repas, se peser, démarrer la séance).
+@MainActor
+@Observable
+final class AppRouter {
+    static let shared = AppRouter()
+    var tab: AppTab = .session
+    var mealToLog: Meal?
+    var addWeight = false
+}
+
 struct RootView: View {
     @AppStorage("onboarded") private var onboarded = false
+    @Environment(\.scenePhase) private var scenePhase
+    @Environment(AppRouter.self) private var router
 
     var body: some View {
-        if onboarded {
-            TabView {
-                Tab("Séance", systemImage: "figure.strengthtraining.traditional") { SessionTab() }
-                Tab("Nutrition", systemImage: "fork.knife") { NutritionTab() }
-                Tab("Progrès", systemImage: "chart.line.uptrend.xyaxis") { ProgressTab() }
-                Tab("Historique", systemImage: "clock.arrow.circlepath") { HistoryView() }
-                Tab("Moi", systemImage: "person.crop.circle") { MeTab() }
+        @Bindable var router = router
+        Group {
+            if onboarded {
+                TabView(selection: $router.tab) {
+                    Tab("Séance", systemImage: "figure.strengthtraining.traditional", value: AppTab.session) { SessionTab() }
+                    Tab("Nutrition", systemImage: "fork.knife", value: AppTab.nutrition) { NutritionTab() }
+                    Tab("Progrès", systemImage: "chart.line.uptrend.xyaxis", value: AppTab.progress) { ProgressTab() }
+                    Tab("Historique", systemImage: "clock.arrow.circlepath", value: AppTab.history) { HistoryView() }
+                    Tab("Moi", systemImage: "person.crop.circle", value: AppTab.me) { MeTab() }
+                }
+                .tint(.orange)
+            } else {
+                OnboardingView { onboarded = true }
             }
-            .tint(.orange)
-        } else {
-            OnboardingView { onboarded = true }
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase != .inactive { Task { await ReminderService.refresh() } }
+        }
+    }
+}
+
+final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDelegate {
+    func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
+        UNUserNotificationCenter.current().delegate = self
+        ReminderService.registerCategories()
+        return true
+    }
+
+    /// App ouverte : on montre quand même la bannière (fin de repos, rappels).
+    func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification) async -> UNNotificationPresentationOptions {
+        [.banner, .sound, .list]
+    }
+
+    func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
+        let content = response.notification.request.content
+        let action = response.actionIdentifier
+        let userInfo = content.userInfo
+        let meal = (userInfo["meal"] as? String).flatMap(Meal.init(rawValue:))
+        switch action {
+        case ReminderAction.water250, ReminderAction.water500, ReminderAction.protein20:
+            await ReminderService.handleBackground(action: action, userInfo: userInfo)
+        case ReminderAction.startWorkout:
+            await MainActor.run {
+                let next = try? AppDatabase.shared.writer.read { db in try Queries.nextRoutineId(db) }
+                attempt { try WorkoutService().start(routineId: next ?? nil) }
+                AppRouter.shared.tab = .session
+            }
+        default:
+            // Toucher la notification, ou « Noter » : on ouvre au bon endroit.
+            await MainActor.run {
+                switch content.categoryIdentifier {
+                case "MEAL", "PROTEIN":
+                    AppRouter.shared.tab = .nutrition
+                    AppRouter.shared.mealToLog = meal ?? Meal.at(.now)
+                case "WATER":
+                    AppRouter.shared.tab = .nutrition
+                case "WEIGH":
+                    AppRouter.shared.tab = .me
+                    AppRouter.shared.addWeight = true
+                case "TRAINING":
+                    AppRouter.shared.tab = .session
+                default: break
+                }
+            }
         }
     }
 }

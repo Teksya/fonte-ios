@@ -146,3 +146,31 @@ import Testing
         #expect(OpenFoodFactsProduct.url(barcode: "123") == nil)
     }
 }
+
+@Suite struct AdaptiveTests {
+    let now = Date(timeIntervalSince1970: 1_800_000_000)
+    func day(_ n: Int) -> Date { now.addingTimeInterval(-Double(n) * 86_400) }
+
+    @Test func stableWeightMeansMaintenanceIsWhatYouEat() {
+        let intakes = (0..<21).map { DailyIntake(day: day($0), kcal: 2500) }
+        let weighIns = (0..<35).map { WeighIn(date: day($0), kg: 80) }
+        let estimate = Adaptive.estimate(intakes: intakes, weighIns: weighIns, now: now)
+        #expect(estimate?.maintenance == 2500)
+        #expect(estimate?.weeklyChange == 0)
+    }
+
+    @Test func losingWeightMeansMaintenanceIsHigher() {
+        // 0,5 kg par semaine de perte en mangeant 2000 : maintien ≈ 2000 + 550.
+        let intakes = (0..<21).map { DailyIntake(day: day($0), kcal: 2000) }
+        let weighIns = (0..<60).map { WeighIn(date: day($0), kg: 80 + Double($0) * 0.5 / 7) }
+        let estimate = Adaptive.estimate(intakes: intakes, weighIns: weighIns, now: now)
+        #expect(estimate != nil)
+        #expect((estimate?.maintenance ?? 0) > 2400)
+        #expect((estimate?.maintenance ?? 0) < 2700)
+    }
+
+    @Test func notEnoughData() {
+        let intakes = (0..<5).map { DailyIntake(day: day($0), kcal: 2000) }
+        #expect(Adaptive.estimate(intakes: intakes, weighIns: [], now: now) == nil)
+    }
+}

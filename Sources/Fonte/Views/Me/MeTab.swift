@@ -6,6 +6,7 @@ import FonteKit
 /// Moi : le poids et les mensurations (avec Apple Santé), le profil, la montre.
 struct MeTab: View {
     @Environment(HealthService.self) private var health
+    @Environment(AppRouter.self) private var router
     @State private var metrics = LiveQuery<[BodyMetric]>([]) { db in
         try BodyMetric.order(sql: "date DESC").fetchAll(db)
     }
@@ -66,6 +67,7 @@ struct MeTab: View {
                     } label: {
                         LabeledContent("Objectif", value: profile.goal?.label ?? "À choisir")
                     }
+                    NavigationLink { RemindersView() } label: { Label("Rappels", systemImage: "bell.badge") }
                 }
                 Section {
                     if health.isAuthorized {
@@ -86,6 +88,9 @@ struct MeTab: View {
             .navigationTitle("Moi")
             .toolbar { Button { adding = true } label: { Image(systemName: "plus") } }
             .sheet(isPresented: $adding) { MetricEditor(lastWeight: weights.last?.value).presentationDetents([.medium]) }
+            .onChange(of: router.addWeight, initial: true) { _, open in
+                if open { adding = true; router.addWeight = false }
+            }
         }
     }
 }

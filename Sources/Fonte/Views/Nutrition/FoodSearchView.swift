@@ -15,6 +15,7 @@ struct FoodSearchView: View {
     @State private var chosen: Food?
     @State private var scanning = false
     @State private var scanMessage: String?
+    @State private var creatingFood = false
 
     var body: some View {
         NavigationStack {
@@ -54,6 +55,9 @@ struct FoodSearchView: View {
                     }
                 }
                 if let scanMessage { Section { Text(scanMessage).foregroundStyle(.secondary) } }
+                Section {
+                    Button { creatingFood = true } label: { Label("Créer un aliment (étiquette, plat maison)", systemImage: "plus.square.on.square") }
+                }
             }
             .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always), prompt: "Poulet, riz, skyr…")
             .navigationTitle(meal.label)
@@ -68,6 +72,9 @@ struct FoodSearchView: View {
             .task(id: search) { await load() }
             .sheet(item: $chosen) { food in
                 FoodAmountView(food: food, meal: meal, day: day) { dismiss() }.presentationDetents([.medium, .large])
+            }
+            .sheet(isPresented: $creatingFood, onDismiss: { Task { await load() } }) {
+                CustomFoodView(initialName: search).presentationDetents([.medium, .large])
             }
             .fullScreenCover(isPresented: $scanning) {
                 BarcodeScanner { code in
@@ -213,6 +220,58 @@ struct BarcodeScanner: UIViewControllerRepresentable {
                     found(value)
                     return
                 }
+            }
+        }
+    }
+}
+
+/// Un aliment à soi : on recopie l'étiquette (valeurs pour 100 g). Il arrive dans les favoris.
+struct CustomFoodView: View {
+    @Environment(\.dismiss) private var dismiss
+    var initialName: String = ""
+    @State private var name = ""
+    @State private var kcal: Double?
+    @State private var protein: Double?
+    @State private var carbs: Double?
+    @State private var fat: Double?
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                TextField("Nom (ex. Skyr nature Siggi's)", text: $name)
+                Section {
+                    field("Calories", $kcal, "kcal")
+                    field("Protéines", $protein, "g")
+                    field("Glucides", $carbs, "g")
+                    field("Lipides", $fat, "g")
+                } header: {
+                    Text("Pour 100 g")
+                } footer: {
+                    Text("Recopie le tableau de l'étiquette, colonne « pour 100 g ».")
+                }
+            }
+            .navigationTitle("Nouvel aliment")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Annuler") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Enregistrer") {
+                        let per100 = Macros(kcal: kcal ?? 0, protein: protein ?? 0, carbs: carbs ?? 0, fat: fat ?? 0)
+                        attempt { try NutritionService().saveCustomFood(name: name.trimmingCharacters(in: .whitespaces), per100: per100) }
+                        dismiss()
+                    }
+                    .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty || kcal == nil)
+                }
+            }
+            .onAppear { if name.isEmpty { name = initialName } }
+        }
+    }
+
+    private func field(_ label: String, _ value: Binding<Double?>, _ unit: String) -> some View {
+        LabeledContent(label) {
+            HStack {
+                TextField("0", value: value, format: .number).keyboardType(.decimalPad).multilineTextAlignment(.trailing)
+                Text(unit).foregroundStyle(.secondary)
             }
         }
     }

@@ -1,6 +1,6 @@
 # Fonte iOS
 
-L'app iPhone native de [Fonte](https://github.com/Teksya/fonte), en SwiftUI. Elle marche **d'abord sans serveur** : tout est enregistré sur le téléphone (SwiftData). La synchro avec le serveur Fonte (compte, coach IA, site) viendra ensuite. Le plan complet est dans [docs/FONCTIONNALITES.md](docs/FONCTIONNALITES.md).
+L'app iPhone native de [Fonte](https://github.com/Teksya/fonte), en SwiftUI. Elle marche **d'abord sans serveur** : tout est enregistré sur le téléphone (SQLite, avec GRDB ; SwiftData ne compile pas hors de Xcode). La synchro avec le serveur Fonte (compte, coach IA, site) viendra ensuite. Le plan complet est dans [docs/FONCTIONNALITES.md](docs/FONCTIONNALITES.md).
 
 ## Ce qui est fait (phase 1)
 
@@ -24,6 +24,37 @@ L'app iPhone native de [Fonte](https://github.com/Teksya/fonte), en SwiftUI. Ell
   - pour chaque exercice : la courbe du 1RM estimé, les records (1RM, charge max, meilleure série, charge max par nombre de reps) et les dernières séances.
 - **Corps** : les pesées et le tour de taille, avec une courbe de tendance sur 7 jours.
 - **Exercices** : le catalogue de Fonte avec photos et consignes. On peut créer ses propres exercices, avec une note épinglée.
+
+## Ajouté ensuite
+
+- **Nutrition** :
+  - les besoins du jour (calories, protéines, glucides, lipides, eau), calculés depuis le profil et la dernière pesée ;
+  - le journal par repas ;
+  - la recherche dans Ciqual (3 400 aliments, livrés avec l'app, hors ligne) ;
+  - les portions habituelles (1 œuf, 1 pot…), les récents, les favoris ;
+  - le **scan du code-barres** (Open Food Facts) ;
+  - la saisie libre et l'eau.
+- **Apple Santé** :
+  - la fréquence cardiaque de la montre, en direct pendant la séance puis pour chaque série et la séance entière (moyenne, max) ;
+  - les pas, les calories actives et la FC au repos du jour ;
+  - les pesées dans les deux sens ;
+  - chaque séance enregistrée en « Musculation », sans doublon si la montre en a déjà enregistré une.
+- **Apple Watch** : la Live Activity du repos s'affiche dans la Smart Stack de la montre (watchOS 11 et plus), dans un format adapté. Une vraie app montre demandera un build sur Mac (Codemagic), tant que xtool ne sait pas la faire.
+
+## Rappels et nutrition complète
+
+- **Rappels** (Moi › Rappels), tous réglables :
+  - **repas** à 7 h 30, 13 h et 19 h (collation à 16 h 30, désactivée au départ). Pas de rappel si le repas est déjà noté, et « Noter » ouvre directement le bon repas ;
+  - **protéines du soir** (20 h 30), seulement s'il en manque au moins 20 g, avec « +20 g » depuis la notification ;
+  - **eau** toutes les 2 heures jusqu'à l'objectif, avec +25 cl ou +50 cl sans ouvrir l'app ;
+  - **pesée du matin** ;
+  - **séance du jour**, les jours choisis, avec « Démarrer » depuis la notification.
+- **Nutrition** :
+  - protéines rapides (+10, +20, +30 g) ;
+  - recopier le repas de la veille ;
+  - aliments à soi (étiquette pour 100 g) ;
+  - **vue semaine** : calories et protéines face aux objectifs ;
+  - **dépense réelle** : ce que tu manges, corrigé par la tendance de ton poids sur 3 semaines.
 
 ## Structure
 
