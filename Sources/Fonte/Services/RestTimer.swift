@@ -61,7 +61,7 @@ final class RestTimer {
     func skip() {
         endsAt = nil
         tickTask?.cancel()
-        RestSound.stop()
+        RestSound.stopBeeps()
         UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [Self.notificationID])
         if let activity {
             var state = activity.content.state
@@ -90,7 +90,7 @@ final class RestTimer {
     func stop() {
         endsAt = nil
         tickTask?.cancel()
-        RestSound.stop()
+        RestSound.stopBeeps()
         UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [Self.notificationID])
         endActivity()
     }
@@ -98,6 +98,8 @@ final class RestTimer {
     /// Fin de séance : plus de minuteur ni de Live Activity.
     func endAll() {
         stop()
+        // Plus de séance : on rend le son (et la main à la musique), l'app peut s'endormir.
+        RestSound.stop()
         for activity in Activity<RestActivityAttributes>.activities {
             Task { await activity.end(nil, dismissalPolicy: .immediate) }
         }
@@ -138,12 +140,17 @@ final class RestTimer {
             guard let self else { return }
             if beeps {
                 await Self.sleep(until: endsAt.addingTimeInterval(-Self.beepLead - 0.5))
-                // Encore à l'heure : l'app sonne elle-même, la notification passe sans son (pas de bips en double).
+                // Encore à l'heure et le son tient : l'app sonne elle-même, la notification passe sans son (pas de bips
+                // en double). Sinon (son coupé par un appel, Siri…), la notification garde ses bips.
                 guard !Task.isCancelled, self.endsAt == endsAt else { return }
-                if endsAt.timeIntervalSinceNow > Self.beepLead + 0.2 { self.silenceNotification() }
+                if !RestSound.isHolding { RestSound.hold() }
+                if endsAt.timeIntervalSinceNow > Self.beepLead + 0.2, RestSound.isHolding { self.silenceNotification() }
                 await Self.sleep(until: endsAt.addingTimeInterval(-Self.beepLead))
                 guard !Task.isCancelled, self.endsAt == endsAt else { return }
-                if endsAt.timeIntervalSinceNow > Self.beepLead - 0.5 { RestSound.play() }
+                if endsAt.timeIntervalSinceNow > Self.beepLead - 0.5, !RestSound.play() {
+                    // Le son n'a pas pu partir : la notification resonne avec les bips.
+                    self.restoreNotificationSound()
+                }
             }
             await Self.sleep(until: endsAt)
             guard !Task.isCancelled, self.endsAt == endsAt else { return }
@@ -153,13 +160,27 @@ final class RestTimer {
                 Task { await activity.update(ActivityContent(state: activity.content.state, staleDate: nil)) }
             }
             try? await Task.sleep(for: .seconds(1))
-            if self.endsAt == nil { RestSound.stop() }
+            if self.endsAt == nil { RestSound.stopBeeps() }
         }
     }
 
     private static func sleep(until date: Date) async {
         let wait = date.timeIntervalSinceNow
         if wait > 0 { try? await Task.sleep(for: .seconds(wait)) }
+    }
+
+    /// Les bips n'ont pas pu être joués par l'app : la notification sonne tout de suite, avec le son par défaut
+    /// (le fichier des bips commence 3 s avant la fin, il serait en retard).
+    private func restoreNotificationSound() {
+        let content = UNMutableNotificationContent()
+        content.title = "Repos terminé"
+        content.body = lastNext.isEmpty ? "À toi." : "Série suivante : \(lastNext)"
+        content.interruptionLevel = .active
+        content.sound = .default
+        let trigger = UNTimeIntervalNotificationTrigger(timeInterval: max(1, (endsAt ?? .now).timeIntervalSinceNow), repeats: false)
+        let center = UNUserNotificationCenter.current()
+        center.removePendingNotificationRequests(withIdentifiers: [Self.notificationID])
+        center.add(UNNotificationRequest(identifier: Self.notificationID, content: content, trigger: trigger))
     }
 
     /// La même notification, à la fin du repos et sans son : l'app éveillée joue les bips elle-même.
@@ -196,34 +217,58 @@ final class RestTimer {
 }
 
 /// Le son de fin de repos. Il se mélange à la musique, et sonne même en mode silencieux.
+///
+/// Pour que les bips partent à l'heure écran verrouillé, l'app doit rester éveillée : un son muet tourne en boucle
+/// (mode audio d'arrière-plan) du premier repos à la fin de la séance. Il ne s'arrête plus entre deux repos :
+/// sinon iOS endort l'app, et une série cochée depuis la montre ou la Live Activity (app en arrière-plan) ne peut plus
+/// relancer le son. Un appel, Siri ou une alarme coupent ce son : il repart tout seul après.
 @MainActor
 enum RestSound {
     private static var player: AVAudioPlayer?
     private static var keepAlive: AVAudioPlayer?
+    private static var observers: [NSObjectProtocol] = []
+    /// Une séance est en cours : le son muet doit tourner (relancé après une coupure).
+    private static var wanted = false
     private static var url: URL? { Bundle.main.url(forResource: "rest-end", withExtension: "wav") }
 
-    private static func activate() {
+    /// Le son muet tourne : l'app est éveillée et peut jouer les bips.
+    static var isHolding: Bool { keepAlive?.isPlaying == true }
+
+    @discardableResult
+    private static func activate() -> Bool {
         let session = AVAudioSession.sharedInstance()
-        try? session.setCategory(.playback, options: [.mixWithOthers])
-        try? session.setActive(true)
+        do {
+            try session.setCategory(.playback, options: [.mixWithOthers])
+            try session.setActive(true)
+            return true
+        } catch {
+            print("Fonte : son indisponible :", error)
+            return false
+        }
     }
 
-    /// Pendant le repos : le même son en boucle, à volume nul. Avec le mode audio d'arrière-plan (Info.plist),
-    /// iOS n'endort pas l'app écran verrouillé, et elle peut jouer les bips à l'heure.
+    /// Lance (ou relance) le son muet qui garde l'app éveillée.
     static func hold() {
-        guard keepAlive == nil, let url else { return }
-        activate()
+        guard RestTimer.beepsEnabled, let url else { return }
+        wanted = true
+        observeInterruptions()
+        if let keepAlive {
+            if !keepAlive.isPlaying, activate() { keepAlive.play() }
+            return
+        }
+        guard activate() else { return }
         keepAlive = try? AVAudioPlayer(contentsOf: url)
         keepAlive?.volume = 0
         keepAlive?.numberOfLoops = -1
         keepAlive?.play()
     }
 
-    static func play() {
-        guard let url else { return }
-        activate()
-        player = try? AVAudioPlayer(contentsOf: url)
-        player?.play()
+    /// Joue les bips. Renvoie faux si le son n'a pas pu partir.
+    @discardableResult
+    static func play() -> Bool {
+        guard let url, activate(), let sound = try? AVAudioPlayer(contentsOf: url) else { return false }
+        player = sound
+        let started = sound.play()
         // « Écouter » dans les réglages : on rend la main à la musique après les bips.
         if keepAlive == nil {
             Task {
@@ -231,14 +276,46 @@ enum RestSound {
                 if keepAlive == nil, player?.isPlaying != true { stop() }
             }
         }
+        return started
     }
 
+    /// Coupe les bips, mais garde l'app éveillée pour la suite de la séance.
+    static func stopBeeps() {
+        player?.stop()
+        player = nil
+    }
+
+    /// Fin de séance : tout s'arrête, la musique reprend son volume normal.
     static func stop() {
+        wanted = false
         guard player != nil || keepAlive != nil else { return }
         player?.stop()
         keepAlive?.stop()
         player = nil
         keepAlive = nil
         try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+    }
+
+    /// Après un appel, Siri ou une alarme, iOS coupe notre son : on le relance, sinon l'app s'endort et se tait.
+    private static func observeInterruptions() {
+        guard observers.isEmpty else { return }
+        let center = NotificationCenter.default
+        observers.append(center.addObserver(forName: AVAudioSession.interruptionNotification, object: nil, queue: .main) { note in
+            let raw = note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt
+            guard raw.flatMap(AVAudioSession.InterruptionType.init(rawValue:)) == .ended else { return }
+            MainActor.assumeIsolated { resume() }
+        })
+        observers.append(center.addObserver(forName: AVAudioSession.mediaServicesWereResetNotification, object: nil, queue: .main) { _ in
+            MainActor.assumeIsolated {
+                keepAlive = nil
+                player = nil
+                resume()
+            }
+        })
+    }
+
+    private static func resume() {
+        guard wanted else { return }
+        hold()
     }
 }
