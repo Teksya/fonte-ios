@@ -14,6 +14,10 @@ struct NutritionTab: View {
     @State private var showWeek = false
     @AppStorage("aiFeatures") private var aiFeatures = true
     @State private var estimating = false
+    @State private var editing: FoodEntry?
+    @State private var copyingMeals: Set<Meal>?
+    @State private var quickProtein = false
+    @State private var showNeeds = false
 
     private static func query(for key: String) -> LiveQuery<NutritionDay> {
         LiveQuery(NutritionDay(day: key, entries: [], waterMl: 0)) { db in try NutritionDay.load(key, db) }
@@ -29,7 +33,7 @@ struct NutritionTab: View {
         NavigationStack {
             List {
                 Section {
-                    DayHeader(totals: totals, needs: needs).cardRow()
+                    DayHeader(totals: totals, needs: needs, explain: { showNeeds = true }).cardRow()
                     if !needs.missing.isEmpty {
                         Button { editingProfile = true } label: {
                             Label("Pour calculer tes calories, il manque \(needs.missing.joined(separator: ", ")).", systemImage: "exclamationmark.circle")
@@ -43,10 +47,18 @@ struct NutritionTab: View {
                         HStack(spacing: 8) {
                             ForEach([10, 20, 30], id: \.self) { grams in
                                 Button {
-                                    attempt { try service.logManual(label: "Protéines", macros: Macros(protein: Double(grams)), meal: Meal.at(.now), day: today.day) }
+                                    attempt { try service.logProtein(grams: grams, label: nil, meal: Meal.at(.now), day: today.day) }
                                 } label: {
                                     Text("+\(grams) g").monospacedDigit().frame(maxWidth: .infinity)
                                 }
+                            }
+                            // Une autre quantité, avec un nom (« Shaker »).
+                            Button { quickProtein = true } label: { Image(systemName: "ellipsis") }
+                                .accessibilityLabel("Autre quantité, avec un nom")
+                            // Annuler tout de suite un ajout rapide tapé par erreur (la dernière ligne est une ligne de protéines seules).
+                            if let last = today.entries.last, Self.isQuickProtein(last) {
+                                Button { attempt { try service.undoLastEntry(day: today.day) } } label: { Image(systemName: "arrow.uturn.backward") }
+                                    .accessibilityLabel("Annuler le dernier ajout de protéines")
                             }
                         }
                         .buttonStyle(.bordered)
@@ -61,8 +73,7 @@ struct NutritionTab: View {
                 ForEach(Meal.allCases) { meal in
                     let entries = today.entries(for: meal)
                     Section {
-                        ForEach(entries) { entry in EntryRow(entry: entry) }
-                            .onDelete { offsets in for index in offsets { attempt { try service.delete(entries[index]) } } }
+                        ForEach(entries) { entry in entryRow(entry) }
                         Button { adding = meal } label: { Label("Ajouter", systemImage: "plus") }.font(.subheadline)
                     } header: {
                         HStack {
@@ -75,6 +86,9 @@ struct NutritionTab: View {
                                 Button { attempt { try service.copyMeal(meal, from: previousDay(today.day), to: today.day) } } label: {
                                     Label("Recopier celui de la veille", systemImage: "doc.on.doc")
                                 }
+                                Button { copyingMeals = [meal] } label: {
+                                    Label("Recopier celui d'un autre jour", systemImage: "calendar")
+                                }
                             } label: {
                                 Image(systemName: "ellipsis.circle")
                             }
@@ -83,11 +97,12 @@ struct NutritionTab: View {
                 }
                 if !today.unsorted.isEmpty {
                     Section("Autres") {
-                        ForEach(today.unsorted) { entry in EntryRow(entry: entry) }
-                            .onDelete { offsets in for index in offsets { attempt { try service.delete(today.unsorted[index]) } } }
+                        ForEach(today.unsorted) { entry in entryRow(entry) }
                     }
                 }
                 Section {
+                    Button { copyingMeals = [] } label: { Label("Copier un jour", systemImage: "doc.on.doc") }
+                    Button { showNeeds = true } label: { Label("Le calcul de tes besoins", systemImage: "function") }
                     NavigationLink { RecipesView() } label: { Label("Mes recettes", systemImage: "frying.pan") }
                     NavigationLink { MyFoodsView() } label: { Label("Mes aliments", systemImage: "carrot") }
                     NavigationLink { NutritionGuideView() } label: { Label("Guide nutrition", systemImage: "book") }
@@ -116,6 +131,14 @@ struct NutritionTab: View {
             .sheet(item: $adding) { meal in FoodSearchView(meal: meal, day: today.day) }
             .sheet(isPresented: $showWeek) { NutritionWeekView(profile: profile) }
             .sheet(isPresented: $estimating) { EstimateMealView(meal: Meal.at(.now), day: today.day) }
+            .sheet(item: $editing) { entry in FoodEntryEditor(entry: entry) }
+            .sheet(isPresented: Binding(get: { copyingMeals != nil }, set: { if !$0 { copyingMeals = nil } })) {
+                CopyDayView(target: today.day, meals: copyingMeals ?? [])
+            }
+            .sheet(isPresented: $quickProtein) {
+                QuickProteinView(day: today, goal: needs.protein).presentationDetents([.medium, .large])
+            }
+            .sheet(isPresented: $showNeeds, onDismiss: { profile = ProfileStore.load() }) { NeedsView(weightKg: today.weight) }
             .onChange(of: day.value) { _, _ in Task { await ReminderService.refresh() } }
             .onChange(of: router.mealToLog) { _, meal in
                 guard let meal else { return }
@@ -136,6 +159,21 @@ struct NutritionTab: View {
         }
     }
 
+    /// Une ligne du journal : toucher pour la corriger, glisser pour la corriger ou la retirer.
+    private func entryRow(_ entry: FoodEntry) -> some View {
+        Button { editing = entry } label: { EntryRow(entry: entry) }
+            .tint(.primary)
+            .swipeActions {
+                Button(role: .destructive) { attempt { try service.delete(entry) } } label: { Label("Supprimer", systemImage: "trash") }
+                Button { editing = entry } label: { Label("Modifier", systemImage: "pencil") }
+            }
+    }
+
+    /// Une ligne de l'ajout rapide : des protéines seules, sans aliment derrière.
+    private static func isQuickProtein(_ entry: FoodEntry) -> Bool {
+        (entry.protein ?? 0) > 0 && entry.kcal == nil && entry.carbs == nil && entry.fat == nil && entry.foodRef == nil
+    }
+
     private func previousDay(_ key: String) -> String {
         Day.key(Calendar.current.date(byAdding: .day, value: -1, to: Day.date(key) ?? .now) ?? .now)
     }
@@ -150,6 +188,8 @@ struct NutritionTab: View {
 private struct DayHeader: View {
     let totals: Macros
     let needs: Needs
+    /// Ouvre « Tes besoins » : le détail du calcul.
+    var explain: () -> Void
     @ScaledMetric(relativeTo: .title) private var ring: CGFloat = 112
 
     var body: some View {
@@ -181,6 +221,11 @@ private struct DayHeader: View {
                         Text("Objectif à calculer").font(.headline)
                         Text("Complète ton profil.").font(.footnote).foregroundStyle(.secondary)
                     }
+                    // Sans style de liste : seul ce bouton répond, pas toute la carte.
+                    Button(action: explain) { Label("Tes besoins", systemImage: "info.circle") }
+                        .font(.footnote)
+                        .buttonStyle(.borderless)
+                        .padding(.top, 2)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
