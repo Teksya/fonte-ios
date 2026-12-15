@@ -11,6 +11,8 @@ struct FoodSearchView: View {
 
     @State private var search = ""
     @State private var results: [Food] = []
+    @State private var recipes: [RecipeDetail] = []
+    @State private var chosenRecipe: RecipeDetail?
     @State private var recents: [FoodEntry] = []
     @State private var chosen: Food?
     @State private var scanning = false
@@ -32,6 +34,20 @@ struct FoodSearchView: View {
                                     Spacer()
                                     if let kcal = entry.kcal { Text("\(Int(kcal)) kcal").foregroundStyle(.secondary) }
                                     Image(systemName: "plus.circle.fill").foregroundStyle(.fonte)
+                                }
+                            }
+                            .tint(.primary)
+                        }
+                    }
+                }
+                if !recipes.isEmpty {
+                    Section("Mes recettes") {
+                        ForEach(recipes) { detail in
+                            Button { chosenRecipe = detail } label: {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Label(detail.recipe.name, systemImage: "frying.pan").lineLimit(2)
+                                    Text("\(Int(detail.perServing.kcal)) kcal · P \(Format.number(detail.perServing.protein, maxDecimals: 0)) g par portion")
+                                        .font(.caption).foregroundStyle(.secondary)
                                 }
                             }
                             .tint(.primary)
@@ -70,6 +86,9 @@ struct FoodSearchView: View {
                 }
             }
             .task(id: search) { await load() }
+            .sheet(item: $chosenRecipe) { detail in
+                RecipeLogView(detail: detail, meal: meal, day: day) { dismiss() }.presentationDetents([.medium, .large])
+            }
             .sheet(item: $chosen) { food in
                 FoodAmountView(food: food, meal: meal, day: day) { dismiss() }.presentationDetents([.medium, .large])
             }
@@ -92,6 +111,7 @@ struct FoodSearchView: View {
         let term = search
         let database = AppDatabase.shared
         results = (try? await database.writer.read { db in try Queries.searchFoods(term, db) }) ?? []
+        recipes = (try? await database.writer.read { db in try RecipeDetail.all(db, matching: term) }) ?? []
         if recents.isEmpty { recents = (try? await database.writer.read { db in try Queries.recentFoods(db) }) ?? [] }
     }
 
@@ -136,7 +156,7 @@ struct FoodAmountView: View {
     @State private var count: Double = 1
     @State private var grams: Double = 100
 
-    private var portions: [Foods.Portion] { Foods.portions(for: food.name) }
+    private var portions: [Foods.Portion] { food.portions }
     private var totalGrams: Double { portion.map { $0.grams * count } ?? grams }
 
     var body: some View {
@@ -229,11 +249,15 @@ struct BarcodeScanner: UIViewControllerRepresentable {
 struct CustomFoodView: View {
     @Environment(\.dismiss) private var dismiss
     var initialName: String = ""
+    /// Un aliment à soi déjà enregistré, à corriger.
+    var food: Food?
     @State private var name = ""
     @State private var kcal: Double?
     @State private var protein: Double?
     @State private var carbs: Double?
     @State private var fat: Double?
+    @State private var portionLabel = ""
+    @State private var portionGrams: Double?
 
     var body: some View {
         NavigationStack {
@@ -249,21 +273,41 @@ struct CustomFoodView: View {
                 } footer: {
                     Text("Recopie le tableau de l'étiquette, colonne « pour 100 g ».")
                 }
+                Section {
+                    TextField("Nom (ex. 1 barre, 1 pot)", text: $portionLabel)
+                    field("Poids", $portionGrams, "g")
+                } header: {
+                    Text("Portion habituelle (facultatif)")
+                } footer: {
+                    Text("Proposée quand tu ajoutes cet aliment, pour ne pas avoir à peser.")
+                }
             }
-            .navigationTitle("Nouvel aliment")
+            .navigationTitle(food == nil ? "Nouvel aliment" : "Mon aliment")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Annuler") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Enregistrer") {
                         let per100 = Macros(kcal: kcal ?? 0, protein: protein ?? 0, carbs: carbs ?? 0, fat: fat ?? 0)
-                        attempt { try NutritionService().saveCustomFood(name: name.trimmingCharacters(in: .whitespaces), per100: per100) }
+                        let label = portionLabel.trimmingCharacters(in: .whitespaces)
+                        let portion = (!label.isEmpty && (portionGrams ?? 0) > 0) ? Foods.Portion(label: label, grams: portionGrams!) : nil
+                        attempt {
+                            try NutritionService().saveCustomFood(name: name.trimmingCharacters(in: .whitespaces), per100: per100,
+                                                                  portion: portion, replacing: food)
+                        }
                         dismiss()
                     }
                     .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty || kcal == nil)
                 }
             }
-            .onAppear { if name.isEmpty { name = initialName } }
+            .onAppear {
+                if let food {
+                    name = food.name; kcal = food.kcal; protein = food.protein; carbs = food.carbs; fat = food.fat
+                    portionLabel = food.portionLabel ?? ""; portionGrams = food.portionGrams
+                } else if name.isEmpty {
+                    name = initialName
+                }
+            }
         }
     }
 

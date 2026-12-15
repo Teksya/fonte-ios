@@ -7,10 +7,23 @@ struct HistoryView: View {
     @State private var workouts = LiveQuery<[WorkoutDetail]>([]) { db in
         try Queries.finishedWorkouts(db).map { try Queries.detail(of: $0, db, withHints: false) }
     }
+    @State private var search = ""
+    @State private var addingPast = false
+    @State private var created: Int64?
+
+    /// La recherche porte sur le nom de la séance, ses exercices et ses notes.
+    private var shown: [WorkoutDetail] {
+        let words = Foods.words(search)
+        guard !words.isEmpty else { return workouts.value }
+        return workouts.value.filter { detail in
+            let text = Foods.searchable(([detail.workout.name, detail.workout.notes ?? ""] + detail.entries.map(\.exercise.name)).joined(separator: " "))
+            return words.allSatisfy { text.contains($0) }
+        }
+    }
 
     var body: some View {
         List {
-            let months = Dictionary(grouping: workouts.value) {
+            let months = Dictionary(grouping: shown) {
                 Calendar.current.dateInterval(of: .month, for: $0.workout.startedAt)?.start ?? $0.workout.startedAt
             }
             ForEach(months.keys.sorted(by: >), id: \.self) { month in
@@ -22,10 +35,18 @@ struct HistoryView: View {
             }
         }
         .navigationTitle("Historique")
+        .searchable(text: $search, prompt: "Séance, exercice, note")
+        .toolbar {
+            Button { addingPast = true } label: { Label("Noter une séance passée", systemImage: "plus") }
+        }
+        .sheet(isPresented: $addingPast) { PastWorkoutSheet { id in created = id } }
+        .navigationDestination(item: $created) { id in WorkoutEditView(workoutId: id) }
         .overlay {
             if workouts.value.isEmpty {
                 ContentUnavailableView("Pas encore de séance", systemImage: "figure.strengthtraining.traditional",
-                                       description: Text("Tes séances terminées apparaîtront ici."))
+                                       description: Text("Tes séances terminées apparaîtront ici. Une séance faite sans l'app ? Ajoute-la avec +."))
+            } else if shown.isEmpty {
+                ContentUnavailableView.search(text: search)
             }
         }
     }
@@ -70,8 +91,21 @@ struct WorkoutRow: View {
 
 struct WorkoutDetailView: View {
     @Environment(\.dismiss) private var dismiss
-    let detail: WorkoutDetail
+    @State private var live: LiveQuery<WorkoutDetail?>
+    private let initial: WorkoutDetail
     @State private var confirmDelete = false
+
+    init(detail: WorkoutDetail) {
+        initial = detail
+        let id = detail.workout.id
+        _live = State(initialValue: LiveQuery(detail) { db in
+            guard let workout = try Workout.fetchOne(db, key: id) else { return nil }
+            return try Queries.detail(of: workout, db, withHints: false)
+        })
+    }
+
+    /// La séance à jour (après une modification), ou telle qu'on l'a ouverte.
+    private var detail: WorkoutDetail { live.value ?? initial }
 
     var body: some View {
         List {
@@ -107,6 +141,9 @@ struct WorkoutDetailView: View {
         }
         .navigationTitle(detail.workout.name)
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            NavigationLink { WorkoutEditView(workoutId: detail.workout.id!) } label: { Text("Modifier") }
+        }
         .confirmationDialog("Supprimer cette séance ?", isPresented: $confirmDelete, titleVisibility: .visible) {
             Button("Supprimer", role: .destructive) {
                 attempt { try WorkoutService().delete(workoutId: detail.workout.id!) }

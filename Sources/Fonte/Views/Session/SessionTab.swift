@@ -53,6 +53,9 @@ struct StartWorkoutView: View {
             }
         }
         .navigationTitle("Séance")
+        .toolbar {
+            NavigationLink { HistoryView() } label: { Label("Historique", systemImage: "clock.arrow.circlepath") }
+        }
         .sheet(isPresented: $showPrograms) { ProgramPicker() }
         .navigationDestination(item: $editing) { id in RoutineEditor(routineId: id) }
     }
