@@ -2,7 +2,15 @@
 
 À lire en premier. Ce fichier résume une longue session de travail (15 décembre 2026) faite sous Linux : l'état exact du projet, les décisions prises et pourquoi, et la suite.
 
-## Mise à jour (15 décembre 2026, soir) — à lire avant le reste
+## Mise à jour (15 décembre 2026, nuit) — la plus récente
+
+- **Branche de travail : `feat/parite-site`** (partie de `feat/sync`). Builds TestFlight 6 à 8 envoyés depuis elle (tags `testflight-6`…`8`).
+- **Parité avec le site** : recettes (tables `recipe`, `recipeItem`, migration `v4-recettes`), aliments à soi modifiables avec portion, guide nutrition, historique cherchable et modifiable (séance passée, séries), masse grasse et notes, stagnation, barre « OK » sur tous les claviers (`KeyboardDoneBar.swift`), bips de repos tenus toute la séance (`RestSound.hold`).
+- **IA native** (`Sources/Fonte/Views/AI`, client `Services/FonteAPI.swift`) : coach, réglages IA, estimation de repas, plan de repas, bilans. Elle appelle l'API `/api/ios/*` du serveur avec le jeton de la synchro. Contrat : `docs/api-ios.md` du dépôt web, branche **`feat/ios-api`** (synchro réécrite : `/api/ios/sync`, `/api/ios/token`, `/ios/connexion`). L'ancienne branche `feat/ios-sync` est perdue.
+- Tant que `feat/ios-api` n'est pas déployée sur fonte.nullpoint.fr, ne pas envoyer cette version sur TestFlight : la synchro et l'IA échoueraient.
+- Encore ouverts dans l'app par le site (`SitePage.swift`) : Mes données, Profil public.
+
+## Mise à jour (15 décembre 2026, soir)
 
 Plusieurs points plus bas sont dépassés :
 
