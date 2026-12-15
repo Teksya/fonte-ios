@@ -127,7 +127,7 @@ final class HealthService {
         if !watchRecorded {
             // Pas de séance sur la montre : on estime (MET 5, musculation soutenue) si Santé n'a rien mesuré.
             if kcal == nil || kcal == 0 {
-                let weight = (try? AppDatabase.shared.writer.read { db in try Queries.latestWeight(db) }) ?? nil
+                let weight = (try? await AppDatabase.shared.writer.read { db in try Queries.latestWeight(db) }) ?? nil
                 kcal = (5 * (weight ?? 75) * end.timeIntervalSince(start) / 3600).rounded()
             }
             await saveWorkout(workout, kcal: kcal ?? 0, volume: volume)

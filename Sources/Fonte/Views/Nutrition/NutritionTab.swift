@@ -47,7 +47,7 @@ struct NutritionTab: View {
                         }
                     }
                     WaterRow(ml: today.waterMl, goalL: needs.waterL,
-                             add: { attempt { try service.addWater($0, day: today.day) } },
+                             add: { ml in attempt { try service.addWater(ml, day: today.day) } },
                              undo: { attempt { try service.undoWater(day: today.day) } })
                 }
                 ForEach(Meal.allCases) { meal in
