@@ -1,0 +1,89 @@
+# Fonte iOS — passation pour Claude
+
+À lire en premier. Ce fichier résume une longue session de travail (15 décembre 2026) faite sous Linux : l'état exact du projet, les décisions prises et pourquoi, et la suite.
+
+## Le projet
+
+App iPhone native (SwiftUI) de **Fonte**, un carnet de musculation déjà en ligne en version web : https://github.com/Teksya/fonte (Node, Navette, SQLite, coach IA Claude). L'utilisateur a payé la licence Apple Developer (99 €/an), mais elle **n'était pas encore active** : pas d'accès à App Store Connect.
+
+- Code et commentaires en **français**. L'app **tutoie**, sans point d'exclamation, et sans emoji dans l'interface.
+- Les **chiffres viennent du code** (1RM, charges proposées, besoins). L'IA conseille mais ne fixe jamais les chiffres de référence. Mêmes règles que le serveur web.
+
+## Ce qui est fait
+
+Voir `README.md` (fonctions) et `docs/FONCTIONNALITES.md` (comparatif avec Hevy, Strong, Fitbod, MacroFactor, et phases).
+
+- **Séance** :
+  - programmes tout faits, rotation des séances ;
+  - séries avec colonne « Précédent », charge proposée (double progression) ;
+  - types de série et RPE, supersets ;
+  - échauffement automatique, calculateur de disques ;
+  - remplacer ou réordonner un exercice.
+- **Repos** : notification locale, et Live Activity (écran verrouillé, Dynamic Island, Smart Stack de l'Apple Watch en `.small`).
+- **Fin de séance** et records, **historique**, **progrès** (Swift Charts).
+- **Nutrition** :
+  - besoins (Mifflin-St Jeor), journal par repas ;
+  - Ciqual livré avec l'app (`Resources/ciqual-2025.json`), portions, favoris, récents ;
+  - scan du code-barres (VisionKit + Open Food Facts), saisie libre, eau, protéines rapides ;
+  - recopier un repas, aliments perso ;
+  - vue semaine et **dépense réelle adaptative** (`FonteKit/Adaptive.swift`).
+- **Apple Santé** (`HealthService.swift`) :
+  - fréquence cardiaque en direct, puis par série ;
+  - pas, kcal actives, FC au repos ;
+  - poids dans les deux sens ;
+  - séance enregistrée en `traditionalStrengthTraining`, sans doublon si la montre en a déjà une.
+- **Rappels** : liste libre et modifiable (`ReminderService.swift`, `RemindersView.swift`) :
+  - types repas, protéines, eau, pesée, séance, perso ;
+  - ils se taisent quand c'est déjà fait ;
+  - actions dans la notification (+25 cl, +20 g, Noter, Démarrer).
+
+## Décisions importantes (ne pas défaire sans raison)
+
+- **xtool** (https://github.com/xtool-org/xtool) compile l'app **sans Mac** : `Package.swift` + `xtool.yml`, pas de projet Xcode.
+- **GRDB, pas SwiftData** : les macros de SwiftData (`@Model`) ne compilent pas hors de Xcode. Les tables sont dans `Sources/Fonte/Data/AppDatabase.swift` (migrations). La lecture réactive passe par `LiveQuery.swift` (ValueObservation).
+- **FonteKit** (`Packages/FonteKit`) contient toutes les règles sans interface (1RM, progression, records, nutrition, aliments, dépense adaptative, catalogue, programmes). Il compile et se teste **sous Linux** avec `swift test` : 23 tests, tous verts. Ce sont les mêmes formules que `src/gym.ts`, `src/session.ts`, `src/nutrition.ts` et `src/foods.ts` du serveur.
+- L'app est en mode Swift 5 (`swiftLanguageMode(.v5)`). FonteKit est en Swift 6.
+- **Pas d'App Intents pour l'instant** : xtool ne génère pas encore leur métadonnée (PR xtool #397 non fusionnée). Les vrais boutons dans la Live Activity, Siri, les Raccourcis et les boutons de widgets interactifs ne seraient donc pas enregistrés par iOS. Solution prévue : des liens `fonte://…` (schéma d'URL, `onOpenURL`), plus de vrais App Intents protégés par un drapeau de compilation, à activer quand l'app sera compilée avec Xcode (Codemagic) ou quand xtool les gérera.
+- **Pas d'app Apple Watch native** : xtool ne sait pas l'embarquer (PR #498). La Live Activity s'affiche déjà sur la montre.
+
+## État de la compilation et de l'installation
+
+- Sous Linux (Ubuntu 26.10), le build **réussit** : `xtool dev build --ipa -c release` produit `Fonte.ipa`, avec l'extension `FonteWidgets.appex` et la table Ciqual. Ce fichier est sur cette clé : `..\Fonte.ipa`.
+- **Pas encore installé sur l'iPhone.** La connexion d'xtool par mot de passe échoue avec un **HTTP 503** de `gsa.apple.com` (bug xtool #510), même avec xtool compilé depuis `main` (commit 27c3022).
+- **Étape en cours** : l'utilisateur passe sous **Windows** pour installer `Fonte.ipa` avec **Sideloadly** (identifiant Apple gratuit, l'app expire au bout de 7 jours). Voir `..\LISEZ-MOI-Windows.txt`. Aide-le pas à pas si ça bloque. Il ne faut jamais taper ses identifiants à sa place.
+- Quand la licence sera active : `xtool auth login`, option `0` (clé API App Store Connect, rôle App Manager). Cette voie ne passe pas par le bug 503.
+
+## Ce que l'utilisateur a demandé ensuite (pas encore codé)
+
+1. **Live Activity interactive** : « Série faite », +15 s, Passer, depuis l'écran verrouillé et la montre. Liens `fonte://`, avec des App Intents prêts derrière un drapeau.
+2. **Bouton Action, Siri, Raccourcis** : `fonte://seance/demarrer`, `fonte://eau/250`, `fonte://proteines/20`…, plus un écran d'aide dans l'app.
+3. **Widgets** écran d'accueil et écran verrouillé : prochaine séance, protéines restantes, eau, régularité. Les données passent par un groupe d'apps (`group.fr.fonte.app`) avec un petit instantané JSON écrit par l'app.
+4. **Clavier de saisie dédié** : gros boutons, ±2,5 kg, ±1 rep, Suivant, Valider la série.
+5. **Détection de la stagnation** (comme `stalledExercises()` de `src/stats.ts`), avec un conseil : décharge, nouvelle fourchette de reps ou variante.
+6. **Photos de progression** : privées, rangées par date, comparaison avant / après.
+7. **Calendrier** : vue mois dans l'app, et export vers le vrai Calendrier (EventKit, un calendrier « Fonte » pour les séances faites et prévues).
+8. **Corps 3D** des muscles : reprendre `public/js/muscle-map.js` et `public/models/muscles.glb` (CC BY-SA 4.0) du dépôt web dans une WKWebView avec three.js.
+
+Ensuite viendront la sauvegarde et l'import (Strong, Hevy, JSON), puis le branchement au serveur (compte, synchro, coach IA).
+
+## Sous Windows
+
+Windows ne peut pas compiler l'app iOS, sauf avec xtool dans WSL (USB via usbipd), ce qui n'a pas été mis en place. Sous Windows, on peut :
+
+- installer `Fonte.ipa` avec Sideloadly ;
+- lire et écrire du code, puis le recompiler une fois revenu sous Linux (ou via WSL) ;
+- lancer les tests de FonteKit si Swift pour Windows est installé.
+
+Commandes sous Linux :
+
+```bash
+. ~/.local/share/swiftly/env.sh
+```
+
+```bash
+xtool dev build --ipa -c release
+```
+
+```bash
+cd Packages/FonteKit && swift test
+```
