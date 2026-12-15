@@ -13,7 +13,7 @@ struct RemindersView: View {
             if denied {
                 Section {
                     Label("Les notifications sont coupées pour Fonte. Active-les dans Réglages › Notifications › Fonte.", systemImage: "bell.slash")
-                        .foregroundStyle(.orange)
+                        .foregroundStyle(.fonte)
                 }
             }
             Section {
@@ -21,7 +21,7 @@ struct RemindersView: View {
                     HStack {
                         Button { editing = reminder } label: {
                             HStack(spacing: 12) {
-                                Image(systemName: reminder.kind.symbol).foregroundStyle(.orange).frame(width: 24)
+                                Image(systemName: reminder.kind.symbol).foregroundStyle(.fonte).frame(width: 24)
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(reminder.displayTitle)
                                     Text(reminder.summary).font(.caption).foregroundStyle(.secondary)
@@ -125,7 +125,7 @@ private struct ReminderEditor: View {
                             Button(day.letter) { toggle(day.number) }
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 6)
-                                .background(on ? Color.orange : Color.secondary.opacity(0.15), in: .circle)
+                                .background(on ? Color.fonte : Color.secondary.opacity(0.15), in: .circle)
                                 .foregroundStyle(on ? Color.white : Color.primary)
                                 .buttonStyle(.plain)
                         }

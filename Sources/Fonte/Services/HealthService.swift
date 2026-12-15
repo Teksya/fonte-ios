@@ -18,6 +18,8 @@ final class HealthService {
     private let store = HKHealthStore()
     private(set) var isAuthorized = UserDefaults.standard.bool(forKey: "healthAuthorized")
     private(set) var today = Today()
+    /// Pourquoi la connexion à Santé a échoué (affiché dans Plus › Apple Santé), au lieu d'échouer en silence.
+    private(set) var lastError: String?
     /// Dernière fréquence cardiaque reçue pendant la séance (la montre l'envoie à Santé).
     private(set) var liveHeartRate: Double?
     @ObservationIgnored private var liveTask: Task<Void, Never>?
@@ -32,7 +34,11 @@ final class HealthService {
     private static let bpm = HKUnit.count().unitDivided(by: .minute())
 
     func requestAuthorization() async {
-        guard isAvailable else { return }
+        guard isAvailable else {
+            lastError = "Apple Santé n'est pas disponible sur cet appareil."
+            return
+        }
+        lastError = nil
         let read: Set<HKObjectType> = [Self.heartRate, Self.restingHeartRate, Self.steps, Self.activeEnergy, Self.bodyMass, HKObjectType.workoutType()]
         let share: Set<HKSampleType> = [HKObjectType.workoutType(), Self.activeEnergy, Self.bodyMass]
         do {
@@ -43,6 +49,7 @@ final class HealthService {
             await importWeights()
         } catch {
             print("Fonte : Santé refusé :", error)
+            lastError = error.localizedDescription
         }
     }
 

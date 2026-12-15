@@ -27,7 +27,7 @@ struct ActiveWorkoutView: View {
 
     var body: some View {
         List {
-            Section { WorkoutHeader(detail: detail, heartRate: health.liveHeartRate) }
+            Section { WorkoutHeader(detail: detail, heartRate: health.liveHeartRate).cardRow() }
             if editMode.isEditing {
                 Section("Ordre des exercices") {
                     ForEach(detail.entries) { entry in
@@ -48,7 +48,6 @@ struct ActiveWorkoutView: View {
                 Button { picker = .add } label: { Label("Ajouter un exercice", systemImage: "plus.circle.fill") }
                 Button("Annuler la séance", role: .destructive) { confirmCancel = true }
             }
-            Color.clear.frame(height: timer.isRunning ? 90 : 0).listRowBackground(Color.clear)
         }
         .listSectionSpacing(.compact)
         .environment(\.editMode, $editMode)
@@ -56,14 +55,18 @@ struct ActiveWorkoutView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
-                Button(editMode.isEditing ? "OK" : "Réordonner") { withAnimation { editMode = editMode.isEditing ? .inactive : .active } }
+                Button { withAnimation { editMode = editMode.isEditing ? .inactive : .active } } label: {
+                    if editMode.isEditing { Text("OK") } else { Label("Réordonner", systemImage: "arrow.up.arrow.down") }
+                }
             }
             ToolbarItem(placement: .topBarTrailing) {
-                Button("Terminer") { finishing = true }.bold().tint(.orange)
+                Button("Terminer") { finishing = true }.bold().glassButton(prominent: true).tint(.fonte)
             }
         }
         .safeAreaInset(edge: .bottom) {
-            if timer.isRunning { RestBar().padding(.horizontal).padding(.bottom, 6) }
+            if timer.isRunning {
+                RestBar().padding(.horizontal).padding(.bottom, 6).transition(.move(edge: .bottom).combined(with: .opacity))
+            }
         }
         .sheet(item: $picker) { mode in
             ExercisePicker { exercise in
@@ -126,52 +129,54 @@ private struct WorkoutHeader: View {
     let heartRate: Double?
 
     var body: some View {
-        HStack {
-            stat("Durée") { Text(detail.workout.startedAt, style: .timer).monospacedDigit() }
-            Divider()
-            stat("Séries") { Text("\(detail.workingSetCount)") }
-            Divider()
-            stat("Volume") { Text("\(Format.number(detail.volume / 1000, maxDecimals: 1)) t") }
+        HStack(spacing: 10) {
+            stat("Durée", "timer") { Text(detail.workout.startedAt, style: .timer) }
+            stat("Séries", "checklist") { Text("\(detail.workingSetCount)") }
+            stat("Volume", "scalemass") { Text("\(Format.number(detail.volume / 1000, maxDecimals: 1)) t") }
             if let heartRate {
-                Divider()
-                stat("BPM") {
-                    Label("\(Int(heartRate))", systemImage: "heart.fill").labelStyle(.titleAndIcon).foregroundStyle(.pink)
-                }
+                stat("BPM", "heart.fill", tint: .pink) { Text("\(Int(heartRate))") }
             }
         }
-        .frame(maxWidth: .infinity)
     }
 
-    private func stat(_ title: String, @ViewBuilder value: () -> some View) -> some View {
-        VStack(spacing: 2) {
-            value().font(.title3.bold())
-            Text(title).font(.caption).foregroundStyle(.secondary)
+    private func stat(_ title: String, _ symbol: String, tint: Color = .fonte, @ViewBuilder value: () -> some View) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Label(title, systemImage: symbol).font(.caption.weight(.semibold)).foregroundStyle(tint).lineLimit(1).minimumScaleFactor(0.7)
+            value().font(.title3.bold()).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
         }
-        .frame(maxWidth: .infinity)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(12)
+        .cardBackground(cornerRadius: 18)
     }
 }
 
-/// Le minuteur de repos, en bas de l'écran.
+/// Le minuteur de repos, qui flotte en bas de l'écran.
 private struct RestBar: View {
     @Environment(RestTimer.self) private var timer
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 0.5)) { context in
             let remaining = timer.remaining(at: context.date)
-            VStack(spacing: 8) {
-                HStack {
-                    Button { timer.adjust(by: -15) } label: { Text("−15").frame(width: 50) }
-                    Spacer()
-                    Text(Format.clock(remaining)).font(.system(size: 34, weight: .bold, design: .rounded)).monospacedDigit()
-                    Spacer()
-                    Button { timer.adjust(by: 15) } label: { Text("+15").frame(width: 50) }
+            VStack(spacing: 10) {
+                HStack(spacing: 12) {
+                    Button { timer.adjust(by: -15) } label: { Text("−15 s").monospacedDigit() }
+                    VStack(spacing: 0) {
+                        Text("Repos").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                        Text(Format.clock(remaining)).font(.system(.largeTitle, design: .rounded, weight: .bold)).monospacedDigit()
+                            .contentTransition(.numericText(countsDown: true))
+                    }
+                    .frame(maxWidth: .infinity)
+                    Button { timer.adjust(by: 15) } label: { Text("+15 s").monospacedDigit() }
                 }
+                // Pas de verre sur du verre : des boutons simples dans le bandeau.
                 .buttonStyle(.bordered)
-                ProgressView(value: Double(timer.total - remaining), total: Double(max(timer.total, 1))).tint(.orange)
-                Button("Passer le repos") { timer.stop() }.font(.footnote)
+                .buttonBorderShape(.capsule)
+                ProgressView(value: Double(timer.total - remaining), total: Double(max(timer.total, 1))).tint(.fonte)
+                Button { timer.stop() } label: { Label("Passer le repos", systemImage: "forward.end.fill").font(.subheadline) }
+                    .buttonStyle(.borderless)
             }
-            .padding()
-            .background(.regularMaterial, in: .rect(cornerRadius: 20))
+            .padding(16)
+            .glassBackground(in: RoundedRectangle(cornerRadius: 28, style: .continuous))
             .onChange(of: remaining == 0) { _, finished in
                 if finished { timer.stop() }
             }

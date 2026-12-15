@@ -24,7 +24,7 @@ struct FonteApp: App {
 }
 
 enum AppTab: Hashable {
-    case session, nutrition, progress, history, me
+    case session, nutrition, progress, body, more
 }
 
 /// Où aller quand on touche une notification (noter un repas, se peser, démarrer la séance).
@@ -50,10 +50,11 @@ struct RootView: View {
                     Tab("Séance", systemImage: "figure.strengthtraining.traditional", value: AppTab.session) { SessionTab() }
                     Tab("Nutrition", systemImage: "fork.knife", value: AppTab.nutrition) { NutritionTab() }
                     Tab("Progrès", systemImage: "chart.line.uptrend.xyaxis", value: AppTab.progress) { ProgressTab() }
-                    Tab("Historique", systemImage: "clock.arrow.circlepath", value: AppTab.history) { HistoryView() }
-                    Tab("Moi", systemImage: "person.crop.circle", value: AppTab.me) { MeTab() }
+                    Tab("Corps", systemImage: "figure.arms.open", value: AppTab.body) { BodyTab() }
+                    Tab("Plus", systemImage: "square.grid.2x2", value: AppTab.more) { MoreTab() }
                 }
-                .tint(.orange)
+                .minimizingTabBar()
+                .tint(.fonte)
             } else {
                 OnboardingView { onboarded = true }
             }
@@ -100,7 +101,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
                 case "WATER":
                     AppRouter.shared.tab = .nutrition
                 case "WEIGH":
-                    AppRouter.shared.tab = .me
+                    AppRouter.shared.tab = .body
                     AppRouter.shared.addWeight = true
                 case "TRAINING":
                     AppRouter.shared.tab = .session

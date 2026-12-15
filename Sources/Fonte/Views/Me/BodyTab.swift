@@ -3,15 +3,13 @@ import Charts
 import GRDB
 import FonteKit
 
-/// Moi : le poids et les mensurations (avec Apple Santé), le profil, la montre.
-struct MeTab: View {
-    @Environment(HealthService.self) private var health
+/// Corps : le poids et les mensurations (aussi lus et écrits dans Apple Santé).
+struct BodyTab: View {
     @Environment(AppRouter.self) private var router
     @State private var metrics = LiveQuery<[BodyMetric]>([]) { db in
         try BodyMetric.order(sql: "date DESC").fetchAll(db)
     }
     @State private var adding = false
-    @State private var profile = ProfileStore.load()
 
     private var weights: [DayValue] {
         metrics.value.compactMap { m in m.weightKg.map { DayValue(day: m.date, value: $0) } }.sorted { $0.day < $1.day }
@@ -28,11 +26,22 @@ struct MeTab: View {
     var body: some View {
         NavigationStack {
             List {
+                if let latest = metrics.value.first {
+                    Section {
+                        HStack(spacing: 10) {
+                            StatTile(value: Format.kg(weights.last?.value), label: "dernier poids", symbol: "scalemass")
+                            StatTile(value: metrics.value.first { $0.waistCm != nil }?.waistCm.map { "\(Format.number($0)) cm" } ?? "—",
+                                     label: "tour de taille", symbol: "ruler")
+                            StatTile(value: latest.date.formatted(.dateTime.day().month(.abbreviated)), label: "dernière mesure", symbol: "calendar")
+                        }
+                        .cardRow()
+                    }
+                }
                 if weights.count >= 2 {
                     Section("Poids") {
                         Chart {
                             ForEach(weights) { PointMark(x: .value("Jour", $0.day), y: .value("Poids", $0.value)).foregroundStyle(.secondary).symbolSize(15) }
-                            ForEach(trend) { LineMark(x: .value("Jour", $0.day), y: .value("Tendance", $0.value)).foregroundStyle(.orange).interpolationMethod(.monotone) }
+                            ForEach(trend) { LineMark(x: .value("Jour", $0.day), y: .value("Tendance", $0.value)).foregroundStyle(.fonte).interpolationMethod(.monotone) }
                         }
                         .chartYScale(domain: .automatic(includesZero: false))
                         .frame(height: 200)
@@ -49,8 +58,8 @@ struct MeTab: View {
                             Text(metric.date.formatted(date: .abbreviated, time: .omitted))
                             if metric.healthUUID != nil { Image(systemName: "heart.fill").font(.caption2).foregroundStyle(.pink) }
                             Spacer()
-                            if let w = metric.weightKg { Text(Format.kg(w)).bold() }
-                            if let waist = metric.waistCm { Text("· \(Format.number(waist)) cm").foregroundStyle(.secondary) }
+                            if let w = metric.weightKg { Text(Format.kg(w)).bold().monospacedDigit() }
+                            if let waist = metric.waistCm { Text("· \(Format.number(waist)) cm").foregroundStyle(.secondary).monospacedDigit() }
                         }
                     }
                     .onDelete { offsets in
@@ -61,32 +70,9 @@ struct MeTab: View {
                         }
                     }
                 }
-                Section("Profil") {
-                    NavigationLink {
-                        ProfileForm(profile: $profile).onDisappear { ProfileStore.save(profile) }
-                    } label: {
-                        LabeledContent("Objectif", value: profile.goal?.label ?? "À choisir")
-                    }
-                    NavigationLink { RemindersView() } label: { Label("Rappels", systemImage: "bell.badge") }
-                }
-                Section {
-                    if health.isAuthorized {
-                        Label("Apple Santé connecté", systemImage: "heart.fill").foregroundStyle(.pink)
-                        Button("Importer mes pesées de Santé") { Task { await health.importWeights() } }
-                    } else {
-                        Button { Task { await health.requestAuthorization() } } label: {
-                            Label("Connecter Apple Santé", systemImage: "heart.fill")
-                        }
-                        .disabled(!health.isAvailable)
-                    }
-                } header: {
-                    Text("Apple Santé et Apple Watch")
-                } footer: {
-                    Text("Ta montre envoie la fréquence cardiaque à Santé : Fonte la relit pour chaque série. Le repos s'affiche sur ta montre (Smart Stack) pendant la séance. Pour une fréquence cardiaque continue, lance aussi « Musculation traditionnelle » dans l'app Exercice de la montre : Fonte n'enregistrera pas la séance en double.")
-                }
             }
-            .navigationTitle("Moi")
-            .toolbar { Button { adding = true } label: { Image(systemName: "plus") } }
+            .navigationTitle("Corps")
+            .toolbar { Button { adding = true } label: { Label("Nouvelle mesure", systemImage: "plus") } }
             .sheet(isPresented: $adding) { MetricEditor(lastWeight: weights.last?.value).presentationDetents([.medium]) }
             .onChange(of: router.addWeight, initial: true) { _, open in
                 if open { adding = true; router.addWeight = false }
@@ -158,7 +144,7 @@ struct ProfileForm: View {
             } header: {
                 Text("Toi")
             } footer: {
-                Text("Ton poids vient de ta dernière pesée (onglet Moi ou Apple Santé).")
+                Text("Ton poids vient de ta dernière pesée (onglet Corps ou Apple Santé).")
             }
             Section("Activité") {
                 Picker("Hors salle", selection: $profile.activity) {

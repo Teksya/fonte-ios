@@ -31,7 +31,7 @@ struct FoodSearchView: View {
                                     Text(entry.label).lineLimit(1)
                                     Spacer()
                                     if let kcal = entry.kcal { Text("\(Int(kcal)) kcal").foregroundStyle(.secondary) }
-                                    Image(systemName: "plus.circle.fill").foregroundStyle(.orange)
+                                    Image(systemName: "plus.circle.fill").foregroundStyle(.fonte)
                                 }
                             }
                             .tint(.primary)

@@ -50,30 +50,40 @@ struct ProgressTab: View {
         let week = data.value.week
         NavigationStack {
             List {
-                Section("7 derniers jours") {
-                    LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 12) {
-                        tile("\(week.count)", "séances")
-                        tile("\(week.map(\.workingSetCount).reduce(0, +))", "séries")
-                        tile("\(Format.number(week.map(\.volume).reduce(0, +) / 1000, maxDecimals: 1)) t", "volume")
-                        tile("\(streak)", streak > 1 ? "semaines d'affilée" : "semaine d'affilée")
+                Section {
+                    NavigationLink { HistoryView() } label: {
+                        LabeledContent {
+                            Text("\(data.value.starts.count)").monospacedDigit()
+                        } label: {
+                            Label("Historique des séances", systemImage: "clock.arrow.circlepath")
+                        }
                     }
-                    .padding(.vertical, 4)
+                }
+                Section("7 derniers jours") {
+                    LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible())], spacing: 10) {
+                        StatTile(value: "\(week.count)", label: "séances", symbol: "figure.strengthtraining.traditional")
+                        StatTile(value: "\(week.map(\.workingSetCount).reduce(0, +))", label: "séries", symbol: "checklist")
+                        StatTile(value: "\(Format.number(week.map(\.volume).reduce(0, +) / 1000, maxDecimals: 1)) t", label: "volume", symbol: "scalemass")
+                        StatTile(value: "\(streak)", label: streak > 1 ? "semaines d'affilée" : "semaine d'affilée", symbol: "flame.fill")
+                    }
+                    .cardRow()
                 }
                 if health.isAuthorized {
                     Section("Aujourd'hui (Apple Santé)") {
-                        LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible()), GridItem(.flexible())], spacing: 12) {
-                            tile(health.today.steps.map { Format.number($0, maxDecimals: 0) } ?? "—", "pas")
-                            tile(health.today.activeKcal.map { "\(Int($0))" } ?? "—", "kcal actives")
-                            tile(health.today.restingHeartRate.map { "\(Int($0))" } ?? "—", "FC repos")
+                        LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10), GridItem(.flexible())], spacing: 10) {
+                            StatTile(value: health.today.steps.map { Format.number($0, maxDecimals: 0) } ?? "—", label: "pas", symbol: "figure.walk", tint: .green)
+                            StatTile(value: health.today.activeKcal.map { "\(Int($0))" } ?? "—", label: "kcal actives", symbol: "flame", tint: .red)
+                            StatTile(value: health.today.restingHeartRate.map { "\(Int($0))" } ?? "—", label: "FC repos", symbol: "heart.fill", tint: .pink)
                         }
-                        .padding(.vertical, 4)
+                        .cardRow()
                     }
                 }
                 if !setsPerMuscle.isEmpty {
                     Section {
                         Chart(setsPerMuscle) { row in
                             BarMark(x: .value("Séries", row.sets), y: .value("Muscle", row.muscle.label))
-                                .foregroundStyle(row.sets >= 10 ? Color.green : Color.orange)
+                                .foregroundStyle(row.sets >= 10 ? Color.green.gradient : Color.orange.gradient)
+                                .cornerRadius(6)
                                 .annotation(position: .trailing) { Text("\(row.sets)").font(.caption2) }
                         }
                         .frame(height: CGFloat(setsPerMuscle.count) * 28 + 20)
@@ -94,15 +104,5 @@ struct ProgressTab: View {
             .refreshable { await health.refreshToday() }
             .task { await health.refreshToday() }
         }
-    }
-
-    private func tile(_ value: String, _ label: String) -> some View {
-        VStack(spacing: 2) {
-            Text(value).font(.title2.bold()).monospacedDigit()
-            Text(label).font(.caption).foregroundStyle(.secondary)
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, 10)
-        .background(Color.secondary.opacity(0.1), in: .rect(cornerRadius: 12))
     }
 }

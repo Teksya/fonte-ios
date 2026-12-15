@@ -2,31 +2,31 @@ import SwiftUI
 import GRDB
 import FonteKit
 
-/// L'historique : les séances terminées, par mois.
+/// L'historique : les séances terminées, par mois (ouvert depuis Progrès).
 struct HistoryView: View {
     @State private var workouts = LiveQuery<[WorkoutDetail]>([]) { db in
         try Queries.finishedWorkouts(db).map { try Queries.detail(of: $0, db, withHints: false) }
     }
 
     var body: some View {
-        NavigationStack {
-            List {
-                if workouts.value.isEmpty {
-                    ContentUnavailableView("Pas encore de séance", systemImage: "figure.strengthtraining.traditional",
-                                           description: Text("Tes séances terminées apparaîtront ici."))
-                }
-                let months = Dictionary(grouping: workouts.value) {
-                    Calendar.current.dateInterval(of: .month, for: $0.workout.startedAt)?.start ?? $0.workout.startedAt
-                }
-                ForEach(months.keys.sorted(by: >), id: \.self) { month in
-                    Section(month.formatted(.dateTime.month(.wide).year())) {
-                        ForEach(months[month] ?? []) { detail in
-                            NavigationLink { WorkoutDetailView(detail: detail) } label: { WorkoutRow(detail: detail) }
-                        }
+        List {
+            let months = Dictionary(grouping: workouts.value) {
+                Calendar.current.dateInterval(of: .month, for: $0.workout.startedAt)?.start ?? $0.workout.startedAt
+            }
+            ForEach(months.keys.sorted(by: >), id: \.self) { month in
+                Section(month.formatted(.dateTime.month(.wide).year())) {
+                    ForEach(months[month] ?? []) { detail in
+                        NavigationLink { WorkoutDetailView(detail: detail) } label: { WorkoutRow(detail: detail) }
                     }
                 }
             }
-            .navigationTitle("Historique")
+        }
+        .navigationTitle("Historique")
+        .overlay {
+            if workouts.value.isEmpty {
+                ContentUnavailableView("Pas encore de séance", systemImage: "figure.strengthtraining.traditional",
+                                       description: Text("Tes séances terminées apparaîtront ici."))
+            }
         }
     }
 }
@@ -35,18 +35,35 @@ struct WorkoutRow: View {
     let detail: WorkoutDetail
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            HStack {
+        HStack(alignment: .top, spacing: 12) {
+            // Le jour du mois dans une pastille, comme un calendrier.
+            VStack(spacing: 0) {
+                Text(detail.workout.startedAt.formatted(.dateTime.weekday(.abbreviated))).font(.caption2.weight(.semibold)).textCase(.uppercase).foregroundStyle(.fonte)
+                Text(detail.workout.startedAt.formatted(.dateTime.day())).font(.title3.bold()).monospacedDigit()
+            }
+            .frame(minWidth: 44)
+            .padding(.vertical, 6)
+            .background(Color(.tertiarySystemFill), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            VStack(alignment: .leading, spacing: 4) {
                 Text(detail.workout.name).font(.headline)
-                Spacer()
-                Text(detail.workout.startedAt.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated))).font(.caption).foregroundStyle(.secondary)
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 10) { stats }
+                    VStack(alignment: .leading, spacing: 2) { stats }
+                }
+                .font(.caption).foregroundStyle(.secondary)
+                Text(detail.entries.map(\.exercise.name).joined(separator: ", ")).font(.caption2).foregroundStyle(.tertiary).lineLimit(1)
             }
-            HStack(spacing: 4) {
-                Text("\(Format.duration(detail.workout.duration)) · \(detail.workingSetCount) séries · \(Format.number(detail.volume, maxDecimals: 0)) kg")
-                if let bpm = detail.workout.avgHeartRate { Text("· \(Int(bpm)) bpm").foregroundStyle(.pink) }
-            }
-            .font(.caption).foregroundStyle(.secondary)
-            Text(detail.entries.map(\.exercise.name).joined(separator: ", ")).font(.caption2).foregroundStyle(.tertiary).lineLimit(1)
+        }
+        .padding(.vertical, 2)
+    }
+
+    @ViewBuilder
+    private var stats: some View {
+        Label(Format.duration(detail.workout.duration), systemImage: "timer")
+        Label("\(detail.workingSetCount) séries", systemImage: "checklist")
+        Label("\(Format.number(detail.volume, maxDecimals: 0)) kg", systemImage: "scalemass")
+        if let bpm = detail.workout.avgHeartRate {
+            Label("\(Int(bpm))", systemImage: "heart.fill").foregroundStyle(.pink)
         }
     }
 }

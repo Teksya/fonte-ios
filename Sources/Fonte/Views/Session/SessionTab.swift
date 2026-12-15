@@ -28,17 +28,15 @@ struct StartWorkoutView: View {
     var body: some View {
         List {
             if let next = data.value.routines.first(where: { $0.routine.id == data.value.next }) {
-                Section("Prochaine séance") {
-                    Button { attempt { try service.start(routineId: next.routine.id) } } label: {
-                        RoutineRow(detail: next, highlight: true)
-                    }
-                    .tint(.primary)
+                Section {
+                    NextRoutineCard(detail: next) { attempt { try service.start(routineId: next.routine.id) } }
+                        .cardRow()
                 }
             }
             Section("Séances types") {
                 ForEach(data.value.routines) { detail in
                     Button { attempt { try service.start(routineId: detail.routine.id) } } label: {
-                        RoutineRow(detail: detail, highlight: false)
+                        RoutineRow(detail: detail)
                     }
                     .tint(.primary)
                     .contextMenu {
@@ -60,23 +58,60 @@ struct StartWorkoutView: View {
     }
 }
 
-private struct RoutineRow: View {
+/// La prochaine séance de la rotation, en grand, avec son bouton Démarrer.
+private struct NextRoutineCard: View {
     let detail: RoutineDetail
-    let highlight: Bool
+    var start: () -> Void
 
     var body: some View {
-        HStack {
+        VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Prochaine séance").font(.subheadline.weight(.semibold)).foregroundStyle(.fonte)
+                Text(detail.routine.name).font(.title.bold())
+                if let lastDone = detail.lastDone {
+                    Text("Dernière fois \(lastDone.formatted(.relative(presentation: .named)))").font(.footnote).foregroundStyle(.secondary)
+                }
+            }
+            VStack(alignment: .leading, spacing: 6) {
+                ForEach(detail.items.prefix(6), id: \.item.id) { pair in
+                    Label {
+                        Text(pair.exercise.name).lineLimit(1)
+                    } icon: {
+                        Text("\(pair.item.sets)×").monospacedDigit().foregroundStyle(.secondary)
+                    }
+                    .font(.subheadline)
+                }
+                if detail.items.count > 6 {
+                    Text("et \(detail.items.count - 6) autre\(detail.items.count - 6 > 1 ? "s" : "")").font(.footnote).foregroundStyle(.secondary)
+                }
+            }
+            Button(action: start) {
+                Label("Démarrer", systemImage: "play.fill").font(.headline).frame(maxWidth: .infinity).padding(.vertical, 6)
+            }
+            .glassButton(prominent: true)
+            .tint(.fonte)
+        }
+        .padding(18)
+        .cardBackground()
+    }
+}
+
+private struct RoutineRow: View {
+    let detail: RoutineDetail
+
+    var body: some View {
+        HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 3) {
-                Text(detail.routine.name).font(highlight ? .title3.bold() : .headline)
+                Text(detail.routine.name).font(.headline)
                 Text(detail.items.map(\.exercise.name).joined(separator: ", ")).font(.caption).foregroundStyle(.secondary).lineLimit(2)
                 if let lastDone = detail.lastDone {
                     Text("Dernière fois \(lastDone.formatted(.relative(presentation: .named)))").font(.caption2).foregroundStyle(.tertiary)
                 }
             }
-            Spacer()
-            Image(systemName: "play.circle.fill").font(highlight ? .largeTitle : .title2).foregroundStyle(.orange)
+            Spacer(minLength: 8)
+            Image(systemName: "play.circle.fill").font(.title2).foregroundStyle(.fonte)
         }
-        .padding(.vertical, highlight ? 6 : 0)
+        .contentShape(.rect)
     }
 }
 

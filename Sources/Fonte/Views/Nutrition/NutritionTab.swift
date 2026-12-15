@@ -27,7 +27,7 @@ struct NutritionTab: View {
         NavigationStack {
             List {
                 Section {
-                    DayHeader(totals: totals, needs: needs)
+                    DayHeader(totals: totals, needs: needs).cardRow()
                     if !needs.missing.isEmpty {
                         Button { editingProfile = true } label: {
                             Label("Pour calculer tes calories, il manque \(needs.missing.joined(separator: ", ")).", systemImage: "exclamationmark.circle")
@@ -36,16 +36,22 @@ struct NutritionTab: View {
                     }
                 }
                 Section {
-                    HStack {
-                        Label("Protéines rapides", systemImage: "bolt.fill").font(.subheadline).foregroundStyle(.pink)
-                        Spacer()
-                        ForEach([10, 20, 30], id: \.self) { grams in
-                            Button("+\(grams) g") {
-                                attempt { try service.logManual(label: "Protéines", macros: Macros(protein: Double(grams)), meal: Meal.at(.now), day: today.day) }
+                    VStack(alignment: .leading, spacing: 10) {
+                        Label("Protéines rapides", systemImage: "bolt.fill").font(.subheadline.weight(.semibold)).foregroundStyle(.pink)
+                        HStack(spacing: 8) {
+                            ForEach([10, 20, 30], id: \.self) { grams in
+                                Button {
+                                    attempt { try service.logManual(label: "Protéines", macros: Macros(protein: Double(grams)), meal: Meal.at(.now), day: today.day) }
+                                } label: {
+                                    Text("+\(grams) g").monospacedDigit().frame(maxWidth: .infinity)
+                                }
                             }
-                            .buttonStyle(.bordered).tint(.pink)
                         }
+                        .buttonStyle(.bordered)
+                        .buttonBorderShape(.capsule)
+                        .tint(.pink)
                     }
+                    .padding(.vertical, 4)
                     WaterRow(ml: today.waterMl, goalL: needs.waterL,
                              add: { ml in attempt { try service.addWater(ml, day: today.day) } },
                              undo: { attempt { try service.undoWater(day: today.day) } })
@@ -87,13 +93,13 @@ struct NutritionTab: View {
             .navigationTitle(Calendar.current.isDateInToday(date) ? "Aujourd'hui" : date.formatted(.dateTime.weekday(.wide).day().month()))
             .toolbar {
                 ToolbarItemGroup(placement: .topBarLeading) {
-                    Button { shift(-1) } label: { Image(systemName: "chevron.left") }
-                    Button { shift(1) } label: { Image(systemName: "chevron.right") }.disabled(Calendar.current.isDateInToday(date))
+                    Button { shift(-1) } label: { Label("Jour précédent", systemImage: "chevron.left") }
+                    Button { shift(1) } label: { Label("Jour suivant", systemImage: "chevron.right") }.disabled(Calendar.current.isDateInToday(date))
                 }
                 ToolbarItemGroup(placement: .topBarTrailing) {
-                    Button { showWeek = true } label: { Image(systemName: "chart.bar") }
-                    Button { manual = true } label: { Image(systemName: "square.and.pencil") }
-                    Button { editingProfile = true } label: { Image(systemName: "slider.horizontal.3") }
+                    Button { showWeek = true } label: { Label("Ma semaine", systemImage: "chart.bar.xaxis") }
+                    Button { manual = true } label: { Label("Saisie libre", systemImage: "square.and.pencil") }
+                    Button { editingProfile = true } label: { Label("Profil", systemImage: "slider.horizontal.3") }
                 }
             }
             .sheet(item: $adding) { meal in FoodSearchView(meal: meal, day: today.day) }
@@ -128,43 +134,66 @@ struct NutritionTab: View {
     }
 }
 
-/// Les anneaux du jour : calories, puis protéines, glucides, lipides.
+/// Le jour : l'anneau des calories, puis les protéines, glucides et lipides.
 private struct DayHeader: View {
     let totals: Macros
     let needs: Needs
+    @ScaledMetric(relativeTo: .title) private var ring: CGFloat = 112
 
     var body: some View {
-        VStack(spacing: 14) {
-            HStack(alignment: .firstTextBaseline) {
-                Text("\(Int(totals.kcal))").font(.system(size: 40, weight: .bold, design: .rounded)).monospacedDigit()
-                Text(needs.kcal.map { "/ \(Int($0)) kcal" } ?? "kcal").foregroundStyle(.secondary)
-                Spacer()
-                if let kcal = needs.kcal {
-                    let left = kcal - totals.kcal
-                    Text(left >= 0 ? "reste \(Int(left))" : "+\(Int(-left))").font(.subheadline.bold())
-                        .foregroundStyle(left >= 0 ? Color.green : Color.orange)
+        VStack(spacing: 18) {
+            HStack(spacing: 18) {
+                ZStack {
+                    Circle().stroke(Color.fonte.opacity(0.18), lineWidth: 12)
+                    Circle()
+                        .trim(from: 0, to: min(1, totals.kcal / max(needs.kcal ?? totals.kcal, 1)))
+                        .stroke(Color.fonte.gradient, style: StrokeStyle(lineWidth: 12, lineCap: .round))
+                        .rotationEffect(.degrees(-90))
+                    VStack(spacing: 0) {
+                        Text("\(Int(totals.kcal))").font(.system(.title, design: .rounded, weight: .bold)).monospacedDigit()
+                            .lineLimit(1).minimumScaleFactor(0.5)
+                        Text("kcal").font(.caption).foregroundStyle(.secondary)
+                    }
+                    .padding(14)
                 }
+                .frame(width: ring, height: ring)
+                .animation(.smooth, value: totals.kcal)
+                VStack(alignment: .leading, spacing: 4) {
+                    if let kcal = needs.kcal {
+                        let left = kcal - totals.kcal
+                        Text(left >= 0 ? "Il reste" : "Au-dessus de").font(.subheadline).foregroundStyle(.secondary)
+                        Text("\(Int(abs(left))) kcal").font(.title2.bold()).monospacedDigit()
+                            .foregroundStyle(left >= 0 ? Color.primary : Color.orange)
+                        Text("sur \(Int(kcal)) kcal").font(.footnote).foregroundStyle(.secondary)
+                    } else {
+                        Text("Objectif à calculer").font(.headline)
+                        Text("Complète ton profil.").font(.footnote).foregroundStyle(.secondary)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
-            ProgressView(value: min(totals.kcal, needs.kcal ?? max(totals.kcal, 1)), total: needs.kcal ?? max(totals.kcal, 1)).tint(.orange)
-            HStack(spacing: 12) {
+            HStack(spacing: 14) {
                 macro("Protéines", totals.protein, needs.protein, .pink)
                 macro("Glucides", totals.carbs, needs.carbs, .blue)
                 macro("Lipides", totals.fat, needs.fat, .yellow)
             }
         }
-        .padding(.vertical, 6)
+        .padding(18)
+        .cardBackground()
     }
 
     private func macro(_ name: String, _ value: Double, _ goal: Double?, _ color: Color) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(name).font(.caption).foregroundStyle(.secondary)
+            Text(name).font(.caption).foregroundStyle(.secondary).lineLimit(1)
             Text("\(Int(value))\(goal.map { " / \(Int($0))" } ?? "") g").font(.subheadline.bold()).monospacedDigit()
+                .lineLimit(1).minimumScaleFactor(0.7)
             ProgressView(value: min(value, goal ?? max(value, 1)), total: goal ?? max(value, 1)).tint(color)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
+/// L'eau du jour, avec les boutons +25 cl et +50 cl sous la quantité.
 private struct WaterRow: View {
     let ml: Int
     let goalL: Double?
@@ -172,19 +201,29 @@ private struct WaterRow: View {
     var undo: () -> Void
 
     var body: some View {
-        HStack {
-            Image(systemName: "drop.fill").foregroundStyle(.cyan)
-            VStack(alignment: .leading) {
-                Text("Eau").font(.subheadline.bold())
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Label("Eau", systemImage: "drop.fill").font(.subheadline.weight(.semibold)).foregroundStyle(.cyan)
+                Spacer()
                 Text("\(Format.number(Double(ml) / 1000, maxDecimals: 2)) L\(goalL.map { " / \(Format.number($0)) L" } ?? "")")
-                    .font(.caption).foregroundStyle(.secondary).monospacedDigit()
+                    .font(.subheadline).foregroundStyle(.secondary).monospacedDigit()
             }
-            Spacer()
-            if ml > 0 { Button { undo() } label: { Image(systemName: "arrow.uturn.backward") }.buttonStyle(.borderless) }
-            Button("+25 cl") { add(250) }.buttonStyle(.bordered)
-            Button("+50 cl") { add(500) }.buttonStyle(.bordered)
+            if let goalL, goalL > 0 {
+                ProgressView(value: min(Double(ml) / 1000, goalL), total: goalL).tint(.cyan)
+            }
+            HStack(spacing: 8) {
+                Button { add(250) } label: { Text("+25 cl").frame(maxWidth: .infinity) }
+                Button { add(500) } label: { Text("+50 cl").frame(maxWidth: .infinity) }
+                if ml > 0 {
+                    Button { undo() } label: { Image(systemName: "arrow.uturn.backward") }
+                        .accessibilityLabel("Annuler le dernier ajout d'eau")
+                }
+            }
+            .buttonStyle(.bordered)
+            .buttonBorderShape(.capsule)
         }
         .tint(.cyan)
+        .padding(.vertical, 4)
     }
 }
 
