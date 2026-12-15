@@ -58,6 +58,7 @@ enum AppActions {
     static func startNextWorkout() {
         let next = try? AppDatabase.shared.writer.read { db in try Queries.nextRoutineId(db) }
         attempt { try WorkoutService().start(routineId: next ?? nil) }
+        RestSound.hold()
         AppRouter.shared.tab = .session
     }
 
