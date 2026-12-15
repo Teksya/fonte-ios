@@ -1,10 +1,13 @@
-# Signe l'app avec le compte Apple Developer et l'envoie sur TestFlight. À lancer à la main :
-#   gh workflow run testflight.yml --repo Teksya/fonte-ios --ref <branche>
+# Signe l'app avec le compte Apple Developer et l'envoie sur TestFlight. Se lance en poussant un tag :
+#   git tag testflight-<n> ; git push origin testflight-<n>
+# (ou à la main avec `gh workflow run`, une fois ce fichier sur la branche par défaut).
 # Secrets du dépôt : ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8 (contenu du .p8, rôle Admin), APPLE_TEAM_ID.
 # Signature automatique : Xcode crée lui-même les identifiants (app, widgets, montre), le groupe d'apps et les profils.
 name: TestFlight
 
 on:
+  push:
+    tags: ['testflight-*']
   workflow_dispatch:
 
 jobs:
