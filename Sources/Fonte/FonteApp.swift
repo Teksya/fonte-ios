@@ -61,6 +61,8 @@ struct RootView: View {
                     Tab("Plus", systemImage: "square.grid.2x2", value: AppTab.more) { MoreTab() }
                 }
                 .minimizingTabBar()
+                // Faire défiler vers le bas ferme le clavier (en plus du bouton OK au-dessus).
+                .scrollDismissesKeyboard(.interactively)
                 // Le repos reste visible depuis les autres onglets (l'onglet Séance a déjà son bandeau).
                 .restAccessory(isEnabled: timer.isRunning && router.tab != .session)
                 .tint(.fonte)
@@ -83,6 +85,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
         UNUserNotificationCenter.current().delegate = self
         ReminderService.registerCategories()
+        KeyboardDoneBar.install()
         SyncService.registerBackgroundRefresh()
         #if APP_INTENTS
         MainActor.assumeIsolated { RestActions.register() }
