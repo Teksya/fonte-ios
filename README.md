@@ -80,6 +80,15 @@ Plus › Compte Fonte ouvre la page de connexion de fonte.nullpoint.fr (`/ios/co
 - Fin de repos : `Resources/rest-end.wav` (3 bips puis un long, généré par `Support/make-rest-sound.py`). L'app ouverte le joue 3 s avant la fin ; app fermée, la notification part 3 s plus tôt avec ce son.
 - Côté serveur : branche `feat/ios-sync` du dépôt web (`src/sync.ts`, migration `0026_add_sync.ts`).
 
+## Apple Watch, widgets, Siri
+
+- **Apple Watch** (`Sources/FonteWatch`) : la série à faire, « Série faite », le repos avec +15 s et Passer, trois tapotements puis un fort à la fin du repos. La montre lance une séance d'entraînement Apple (fréquence cardiaque, calories, anneaux) ; l'iPhone n'en enregistre alors pas une deuxième dans Santé.
+- **Widgets** : « Aujourd'hui » (protéines, calories, eau) et « Prochaine séance » (touche pour démarrer), sur l'écran d'accueil et l'écran verrouillé.
+- **Siri, Raccourcis, bouton Action** : démarrer la séance, ajouter de l'eau, ajouter des protéines, noter son poids.
+- **Liens** : `fonte://seance/demarrer`, `fonte://seance`, `fonte://nutrition`, `fonte://eau/250`, `fonte://corps`.
+
+Ces fonctions demandent le build Xcode (GitHub Actions) : xtool n'enregistre pas les App Intents et n'embarque pas d'app montre.
+
 ## Structure
 
 ```text
