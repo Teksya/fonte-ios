@@ -52,6 +52,9 @@ struct BodyTab: View {
                         }
                     }
                 }
+                Section {
+                    NavigationLink { ProgressPhotosView() } label: { Label("Photos de progression", systemImage: "camera") }
+                }
                 Section("Mesures") {
                     if metrics.value.isEmpty { Text("Ajoute ta première pesée.").foregroundStyle(.secondary) }
                     ForEach(metrics.value.prefix(30)) { metric in

@@ -10,6 +10,7 @@ struct HistoryView: View {
     @State private var search = ""
     @State private var addingPast = false
     @State private var created: Int64?
+    @AppStorage("historyCalendar") private var asCalendar = false
 
     /// La recherche porte sur le nom de la séance, ses exercices et ses notes.
     private var shown: [WorkoutDetail] {
@@ -21,17 +22,32 @@ struct HistoryView: View {
         }
     }
 
+    @ViewBuilder private var list: some View {
+        let months = Dictionary(grouping: shown) {
+            Calendar.current.dateInterval(of: .month, for: $0.workout.startedAt)?.start ?? $0.workout.startedAt
+        }
+        ForEach(months.keys.sorted(by: >), id: \.self) { month in
+            Section(month.formatted(.dateTime.month(.wide).year())) {
+                ForEach(months[month] ?? []) { detail in
+                    NavigationLink { WorkoutDetailView(detail: detail) } label: { WorkoutRow(detail: detail) }
+                }
+            }
+        }
+    }
+
     var body: some View {
         List {
-            let months = Dictionary(grouping: shown) {
-                Calendar.current.dateInterval(of: .month, for: $0.workout.startedAt)?.start ?? $0.workout.startedAt
+            Picker("Affichage", selection: $asCalendar) {
+                Text("Liste").tag(false)
+                Text("Calendrier").tag(true)
             }
-            ForEach(months.keys.sorted(by: >), id: \.self) { month in
-                Section(month.formatted(.dateTime.month(.wide).year())) {
-                    ForEach(months[month] ?? []) { detail in
-                        NavigationLink { WorkoutDetailView(detail: detail) } label: { WorkoutRow(detail: detail) }
-                    }
-                }
+            .pickerStyle(.segmented)
+            .listRowBackground(Color.clear)
+            .listRowInsets(EdgeInsets())
+            if asCalendar {
+                WorkoutCalendarView(workouts: shown)
+            } else {
+                list
             }
         }
         .navigationTitle("Historique")
