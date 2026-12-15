@@ -174,3 +174,16 @@ import Testing
         #expect(Adaptive.estimate(intakes: intakes, weighIns: [], now: now) == nil)
     }
 }
+
+@Suite struct VoiceTests {
+    @Test func spokenSetsAreUnderstood() {
+        #expect(SpokenSet.parse("80 kilos, 8 reps, effort 8") == SpokenSet(weight: 80, reps: 8, rpe: 8))
+        #expect(SpokenSet.parse("62,5 kg 10 fois") == SpokenSet(weight: 62.5, reps: 10))
+        #expect(SpokenSet.parse("quatre-vingt-cinq kilos huit répétitions effort neuf et demi") == SpokenSet(weight: 85, reps: 8, rpe: 9.5))
+        #expect(SpokenSet.parse("soixante-douze kilos et demi, dix reps") == SpokenSet(weight: 72.5, reps: 10))
+        #expect(SpokenSet.parse("100 x 5") == SpokenSet(weight: 100, reps: 5))
+        #expect(SpokenSet.parse("40 12") == SpokenSet(weight: 40, reps: 12))
+        #expect(SpokenSet.parse("45 secondes") == SpokenSet(reps: 45))
+        #expect(SpokenSet.parse("12 reps à 20 kilos RPE 7") == SpokenSet(weight: 20, reps: 12, rpe: 7))
+    }
+}

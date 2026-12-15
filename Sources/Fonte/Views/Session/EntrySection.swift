@@ -1,4 +1,5 @@
 import SwiftUI
+import GRDB
 import FonteKit
 
 /// Un exercice de la séance : la note épinglée, la charge proposée, les séries avec la colonne « Précédent ».
@@ -9,6 +10,8 @@ struct EntrySection: View {
 
     @State private var showDetail = false
     @State private var showPlates = false
+    @State private var dictation = VoiceDictation()
+    @State private var voiceMessage: String?
     @ScaledMetric(relativeTo: .subheadline) private var numberWidth = SetGrid.number
     @ScaledMetric(relativeTo: .subheadline) private var weightWidth = SetGrid.weight
     @ScaledMetric(relativeTo: .subheadline) private var repsWidth = SetGrid.reps
@@ -51,6 +54,27 @@ struct EntrySection: View {
             }
             Button { attempt { try service.addSet(to: entry.entry.id!) } } label: { Label("Ajouter une série", systemImage: "plus.circle") }
                 .font(.subheadline.weight(.medium))
+            if entry.kind != .cardio {
+                VStack(alignment: .leading, spacing: 4) {
+                    Button {
+                        voiceMessage = nil
+                        dictation.toggle { text in logSpoken(text) }
+                    } label: {
+                        Label(dictation.isListening ? "Je t'écoute… (touche pour arrêter)" : "Dicter la série",
+                              systemImage: dictation.isListening ? "waveform" : "mic")
+                            .symbolEffect(.variableColor.iterative, isActive: dictation.isListening)
+                    }
+                    .font(.subheadline.weight(.medium))
+                    .tint(dictation.isListening ? .red : .fonte)
+                    if dictation.isListening, !dictation.heard.isEmpty {
+                        Text("« \(dictation.heard) »").font(.caption).foregroundStyle(.secondary)
+                    } else if let error = dictation.error {
+                        Text(error).font(.caption).foregroundStyle(.red)
+                    } else if let voiceMessage {
+                        Text(voiceMessage).font(.caption).foregroundStyle(.secondary)
+                    }
+                }
+            }
         } header: {
             HStack {
                 Button { showDetail = true } label: {
@@ -89,12 +113,50 @@ struct EntrySection: View {
             }
             .textCase(nil)
         }
+        .onDisappear { dictation.finish() }
         .sheet(isPresented: $showDetail) { NavigationStack { ExerciseDetailView(exercise: entry.exercise) } }
         .sheet(isPresented: $showPlates) {
             NavigationStack {
                 PlatesSheet(target: entry.sets.first { !$0.isDone && $0.type.isWorking }?.weight ?? entry.sets.last?.weight ?? 60)
             }
             .presentationDetents([.medium])
+        }
+    }
+}
+
+extension EntrySection {
+    /// Une série dite à voix haute : remplit et coche la prochaine série pas faite (comme « Dicter la série » du site).
+    fileprivate func logSpoken(_ text: String) {
+        let spoken = SpokenSet.parse(text)
+        guard let reps = spoken.reps else {
+            voiceMessage = "Je n'ai pas compris « \(text) ». Dis par exemple « 80 kilos, 8 reps, effort 8 »."
+            return
+        }
+        if let ends = RestTimer.shared.endsAt, ends.timeIntervalSinceNow > 3 {
+            voiceMessage = "Repos en cours : encore \(Format.clock(Int(ends.timeIntervalSinceNow))). Attends la fin, ou passe le repos."
+            return
+        }
+        guard let entryId = entry.entry.id else { return }
+        do {
+            var set = entry.sets.first { !$0.isDone }
+            if set == nil {
+                try service.addSet(to: entryId)
+                set = try AppDatabase.shared.writer.read { db in
+                    try WorkoutSet.filter(sql: "entryId = ?", arguments: [entryId]).order(sql: "position DESC").fetchOne(db)
+                }
+            }
+            guard var target = set else { return }
+            if entry.kind != .time, let weight = spoken.weight { target.weight = weight }
+            target.reps = reps
+            if let rpe = spoken.rpe { target.rpe = rpe }
+            try service.save(target)
+            let done = try service.toggle(target)
+            onCheck(done)
+            let number = (entry.workingSets.firstIndex { $0.id == target.id } ?? entry.workingSets.count) + 1
+            let what = entry.kind == .time ? "\(reps) s" : Format.set(kind: entry.kind, weight: target.weight, reps: reps)
+            voiceMessage = "Série \(number) enregistrée : \(what)\(spoken.rpe.map { ", effort \(Format.number($0))" } ?? "")."
+        } catch {
+            voiceMessage = "Série non enregistrée : \(error.localizedDescription)"
         }
     }
 }
