@@ -5,7 +5,7 @@ import FonteKit
 @main
 struct FonteApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
-    @State private var restTimer = RestTimer()
+    @State private var restTimer = RestTimer.shared
     @State private var health = HealthService()
 
     init() {
@@ -73,6 +73,9 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
         UNUserNotificationCenter.current().delegate = self
         ReminderService.registerCategories()
         SyncService.registerBackgroundRefresh()
+        #if APP_INTENTS
+        MainActor.assumeIsolated { RestActions.register() }
+        #endif
         return true
     }
 

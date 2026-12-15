@@ -25,6 +25,7 @@ targets:
     platform: iOS
     sources:
       - Sources/Fonte
+      - Sources/Shared
       - path: Resources/ciqual-2025.json
         buildPhase: resources
       - path: Resources/rest-end.wav
@@ -50,6 +51,7 @@ targets:
     platform: iOS
     sources:
       - Sources/FonteWidgets
+      - Sources/Shared
     dependencies:
       - package: FonteKit
       - sdk: WidgetKit.framework
