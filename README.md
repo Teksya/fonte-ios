@@ -69,6 +69,17 @@ Les mêmes rubriques que le site, en couleur bleue (#2563eb) :
 - **Corps** : le poids et les mensurations.
 - **Plus** : programmes, exercices, calculateur 1RM, disques, mes aliments, rappels, et les réglages (profil, séance, Apple Santé, à propos).
 
+## Synchro avec le site
+
+Plus › Compte Fonte ouvre la page de connexion de fonte.nullpoint.fr (`/ios/connexion`), qui renvoie un jeton à l'app (`fonte://connexion`). Le jeton est rangé dans le trousseau.
+
+- Une requête `POST /api/sync` envoie ce qui a changé sur le téléphone et reçoit ce qui a changé sur le site : exercices, séances types, séances terminées avec leurs séries, mesures, journal, aliments perso.
+- Les lignes se reconnaissent par leur `uuid`. La modification la plus récente gagne. À la première synchro, les exercices et séances types de même nom sont fusionnés.
+- Des déclencheurs SQLite (migration `v3-synchro`) tiennent à jour `updatedAt` et notent les suppressions.
+- La synchro est automatique : 3 s après chaque changement, au retour du réseau (`NWPathMonitor`), toutes les 5 min app ouverte, et en arrière-plan (`BGAppRefreshTask`, iOS choisit le moment). Sans réseau, l'app marche normalement et les changements attendent. L'eau et les réglages restent sur le téléphone.
+- Fin de repos : `Resources/rest-end.wav` (3 bips puis un long, généré par `Support/make-rest-sound.py`). L'app ouverte le joue 3 s avant la fin ; app fermée, la notification part 3 s plus tôt avec ce son.
+- Côté serveur : branche `feat/ios-sync` du dépôt web (`src/sync.ts`, migration `0026_add_sync.ts`).
+
 ## Structure
 
 ```text

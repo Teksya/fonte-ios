@@ -16,6 +16,14 @@
     <array>
         <string>UIInterfaceOrientationPortrait</string>
     </array>
+    <key>UIBackgroundModes</key>
+    <array>
+        <string>fetch</string>
+    </array>
+    <key>BGTaskSchedulerPermittedIdentifiers</key>
+    <array>
+        <string>fr.fonte.app.sync</string>
+    </array>
     <key>NSSupportsLiveActivities</key>
     <true/>
     <key>NSHealthShareUsageDescription</key>

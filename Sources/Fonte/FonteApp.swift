@@ -19,6 +19,7 @@ struct FonteApp: App {
                 .environment(health)
                 .environment(AppRouter.shared)
                 .task { await RestTimer.requestPermission() }
+                .task { SyncService.shared.start() }
         }
     }
 }
@@ -61,6 +62,8 @@ struct RootView: View {
         }
         .onChange(of: scenePhase) { _, phase in
             if phase != .inactive { Task { await ReminderService.refresh() } }
+            if phase == .active { Task { await SyncService.shared.syncIfConnected() } }
+            if phase == .background { SyncService.scheduleBackgroundRefresh() }
         }
     }
 }
@@ -69,12 +72,17 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
         UNUserNotificationCenter.current().delegate = self
         ReminderService.registerCategories()
+        SyncService.registerBackgroundRefresh()
         return true
     }
 
     /// App ouverte : on montre quand même la bannière (fin de repos, rappels).
     func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification) async -> UNNotificationPresentationOptions {
-        [.banner, .sound, .list]
+        // Fin de repos avec bips : l'app ouverte les joue déjà elle-même.
+        if notification.request.identifier == RestTimer.notificationID, notification.request.content.userInfo["beeps"] as? Bool == true {
+            return [.banner, .list]
+        }
+        return [.banner, .sound, .list]
     }
 
     func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
