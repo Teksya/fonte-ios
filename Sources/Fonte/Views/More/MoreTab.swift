@@ -1,4 +1,5 @@
 import SwiftUI
+import AuthenticationServices
 import GRDB
 import FonteKit
 
@@ -20,6 +21,13 @@ struct MoreTab: View {
                     NavigationLink { RemindersView() } label: { Label("Rappels", systemImage: "bell.badge") }
                 }
                 Section("Réglages") {
+                    NavigationLink { AccountView() } label: {
+                        LabeledContent {
+                            Text(SyncService.shared.isConnected ? "Connecté" : "Non connecté")
+                        } label: {
+                            Label("Compte Fonte", systemImage: "arrow.triangle.2.circlepath")
+                        }
+                    }
                     NavigationLink {
                         ProfileForm(profile: $profile).onDisappear { ProfileStore.save(profile) }
                     } label: {
@@ -161,6 +169,7 @@ struct MyFoodsView: View {
 /// Les réglages de la séance.
 struct WorkoutSettingsView: View {
     @AppStorage("barWeight") private var bar: Double = 20
+    @AppStorage("restBeeps") private var beeps = true
 
     var body: some View {
         Form {
@@ -170,6 +179,12 @@ struct WorkoutSettingsView: View {
                 }
             } footer: {
                 Text("Sert au calcul des disques et de l'échauffement automatique.")
+            }
+            Section {
+                Toggle("Bips de fin de repos", isOn: $beeps)
+                Button("Écouter") { RestSound.play() }
+            } footer: {
+                Text("Trois bips puis un long, pile à la fin du repos. App ouverte, ils passent par-dessus ta musique et même en mode silencieux. App fermée, c'est la notification qui sonne (pas en mode silencieux).")
             }
         }
         .navigationTitle("Séance")
@@ -230,5 +245,67 @@ struct AboutView: View {
             .foregroundStyle(.secondary)
         }
         .navigationTitle("À propos")
+    }
+}
+
+/// Le compte du site : connexion, synchro, déconnexion.
+struct AccountView: View {
+    @Environment(\.webAuthenticationSession) private var webAuthenticationSession
+    private var sync = SyncService.shared
+
+    var body: some View {
+        List {
+            Section {
+                if sync.isConnected {
+                    Button {
+                        Task { await sync.sync() }
+                    } label: {
+                        HStack {
+                            Label("Synchroniser maintenant", systemImage: "arrow.triangle.2.circlepath")
+                            Spacer()
+                            if sync.isSyncing { ProgressView() }
+                        }
+                    }
+                    .disabled(sync.isSyncing)
+                    LabeledContent("Dernière synchro") {
+                        if let last = sync.lastSync { Text(last, format: .relative(presentation: .named)) } else { Text("Jamais") }
+                    }
+                    if sync.isOffline {
+                        Label(sync.pending > 0 ? "Hors ligne : \(sync.pending) changement\(sync.pending > 1 ? "s" : "") partiront dès que tu captes." : "Hors ligne : rien en attente.",
+                              systemImage: "wifi.slash")
+                            .font(.footnote).foregroundStyle(.secondary)
+                    } else if sync.pending > 0 {
+                        LabeledContent("En attente", value: "\(sync.pending)")
+                    }
+                } else {
+                    Button {
+                        Task { await sync.connect(with: webAuthenticationSession) }
+                    } label: {
+                        Label("Se connecter", systemImage: "person.crop.circle.badge.checkmark")
+                            .frame(maxWidth: .infinity)
+                    }
+                    .glassButton(prominent: true)
+                    .listRowBackground(Color.clear)
+                }
+                if let error = sync.lastError {
+                    Text(error).font(.footnote).foregroundStyle(.red)
+                }
+            } header: {
+                Text(SyncService.server.host() ?? "")
+            } footer: {
+                Text("Tes séances, programmes, exercices, mesures, repas et aliments perso sont les mêmes sur le site et sur l'iPhone. La synchro est automatique : à chaque changement, au retour du réseau, et régulièrement. Sans réseau, l'app marche quand même. L'eau et les réglages restent sur le téléphone.")
+            }
+            if sync.isConnected {
+                Section {
+                    Button("Se déconnecter", role: .destructive) {
+                        Task { await sync.disconnect() }
+                    }
+                } footer: {
+                    Text("Tes données restent sur le téléphone et sur le site.")
+                }
+            }
+        }
+        .navigationTitle("Compte Fonte")
+        .navigationBarTitleDisplayMode(.inline)
     }
 }

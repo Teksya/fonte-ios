@@ -1,7 +1,10 @@
 // Le minuteur de repos : compte à rebours dans l'app, notification locale à la fin (même app fermée, sans réseau),
 // et Live Activity sur l'écran verrouillé et la Dynamic Island.
+// Trois bips puis un long (`rest-end.wav`) annoncent la fin : le long tombe pile à la fin du repos.
 import ActivityKit
+import AVFoundation
 import Foundation
+import UIKit
 import Observation
 import UserNotifications
 import FonteKit
@@ -12,7 +15,11 @@ final class RestTimer {
     private(set) var endsAt: Date?
     private(set) var total: Int = 0
     private var activity: Activity<RestActivityAttributes>?
-    private static let notificationID = "fonte.rest"
+    static let notificationID = "fonte.rest"
+    /// Le son commence 3 s avant la fin.
+    private static let beepLead: TimeInterval = 3
+    static var beepsEnabled: Bool { UserDefaults.standard.object(forKey: "restBeeps") as? Bool ?? true }
+    private var beepTask: Task<Void, Never>?
 
     var isRunning: Bool { (endsAt ?? .distantPast) > .now }
     func remaining(at date: Date = .now) -> Int { max(0, Int((endsAt ?? date).timeIntervalSince(date).rounded(.up))) }
@@ -27,6 +34,7 @@ final class RestTimer {
         total = seconds
         endsAt = Date.now.addingTimeInterval(TimeInterval(seconds))
         scheduleNotification(next: next)
+        scheduleBeeps()
         let state = RestActivityAttributes.ContentState(endsAt: endsAt!, restSeconds: seconds, nextLabel: next, nextTarget: target)
         Task { await show(state, workout: workout) }
     }
@@ -39,6 +47,7 @@ final class RestTimer {
         self.endsAt = newEnd
         total = max(total + seconds, 1)
         scheduleNotification(next: nil)
+        scheduleBeeps()
         if let activity {
             var state = activity.content.state
             state.endsAt = newEnd
@@ -49,6 +58,8 @@ final class RestTimer {
 
     func stop() {
         endsAt = nil
+        beepTask?.cancel()
+        RestSound.stop()
         UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [Self.notificationID])
         endActivity()
     }
@@ -71,12 +82,34 @@ final class RestTimer {
         let content = UNMutableNotificationContent()
         content.title = "Repos terminé"
         content.body = lastNext.isEmpty ? "À toi." : "Série suivante : \(lastNext)"
-        content.sound = .default
         content.interruptionLevel = .active
-        let trigger = UNTimeIntervalNotificationTrigger(timeInterval: max(1, endsAt.timeIntervalSinceNow), repeats: false)
+        // Avec les bips, la notification part 3 s avant la fin pour que le bip long tombe à la fin.
+        let beeps = Self.beepsEnabled && endsAt.timeIntervalSinceNow > Self.beepLead + 1
+        content.sound = beeps ? UNNotificationSound(named: UNNotificationSoundName("rest-end.wav")) : .default
+        content.userInfo = ["beeps": beeps]
+        let fireIn = endsAt.timeIntervalSinceNow - (beeps ? Self.beepLead : 0)
+        let trigger = UNTimeIntervalNotificationTrigger(timeInterval: max(1, fireIn), repeats: false)
         let center = UNUserNotificationCenter.current()
         center.removePendingNotificationRequests(withIdentifiers: [Self.notificationID])
         center.add(UNNotificationRequest(identifier: Self.notificationID, content: content, trigger: trigger))
+    }
+
+    /// App ouverte : on joue les bips nous-mêmes (par-dessus la musique, même en mode silencieux).
+    /// App en arrière-plan : c'est la notification qui sonne, et on ne rejoue rien en retard au retour.
+    private func scheduleBeeps() {
+        beepTask?.cancel()
+        guard let endsAt, Self.beepsEnabled else { return }
+        beepTask = Task { [weak self] in
+            let wait = endsAt.timeIntervalSinceNow - Self.beepLead
+            if wait > 0 { try? await Task.sleep(for: .seconds(wait)) }
+            guard !Task.isCancelled, let self, self.endsAt == endsAt,
+                  UIApplication.shared.applicationState == .active,
+                  endsAt.timeIntervalSinceNow > Self.beepLead - 0.5 else { return }
+            RestSound.play()
+            try? await Task.sleep(for: .seconds(Self.beepLead))
+            guard !Task.isCancelled else { return }
+            UINotificationFeedbackGenerator().notificationOccurred(.success)
+        }
     }
 
     private func show(_ state: RestActivityAttributes.ContentState, workout: Workout) async {
@@ -94,5 +127,31 @@ final class RestTimer {
         guard let activity else { return }
         self.activity = nil
         Task { await activity.end(nil, dismissalPolicy: .immediate) }
+    }
+}
+
+/// Le son de fin de repos, joué par l'app ouverte. La musique baisse le temps des bips, puis reprend.
+@MainActor
+enum RestSound {
+    private static var player: AVAudioPlayer?
+
+    static func play() {
+        guard let url = Bundle.main.url(forResource: "rest-end", withExtension: "wav") else { return }
+        let session = AVAudioSession.sharedInstance()
+        try? session.setCategory(.playback, options: [.duckOthers])
+        try? session.setActive(true)
+        player = try? AVAudioPlayer(contentsOf: url)
+        player?.play()
+        Task {
+            try? await Task.sleep(for: .seconds(4.2))
+            if player?.isPlaying != true { stop() }
+        }
+    }
+
+    static func stop() {
+        guard player != nil else { return }
+        player?.stop()
+        player = nil
+        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
     }
 }
