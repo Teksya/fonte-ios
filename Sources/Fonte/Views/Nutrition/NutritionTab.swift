@@ -13,6 +13,7 @@ struct NutritionTab: View {
     @State private var editingProfile = false
     @State private var showWeek = false
     @AppStorage("aiFeatures") private var aiFeatures = true
+    @State private var estimating = false
 
     private static func query(for key: String) -> LiveQuery<NutritionDay> {
         LiveQuery(NutritionDay(day: key, entries: [], waterMl: 0)) { db in try NutritionDay.load(key, db) }
@@ -91,9 +92,7 @@ struct NutritionTab: View {
                     NavigationLink { MyFoodsView() } label: { Label("Mes aliments", systemImage: "carrot") }
                     NavigationLink { NutritionGuideView() } label: { Label("Guide nutrition", systemImage: "book") }
                     if aiFeatures {
-                        NavigationLink { SitePage(title: "Nutrition", path: "app/nutrition") } label: {
-                            Label("Estimer un repas, plan de repas (IA)", systemImage: "wand.and.stars")
-                        }
+                        Button { estimating = true } label: { Label("Estimer un repas (IA)", systemImage: "wand.and.stars") }
                     }
                 }
                 Section {
@@ -115,6 +114,7 @@ struct NutritionTab: View {
             }
             .sheet(item: $adding) { meal in FoodSearchView(meal: meal, day: today.day) }
             .sheet(isPresented: $showWeek) { NutritionWeekView(profile: profile) }
+            .sheet(isPresented: $estimating) { EstimateMealView(meal: Meal.at(.now), day: today.day) }
             .onChange(of: day.value) { _, _ in Task { await ReminderService.refresh() } }
             .onChange(of: router.mealToLog) { _, meal in
                 guard let meal else { return }

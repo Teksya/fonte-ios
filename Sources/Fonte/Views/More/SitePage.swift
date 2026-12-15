@@ -88,26 +88,3 @@ private struct WebView: UIViewRepresentable {
         }
     }
 }
-
-/// Réglages de l'IA : ce que l'app montre, et l'accès de ton compte (sur le site).
-struct AISettingsView: View {
-    @AppStorage("aiFeatures") private var aiFeatures = true
-
-    var body: some View {
-        Form {
-            Section {
-                Toggle("Fonctions IA dans l'app", isOn: $aiFeatures)
-            } footer: {
-                Text("Montre ou cache le coach IA, l'estimation des repas et le plan de repas dans l'app. Les chiffres de référence (1RM, charges proposées, besoins) viennent toujours du calcul, jamais de l'IA.")
-            }
-            Section {
-                NavigationLink { SitePage(title: "Réglages", path: "app/reglages") } label: {
-                    Label("Activer ou couper l'IA sur mon compte", systemImage: "person.badge.key")
-                }
-            } footer: {
-                Text("Sur ton compte du site : activer ou couper les fonctions IA, demander l'accès, voir ce que tu as utilisé aujourd'hui. Connecte-toi une fois, l'app s'en souvient.")
-            }
-        }
-        .navigationTitle("Intelligence artificielle")
-    }
-}

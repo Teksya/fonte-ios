@@ -1,0 +1,247 @@
+import SwiftUI
+
+/// Le coach IA, comme la page Coach du site : la conversation, ce qu'il a fait, les actions à confirmer,
+/// « Ce qu'il sait de toi » et « Nouvelle conversation ». Il lit tes séances synchronisées avec ton compte.
+struct CoachView: View {
+    @State private var messages: [CoachMessage] = []
+    @State private var profile: String?
+    @State private var draft = ""
+    @State private var loading = true
+    @State private var thinking = false
+    @State private var error: String?
+    @State private var showProfile = false
+    @State private var confirmReset = false
+    @FocusState private var focused: Bool
+
+    private var sync: SyncService { SyncService.shared }
+
+    var body: some View {
+        Group {
+            if !sync.isConnected {
+                ContentUnavailableView {
+                    Label("Connecte ton compte", systemImage: "person.crop.circle.badge.questionmark")
+                } description: {
+                    Text("Le coach tourne sur le serveur Fonte et lit tes séances synchronisées.")
+                } actions: {
+                    NavigationLink("Compte Fonte") { AccountView() }.glassButton(prominent: true)
+                }
+            } else {
+                conversation
+            }
+        }
+        .navigationTitle("Coach IA")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            Menu {
+                Button { showProfile = true } label: { Label("Ce qu'il sait de toi", systemImage: "person.text.rectangle") }
+                Button(role: .destructive) { confirmReset = true } label: { Label("Nouvelle conversation", systemImage: "square.and.pencil") }
+                NavigationLink { AISettingsView() } label: { Label("Réglages de l'IA", systemImage: "gearshape") }
+            } label: {
+                Image(systemName: "ellipsis.circle")
+            }
+            .disabled(!sync.isConnected)
+        }
+        .sheet(isPresented: $showProfile) {
+            NavigationStack {
+                ScrollView {
+                    Text(profile?.isEmpty == false ? profile! : "Le coach n'a encore rien noté sur toi. Il retient ce que tu lui dis d'important : objectifs, blessures, préférences.")
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding()
+                }
+                .navigationTitle("Ce qu'il sait de toi")
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar { Button("OK") { showProfile = false } }
+            }
+            .presentationDetents([.medium, .large])
+        }
+        .confirmationDialog("Repartir de zéro ?", isPresented: $confirmReset, titleVisibility: .visible) {
+            Button("Nouvelle conversation", role: .destructive) { Task { await reset() } }
+        } message: {
+            Text("La conversation est effacée. Ce qu'il sait de toi est gardé.")
+        }
+        .task { if sync.isConnected { await load() } }
+    }
+
+    private var conversation: some View {
+        ScrollViewReader { proxy in
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 12) {
+                    if loading {
+                        ProgressView().frame(maxWidth: .infinity).padding(.top, 40)
+                    } else if messages.isEmpty {
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text("Pose ta question").font(.headline)
+                            Text("Ton programme, une douleur, une stagnation, ce que tu manges : le coach connaît tes séances, tes records et ta nutrition. Il peut aussi adapter tes séances types, avec ta confirmation.")
+                                .foregroundStyle(.secondary)
+                            ForEach(Self.suggestions, id: \.self) { suggestion in
+                                Button(suggestion) { draft = suggestion; focused = true }
+                                    .glassButton()
+                                    .font(.subheadline)
+                            }
+                        }
+                        .padding()
+                        .cardBackground()
+                    }
+                    ForEach(messages) { message in
+                        MessageBubble(message: message) { action, confirm in
+                            Task { await decide(action, confirm: confirm) }
+                        }
+                        .id(message.id)
+                    }
+                    if thinking {
+                        HStack(spacing: 8) {
+                            ProgressView()
+                            Text("Le coach réfléchit…").foregroundStyle(.secondary)
+                        }
+                        .id("thinking")
+                    }
+                    if let error {
+                        Label(error, systemImage: "exclamationmark.triangle.fill").foregroundStyle(.red).font(.footnote)
+                            .id("error")
+                    }
+                }
+                .padding()
+            }
+            .scrollDismissesKeyboard(.interactively)
+            .onChange(of: messages.count) { _, _ in scrollDown(proxy) }
+            .onChange(of: thinking) { _, _ in scrollDown(proxy) }
+            .safeAreaInset(edge: .bottom) { inputBar }
+        }
+    }
+
+    private var inputBar: some View {
+        HStack(alignment: .bottom, spacing: 8) {
+            TextField("Écris au coach", text: $draft, axis: .vertical)
+                .lineLimit(1...5)
+                .focused($focused)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 10)
+                .glassBackground(in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+            Button {
+                Task { await send() }
+            } label: {
+                Image(systemName: "arrow.up").font(.headline).padding(10)
+            }
+            .glassButton(prominent: true)
+            .buttonBorderShape(.circle)
+            .disabled(draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || thinking)
+            .accessibilityLabel("Envoyer")
+        }
+        .padding(.horizontal)
+        .padding(.vertical, 8)
+    }
+
+    private func scrollDown(_ proxy: ScrollViewProxy) {
+        withAnimation {
+            if thinking { proxy.scrollTo("thinking", anchor: .bottom) } else if let last = messages.last { proxy.scrollTo(last.id, anchor: .bottom) }
+        }
+    }
+
+    private func load() async {
+        defer { loading = false }
+        do {
+            let state: CoachState = try await FonteAPI.get("coach")
+            messages = state.messages
+            profile = state.profile
+            error = state.enabled == false ? "L'IA est coupée ou pas encore accordée à ton compte. Va dans Réglages de l'IA." : nil
+        } catch {
+            self.error = error.localizedDescription
+        }
+    }
+
+    private func send() async {
+        let text = draft.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty else { return }
+        // Les séances du téléphone d'abord : le coach doit voir la dernière.
+        await sync.syncIfConnected()
+        draft = ""
+        focused = false
+        error = nil
+        thinking = true
+        defer { thinking = false }
+        do {
+            struct Body: Encodable { let message: String }
+            let _: CoachReply = try await FonteAPI.send("POST", "coach", body: Body(message: text))
+            let state: CoachState = try await FonteAPI.get("coach")
+            messages = state.messages
+            profile = state.profile
+        } catch {
+            draft = text
+            self.error = error.localizedDescription
+        }
+    }
+
+    private func decide(_ action: CoachAction, confirm: Bool) async {
+        error = nil
+        do {
+            let reply: CoachReply = try await FonteAPI.send("POST", "coach/actions/\(action.id)/\(confirm ? "confirm" : "cancel")")
+            let state: CoachState = try await FonteAPI.get("coach")
+            messages = state.messages
+            if let message = reply.message, !message.isEmpty, reply.ok == false { error = message }
+            // Une action confirmée change les séances types ou l'historique sur le site : on les récupère.
+            if confirm { await sync.syncIfConnected() }
+        } catch {
+            self.error = error.localizedDescription
+        }
+    }
+
+    private func reset() async {
+        do {
+            struct OK: Decodable { let ok: Bool? }
+            let _: OK = try await FonteAPI.send("POST", "coach/reset")
+            messages = []
+        } catch {
+            self.error = error.localizedDescription
+        }
+    }
+
+    private static let suggestions = [
+        "Mon développé couché stagne, que faire ?",
+        "Fais-moi le bilan de ma semaine.",
+        "J'ai mal à l'épaule, adapte ma prochaine séance.",
+    ]
+}
+
+private struct MessageBubble: View {
+    let message: CoachMessage
+    var decide: (CoachAction, Bool) -> Void
+
+    var body: some View {
+        VStack(alignment: message.isUser ? .trailing : .leading, spacing: 6) {
+            Text(LocalizedStringKey(message.text))
+                .textSelection(.enabled)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 10)
+                .foregroundStyle(message.isUser ? Color.white : Color.primary)
+                .background(message.isUser ? Color.fonte : Color(.secondarySystemGroupedBackground),
+                            in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            if let did = message.did, !did.isEmpty {
+                ForEach(did, id: \.self) { item in
+                    Label(item, systemImage: "checkmark.circle.fill").font(.caption).foregroundStyle(.green)
+                }
+            }
+            ForEach(message.actions ?? []) { action in
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(action.label).font(.subheadline.weight(.semibold))
+                    if let summary = action.summary, !summary.isEmpty { Text(summary).font(.caption).foregroundStyle(.secondary) }
+                    if action.isPending {
+                        HStack {
+                            Button("Confirmer") { decide(action, true) }.glassButton(prominent: true)
+                            Button("Annuler", role: .cancel) { decide(action, false) }.glassButton()
+                        }
+                        .font(.subheadline)
+                    } else {
+                        Label(action.status == "done" ? "Fait" : "Annulé",
+                              systemImage: action.status == "done" ? "checkmark.circle" : "xmark.circle")
+                            .font(.caption).foregroundStyle(.secondary)
+                    }
+                }
+                .padding(12)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .cardBackground(cornerRadius: 16)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: message.isUser ? .trailing : .leading)
+        .padding(message.isUser ? .leading : .trailing, 40)
+    }
+}

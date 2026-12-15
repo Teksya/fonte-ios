@@ -94,6 +94,7 @@ struct ProgressTab: View {
                         Text("Repère : 10 à 20 séries de travail par muscle et par semaine pour prendre du muscle.")
                     }
                 }
+                WeeklyReviewSection()
                 if !stalled.value.isEmpty {
                     Section {
                         ForEach(stalled.value) { row in

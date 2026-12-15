@@ -18,6 +18,8 @@ struct FoodSearchView: View {
     @State private var scanning = false
     @State private var scanMessage: String?
     @State private var creatingFood = false
+    @State private var estimating = false
+    @AppStorage("aiFeatures") private var aiFeatures = true
 
     var body: some View {
         NavigationStack {
@@ -72,6 +74,9 @@ struct FoodSearchView: View {
                 }
                 if let scanMessage { Section { Text(scanMessage).foregroundStyle(.secondary) } }
                 Section {
+                    if aiFeatures {
+                        Button { estimating = true } label: { Label("Décrire le repas, l'IA estime", systemImage: "wand.and.stars") }
+                    }
                     Button { creatingFood = true } label: { Label("Créer un aliment (étiquette, plat maison)", systemImage: "plus.square.on.square") }
                 }
             }
@@ -86,6 +91,7 @@ struct FoodSearchView: View {
                 }
             }
             .task(id: search) { await load() }
+            .sheet(isPresented: $estimating) { EstimateMealView(meal: meal, day: day) }
             .sheet(item: $chosenRecipe) { detail in
                 RecipeLogView(detail: detail, meal: meal, day: day) { dismiss() }.presentationDetents([.medium, .large])
             }
