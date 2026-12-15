@@ -1,0 +1,12 @@
+# Généré par `xcodegen generate`
+*.xcodeproj/
+build/
+DerivedData/
+.build/
+.swiftpm/
+xcuserdata/
+*.ipa
+.DS_Store
+# xtool
+xtool/
+.sourcekit-lsp/

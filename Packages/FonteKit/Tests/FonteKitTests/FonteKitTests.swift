@@ -1,0 +1,148 @@
+import Foundation
+import Testing
+@testable import FonteKit
+
+@Suite struct TrainingTests {
+    @Test func e1rmMatchesTheServer() {
+        #expect(Training.e1rm(weight: 100, reps: 1) == 100)
+        #expect(Training.e1rm(weight: 100, reps: 5) == 116.7)
+        #expect(Training.e1rm(weight: 100, reps: 30) == 150) // plafonné à 15 reps
+        #expect(Training.e1rm(weight: 0, reps: 5) == 0)
+    }
+
+    @Test func plates() {
+        #expect(Training.plates(total: 100) == [25, 15])
+        #expect(Training.plates(total: 62.5) == [20, 1.25])
+        #expect(Training.plates(total: 20) == nil)
+        #expect(Training.plates(total: 21) == nil)
+    }
+
+    @Test func warmupClimbsBelowTheTarget() {
+        let sets = Training.warmup(target: 100)
+        #expect(sets.first?.weight == 20)
+        #expect(sets.allSatisfy { $0.weight < 100 })
+        #expect(Training.warmup(target: 25).isEmpty)
+    }
+
+    @Test func frenchFormat() {
+        #expect(Format.number(82.5) == "82,5")
+        #expect(Format.set(kind: .weight, weight: 80, reps: 8) == "80 × 8")
+        #expect(Format.clock(95) == "1:35")
+    }
+}
+
+@Suite struct ProgressionTests {
+    @Test func everySetAtTheTopAddsWeight() {
+        let s = Progression.suggest(kind: .weight, increment: 2.5, repMin: 5, repMax: 8,
+                                    previous: [.init(weight: 80, reps: 8), .init(weight: 80, reps: 8)])
+        #expect(s?.weight == 82.5)
+        #expect(s?.reps == 5)
+    }
+
+    @Test func otherwiseOneMoreRep() {
+        let s = Progression.suggest(kind: .weight, increment: 2.5, repMin: 5, repMax: 8,
+                                    previous: [.init(weight: 80, reps: 8), .init(weight: 80, reps: 6)])
+        #expect(s?.weight == 80)
+        #expect(s?.reps == 7)
+    }
+
+    @Test func rpeTenKeepsTheWeight() {
+        let s = Progression.suggest(kind: .weight, increment: 2.5, repMin: 5, repMax: 8,
+                                    previous: [.init(weight: 80, reps: 8, rpe: 10)])
+        #expect(s?.weight == 80)
+    }
+
+    @Test func warmupsAreIgnored() {
+        let s = Progression.suggest(kind: .weight, increment: 2.5, repMin: 5, repMax: 8,
+                                    previous: [.init(weight: 20, reps: 10, type: .warmup)])
+        #expect(s == nil)
+    }
+
+    @Test func plankAddsFiveSeconds() {
+        let s = Progression.suggest(kind: .time, increment: 0, repMin: 30, repMax: 60, previous: [.init(weight: nil, reps: 45)])
+        #expect(s?.reps == 50)
+    }
+}
+
+@Suite struct RecordsTests {
+    @Test func firstSetIsNotARecordButTheNextBetterOneIs() {
+        var records = PersonalRecords()
+        #expect(records.absorb(.init(date: .now, weight: 80, reps: 8)).isEmpty)
+        #expect(records.absorb(.init(date: .now, weight: 85, reps: 8)).contains(.weight))
+        #expect(records.absorb(.init(date: .now, weight: 60, reps: 5, type: .warmup)).isEmpty)
+        #expect(records.byReps[8] == 85)
+    }
+}
+
+@Suite struct CatalogTests {
+    @Test func everyProgramExerciseIsInTheCatalog() {
+        for program in Program.all {
+            for routine in program.routines {
+                for item in routine.items {
+                    #expect(Catalog.exercise(named: item.exercise) != nil, "\(item.exercise) manque au catalogue")
+                }
+            }
+        }
+    }
+
+    @Test func namesAreUnique() {
+        #expect(Set(Catalog.exercises.map(\.name)).count == Catalog.exercises.count)
+    }
+}
+
+@Suite struct NutritionTests {
+    @Test func basalRateMatchesTheServer() {
+        // 10 × 80 + 6,25 × 180 − 5 × 30 + 5
+        #expect(Nutrition.basalRate(sex: .homme, weightKg: 80, heightCm: 180, age: 30) == 1780)
+        #expect(Nutrition.basalRate(sex: nil, weightKg: 80, heightCm: 180, age: 30) == 1697)
+    }
+
+    @Test func activityFactor() {
+        #expect(Nutrition.activityFactor(.assis, trainingDays: 3) == 1.4)
+        #expect(Nutrition.activityFactor(.physique, trainingDays: 7) == 1.9)
+    }
+
+    @Test func needsForABulk() {
+        let profile = BodyProfile(sex: .homme, birthYear: 1996, heightCm: 180, goal: .muscle, activity: .assis, trainingDaysPerWeek: 3)
+        let date = Calendar(identifier: .gregorian).date(from: DateComponents(year: 2026, month: 12, day: 15))!
+        let needs = Nutrition.needs(profile: profile, weightKg: 80, now: date)
+        #expect(needs.missing.isEmpty)
+        #expect(needs.maintenance == 2490) // 1780 × 1,4 = 2492 → 2490
+        #expect(needs.kcal == 2740)        // +10 %
+        #expect(needs.protein == 145)      // 80 × 1,8 = 144 → 145
+        #expect(needs.waterL == 2.8)
+        #expect((needs.carbs ?? 0) > 0)
+    }
+
+    @Test func missingProfile() {
+        let needs = Nutrition.needs(profile: BodyProfile(), weightKg: nil)
+        #expect(needs.kcal == nil)
+        #expect(needs.protein == 120)
+        #expect(needs.missing.count == 3)
+    }
+}
+
+@Suite struct FoodsTests {
+    @Test func searchIgnoresAccents() {
+        #expect(Foods.searchable("Œuf entier, cuit dur") == "oeuf entier cuit dur")
+        #expect(Foods.searchable("Pâtes alimentaires cuites") == "pates alimentaires cuites")
+    }
+
+    @Test func usualPortions() {
+        #expect(Foods.portions(for: "Œuf entier, cuit dur").map(\.label) == ["1 œuf"])
+        #expect(Foods.portions(for: "Blanc d'œuf, cru").contains { $0.label == "1 blanc d'œuf" })
+        #expect(Foods.portions(for: "Lait demi-écrémé, UHT").count == 2)
+        #expect(Foods.portions(for: "Lait de coco").isEmpty)
+    }
+
+    @Test func amountScales() {
+        let m = Foods.amount(per100: Macros(kcal: 165, protein: 31, carbs: 0, fat: 3.6), grams: 120)
+        #expect(m.kcal == 198)
+        #expect(m.protein == 37.2)
+    }
+
+    @Test func barcodeURL() {
+        #expect(OpenFoodFactsProduct.url(barcode: "3017620422003") != nil)
+        #expect(OpenFoodFactsProduct.url(barcode: "123") == nil)
+    }
+}

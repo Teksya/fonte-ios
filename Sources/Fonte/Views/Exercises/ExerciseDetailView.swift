@@ -1,0 +1,81 @@
+import SwiftUI
+import SwiftData
+import Charts
+import FonteKit
+
+/// Un exercice : consignes, records, courbe du 1RM estimé, dernières séances.
+struct ExerciseDetailView: View {
+    @Environment(\.modelContext) private var context
+    @Bindable var exercise: Exercise
+    @State private var editing = false
+
+    private var service: WorkoutService { WorkoutService(context: context) }
+
+    var body: some View {
+        let history = service.history(of: exercise)
+        let records = PersonalRecords(sets: history)
+        // Meilleur 1RM estimé de chaque jour.
+        let points = Dictionary(grouping: history.filter { $0.type.isWorking }) { Calendar.current.startOfDay(for: $0.date) }
+            .map { day, sets in DayValue(day: day, value: sets.map { Training.e1rm(weight: $0.weight ?? 0, reps: $0.reps ?? 0) }.max() ?? 0) }
+            .filter { $0.value > 0 }
+            .sorted { $0.day < $1.day }
+
+        List {
+            if exercise.imageURL != nil || exercise.howto != nil {
+                Section {
+                    if let url = exercise.imageURL {
+                        AsyncImage(url: url) { $0.resizable().scaledToFit() } placeholder: { ProgressView() }
+                            .frame(maxWidth: .infinity, minHeight: 160)
+                    }
+                    if let howto = exercise.howto { Text(howto) }
+                    if let notes = exercise.notes { Label(notes, systemImage: "pin.fill").foregroundStyle(.orange) }
+                }
+            }
+            if exercise.kind.hasOneRepMax, records.e1rm > 0 {
+                Section("Records") {
+                    LabeledContent("1RM estimé", value: Format.kg(records.e1rm))
+                    LabeledContent("Charge max", value: Format.kg(records.weight))
+                    LabeledContent("Meilleure série", value: "\(Format.number(records.setVolume, maxDecimals: 0)) kg")
+                    DisclosureGroup("Charge max par nombre de reps") {
+                        ForEach(records.byReps.keys.sorted(), id: \.self) { reps in
+                            LabeledContent("\(reps) rep\(reps > 1 ? "s" : "")", value: Format.kg(records.byReps[reps]))
+                        }
+                    }
+                }
+            }
+            if points.count >= 2 {
+                Section("1RM estimé") {
+                    Chart(points) { point in
+                        LineMark(x: .value("Jour", point.day), y: .value("1RM", point.value)).interpolationMethod(.monotone)
+                        PointMark(x: .value("Jour", point.day), y: .value("1RM", point.value)).symbolSize(20)
+                    }
+                    .chartYScale(domain: .automatic(includesZero: false))
+                    .foregroundStyle(.orange)
+                    .frame(height: 200)
+                }
+            }
+            Section("Dernières séances") {
+                let days = Dictionary(grouping: history) { Calendar.current.startOfDay(for: $0.date) }.sorted { $0.key > $1.key }.prefix(10)
+                if days.isEmpty { Text("Pas encore fait.").foregroundStyle(.secondary) }
+                ForEach(Array(days), id: \.key) { item in
+                    let sets = item.value
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(item.key.formatted(date: .abbreviated, time: .omitted)).font(.subheadline.bold())
+                        Text(sets.map { ($0.type.badge.map { "\($0) " } ?? "") + Format.set(kind: exercise.kind, weight: $0.weight, reps: $0.reps) }.joined(separator: "  ·  "))
+                            .font(.footnote).foregroundStyle(.secondary)
+                    }
+                }
+            }
+        }
+        .navigationTitle(exercise.name)
+        .toolbar { Button("Modifier") { editing = true } }
+        .sheet(isPresented: $editing) { NavigationStack { ExerciseEditor(exercise: exercise) } }
+    }
+}
+
+/// Une valeur par jour, pour les courbes.
+struct DayValue: Identifiable {
+    let day: Date
+    let value: Double
+    var id: Date { day }
+}

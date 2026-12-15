@@ -1,0 +1,10 @@
+# Configuration xtool : l'app, son icône, son Info.plist, et l'extension de la Live Activity.
+version: 1
+bundleID: fr.fonte.app
+product: Fonte
+infoPath: Support/Info.plist
+iconPath: Resources/AppIcon.png
+extensions:
+  - product: FonteWidgets
+    bundleID: fr.fonte.app.widgets
+    infoPath: Support/FonteWidgets-Info.plist
