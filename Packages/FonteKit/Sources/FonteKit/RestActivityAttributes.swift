@@ -12,9 +12,12 @@ public struct RestActivityAttributes: ActivityAttributes {
         public var nextLabel: String
         /// « 82,5 × 6 », la série à faire après le repos.
         public var nextTarget: String?
+        /// La série que « Série faite » coche, depuis l'écran verrouillé.
+        public var nextSetId: Int64?
 
-        public init(endsAt: Date, restSeconds: Int, nextLabel: String, nextTarget: String?) {
+        public init(endsAt: Date, restSeconds: Int, nextLabel: String, nextTarget: String?, nextSetId: Int64? = nil) {
             self.endsAt = endsAt; self.restSeconds = restSeconds; self.nextLabel = nextLabel; self.nextTarget = nextTarget
+            self.nextSetId = nextSetId
         }
     }
 

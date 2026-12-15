@@ -36,6 +36,7 @@ struct RestLiveActivity: Widget {
                         Text(context.state.nextLabel).font(.subheadline.bold()).lineLimit(1)
                         if let target = context.state.nextTarget { Text(target).font(.caption).foregroundStyle(.secondary) }
                         progress(context.state)
+                        RestButtons(state: context.state)
                     }
                 }
             } compactLeading: {
@@ -96,8 +97,36 @@ private struct LockScreenRest: View {
                 countdown(context.state).font(.system(size: 40, weight: .bold, design: .rounded)).frame(width: 110)
             }
             progress(context.state)
+            RestButtons(state: context.state)
         }
         .padding()
+    }
+}
+
+/// +15 s, Passer et Série faite, sans ouvrir l'app. Seulement dans le build Xcode : xtool n'enregistre pas
+/// encore les App Intents (drapeau APP_INTENTS, voir project.yml).
+private struct RestButtons: View {
+    let state: RestActivityAttributes.ContentState
+
+    var body: some View {
+        #if APP_INTENTS
+        HStack(spacing: 8) {
+            if state.endsAt > .now {
+                Button(intent: RestAddTimeIntent()) { Label("15 s", systemImage: "plus") }
+                Button(intent: RestSkipIntent()) { Label("Passer", systemImage: "forward.end") }
+            }
+            if state.nextSetId != nil {
+                Button(intent: RestSetDoneIntent()) { Label("Série faite", systemImage: "checkmark") }
+                    .tint(.fonte)
+            }
+        }
+        .font(.caption.weight(.semibold))
+        .buttonStyle(.bordered)
+        .buttonBorderShape(.capsule)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        #else
+        EmptyView()
+        #endif
     }
 }
 

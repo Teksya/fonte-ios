@@ -96,12 +96,26 @@ struct ActiveWorkoutView: View {
 
     /// Une série cochée : repos de l'exercice, sauf au milieu d'un superset (on enchaîne).
     private func checked(_ set: WorkoutSet, in entry: EntryDetail) {
-        guard set.isDone else { timer.stop(); return }
-        let entries = detail.entries
+        guard set.isDone, let plan = detail.restPlan(after: set, in: entry) else { timer.stop(); return }
+        timer.start(plan, workout: detail.workout)
+    }
+}
+
+/// Le repos qui suit une série cochée, et la série d'après.
+struct RestPlan {
+    var seconds: Int
+    var label: String
+    var target: String?
+    var nextSetId: Int64?
+}
+
+extension WorkoutDetail {
+    /// Nil quand on enchaîne sans repos (milieu d'un superset).
+    func restPlan(after set: WorkoutSet, in entry: EntryDetail) -> RestPlan? {
         var rest = entry.entry.restSeconds
         if let letter = entry.entry.superset, entries.filter({ $0.entry.superset == letter }).last?.id != entry.id { rest = 0 }
         if set.type == .warmup { rest = min(rest, 60) }
-        guard rest > 0 else { timer.stop(); return }
+        guard rest > 0 else { return nil }
 
         // La prochaine série à faire : dans le superset, puis dans l'exercice, puis dans les suivants.
         let index = entries.firstIndex { $0.id == entry.id } ?? 0
@@ -111,16 +125,16 @@ struct ActiveWorkoutView: View {
             e.sets.first { !$0.isDone && $0.id != set.id }.map { (e, $0) }
         }.first
 
-        var label = "Dernière série faite"
-        var target: String?
+        var plan = RestPlan(seconds: rest, label: "Dernière série faite")
         if let next {
             let (e, s) = next
             let working = e.workingSets
             let number = (working.firstIndex { $0.id == s.id } ?? 0) + 1
-            label = "\(e.exercise.name) · série \(number)/\(working.count)"
-            target = Format.set(kind: e.kind, weight: s.weight, reps: s.reps)
+            plan.label = "\(e.exercise.name) · série \(number)/\(working.count)"
+            plan.target = Format.set(kind: e.kind, weight: s.weight, reps: s.reps)
+            plan.nextSetId = s.id
         }
-        timer.start(seconds: rest, workout: detail.workout, next: label, target: target)
+        return plan
     }
 }
 
