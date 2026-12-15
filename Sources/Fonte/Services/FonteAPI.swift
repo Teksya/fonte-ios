@@ -88,18 +88,24 @@ struct AIStatus: Decodable, Equatable {
     }
     var allowed: Bool
     var enabled: Bool
+    /// Ouverte au compte, activée, et la clé est sur le serveur : on montre les fonctions IA.
+    var available: Bool?
+    var unlimited: Bool?
     var requested: Bool?
     var requestedAt: String?
     var model: String?
     var usage: [String: Usage]?
 
-    var isActive: Bool { allowed && enabled }
+    var isActive: Bool { available ?? (allowed && enabled) }
 }
 
 struct CoachState: Decodable {
     var enabled: Bool?
     var messages: [CoachMessage]
     var profile: String?
+    var suggestions: [String]?
+    /// Le message préparé à l'inscription sur le site : à envoyer tout de suite (donné une seule fois).
+    var firstAsk: String?
 }
 
 struct CoachMessage: Decodable, Identifiable, Equatable {
@@ -118,6 +124,9 @@ struct CoachAction: Decodable, Identifiable, Equatable {
     var label: String
     var summary: String?
     var status: String
+    var result: String?
+    var danger: Bool?
+    var confirmLabel: String?
 
     var isPending: Bool { status == "pending" }
 }
@@ -131,6 +140,8 @@ struct CoachReply: Decodable {
 struct MealEstimate: Decodable {
     struct Item: Decodable, Identifiable, Equatable {
         var label: String
+        var food: String?
+        var logLabel: String?
         var grams: Double?
         var kcal: Double
         var protein: Double
@@ -151,7 +162,12 @@ struct MealEstimate: Decodable {
 }
 
 struct ReviewText: Decodable {
-    var text: String
+    struct Fact: Decodable, Hashable {
+        var label: String
+        var value: String
+    }
+    var text: String?
+    var facts: [Fact]?
     var createdAt: String?
     var weekStart: String?
 }
