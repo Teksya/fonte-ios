@@ -12,6 +12,7 @@ struct EntrySection: View {
     @State private var showPlates = false
     @State private var dictation = VoiceDictation()
     @State private var voiceMessage: String?
+    @State private var keypad: KeypadTarget?
     @ScaledMetric(relativeTo: .subheadline) private var numberWidth = SetGrid.number
     @ScaledMetric(relativeTo: .subheadline) private var weightWidth = SetGrid.weight
     @ScaledMetric(relativeTo: .subheadline) private var repsWidth = SetGrid.reps
@@ -49,7 +50,9 @@ struct EntrySection: View {
                        previous: before.map { Format.set(kind: entry.kind, weight: $0.weight, reps: $0.reps) },
                        onCheck: {
                            if let updated = try? service.toggle(set) { onCheck(updated) }
-                       })
+                       },
+                       editing: keypad?.setId == set.id ? keypad?.input : nil,
+                       onEdit: { input in if let id = set.id { keypad = KeypadTarget(setId: id, input: input) } })
                 .swipeActions { Button("Supprimer", role: .destructive) { attempt { try service.delete(set) } } }
             }
             Button { attempt { try service.addSet(to: entry.entry.id!) } } label: { Label("Ajouter une série", systemImage: "plus.circle") }
@@ -114,6 +117,9 @@ struct EntrySection: View {
             .textCase(nil)
         }
         .onDisappear { dictation.finish() }
+        .sheet(item: $keypad) { _ in
+            SetKeypad(entry: entry, target: $keypad, onCheck: onCheck)
+        }
         .sheet(isPresented: $showDetail) { NavigationStack { ExerciseDetailView(exercise: entry.exercise) } }
         .sheet(isPresented: $showPlates) {
             NavigationStack {
@@ -168,6 +174,9 @@ struct SetRow: View {
     let number: Int?
     let previous: String?
     var onCheck: () -> Void
+    /// La case ouverte dans le pavé de la séance, s'il y en a une.
+    var editing: SetInput? = nil
+    var onEdit: (SetInput) -> Void = { _ in }
 
     @ScaledMetric(relativeTo: .subheadline) private var numberWidth = SetGrid.number
     @ScaledMetric(relativeTo: .subheadline) private var weightWidth = SetGrid.weight
@@ -210,16 +219,11 @@ struct SetRow: View {
             .lineLimit(1)
             .minimumScaleFactor(0.7)
             .frame(maxWidth: .infinity, alignment: .leading)
+            // Toucher une case ouvre le pavé de la séance (pas le clavier d'iOS).
             if kind.columns.weight != nil {
-                TextField("0", value: Binding(get: { set.weight }, set: { value in edit { $0.weight = value } }), format: .number)
-                    .keyboardType(.decimalPad)
-                    .modifier(SetField())
-                    .frame(width: weightWidth)
+                valueButton(set.weight, input: .weight).frame(width: weightWidth)
             }
-            TextField("0", value: Binding(get: { set.reps }, set: { value in edit { $0.reps = value } }), format: .number)
-                .keyboardType(.numberPad)
-                .modifier(SetField())
-                .frame(width: repsWidth)
+            valueButton(set.reps.map(Double.init), input: .reps).frame(width: repsWidth)
             Button(action: onCheck) {
                 Image(systemName: set.isDone ? "checkmark.circle.fill" : "circle")
                     .font(.title2)
@@ -232,6 +236,22 @@ struct SetRow: View {
             .sensoryFeedback(.impact(weight: .medium), trigger: set.isDone)
         }
         .listRowBackground(set.isDone ? Color.green.opacity(0.14) : nil)
+    }
+
+    private func valueButton(_ value: Double?, input: SetInput) -> some View {
+        Button { onEdit(input) } label: {
+            Text(value.map { Format.number($0) } ?? "0")
+                .foregroundStyle(value == nil ? Color.secondary : Color.primary)
+                .frame(maxWidth: .infinity)
+                .modifier(SetField())
+                .overlay {
+                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                        .stroke(editing == input ? Color.fonte : .clear, lineWidth: 2)
+                }
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(input == .weight ? (kind.columns.weight ?? "charge") : kind.columns.reps)
+        .accessibilityValue(value.map { Format.number($0) } ?? "vide")
     }
 
 }
