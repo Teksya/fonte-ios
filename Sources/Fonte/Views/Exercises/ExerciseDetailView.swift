@@ -3,7 +3,7 @@ import Charts
 import GRDB
 import FonteKit
 
-/// Un exercice : consignes, records, courbe du 1RM estimé, dernières séances.
+/// Un exercice : photo, niveau, consignes, records, courbe du 1RM estimé, dernières séances.
 struct ExerciseDetailView: View {
     @State private var data: LiveQuery<(exercise: Exercise, history: [DatedSet])>
     @State private var editing = false
@@ -27,13 +27,26 @@ struct ExerciseDetailView: View {
         let days = Dictionary(grouping: history) { Calendar.current.startOfDay(for: $0.date) }.sorted { $0.key > $1.key }.prefix(10)
 
         List {
-            if exercise.imageURL != nil || exercise.howto != nil || exercise.notes != nil {
+            if exercise.isArchived {
                 Section {
-                    if let url = exercise.imageURL {
-                        AsyncImage(url: url) { $0.resizable().scaledToFit() } placeholder: { ProgressView() }
-                            .frame(maxWidth: .infinity, minHeight: 160)
-                    }
-                    if let howto = exercise.howto { Text(howto) }
+                    Label("Archivé : il n'est plus proposé dans les séances. Son historique reste.", systemImage: "archivebox")
+                        .foregroundStyle(.secondary)
+                    Button("Restaurer") { setArchived(exercise, false) }
+                }
+            }
+            Section {
+                if let url = exercise.imageURL {
+                    AsyncImage(url: url) { $0.resizable().scaledToFit() } placeholder: { ProgressView() }
+                        .frame(maxWidth: .infinity, minHeight: 160)
+                }
+                LabeledContent("Muscle", value: exercise.muscle.label)
+                LabeledContent("Matériel", value: exercise.equipment.label)
+                LabeledContent("Niveau", value: exercise.level.label)
+                LabeledContent("Fourchette", value: "\(exercise.repMin)–\(exercise.repMax) \(exercise.kind.columns.reps)")
+            }
+            if exercise.howtoText != nil || exercise.notes != nil {
+                Section("Consignes") {
+                    if let howto = exercise.howtoText { Text(howto) }
                     if let notes = exercise.notes { Label(notes, systemImage: "pin.fill").foregroundStyle(.fonte) }
                 }
             }
@@ -73,8 +86,25 @@ struct ExerciseDetailView: View {
             }
         }
         .navigationTitle(exercise.name)
-        .toolbar { Button("Modifier") { editing = true } }
+        .toolbar {
+            Menu {
+                Button { editing = true } label: { Label("Modifier", systemImage: "pencil") }
+                if exercise.isArchived {
+                    Button { setArchived(exercise, false) } label: { Label("Restaurer", systemImage: "arrow.uturn.left") }
+                } else {
+                    Button { setArchived(exercise, true) } label: { Label("Archiver", systemImage: "archivebox") }
+                }
+            } label: {
+                Label("Options", systemImage: "ellipsis.circle")
+            }
+        }
         .sheet(isPresented: $editing) { NavigationStack { ExerciseEditor(exercise: exercise) } }
+    }
+
+    private func setArchived(_ exercise: Exercise, _ archived: Bool) {
+        var updated = exercise
+        updated.isArchived = archived
+        attempt { try WorkoutService().save(updated) }
     }
 }
 
