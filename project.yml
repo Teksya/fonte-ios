@@ -30,6 +30,10 @@ targets:
         buildPhase: resources
       - path: Resources/rest-end.wav
         buildPhase: resources
+      # Le corps 3D (three.js et le modèle des muscles), servi à une vue web locale.
+      - path: Resources/MuscleMap
+        type: folder
+        buildPhase: resources
       - path: build/Assets.xcassets
         buildPhase: resources
         optional: true
