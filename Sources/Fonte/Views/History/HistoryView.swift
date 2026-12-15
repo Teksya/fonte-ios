@@ -135,6 +135,7 @@ struct WorkoutDetailView: View {
                     }
                 }
             }
+            WorkoutReviewSection(workout: detail.workout)
             Section {
                 Button("Supprimer la séance", role: .destructive) { confirmDelete = true }
             }

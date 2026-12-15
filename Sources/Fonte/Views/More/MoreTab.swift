@@ -13,11 +13,11 @@ struct MoreTab: View {
             List {
                 if aiFeatures {
                     Section {
-                        NavigationLink { SitePage(title: "Coach IA", path: "app/coach") } label: {
+                        NavigationLink { CoachView() } label: {
                             Label("Coach IA", systemImage: "bubble.left.and.text.bubble.right")
                         }
                     } footer: {
-                        Text("Le coach de ton compte Fonte : il connaît tes séances enregistrées sur le site.")
+                        Text("Il connaît tes séances, tes records et ta nutrition (compte Fonte connecté).")
                     }
                 }
                 Section("Entraînement") {
@@ -31,11 +31,6 @@ struct MoreTab: View {
                     NavigationLink { MyFoodsView() } label: { Label("Mes aliments", systemImage: "carrot") }
                     NavigationLink { RecipesView() } label: { Label("Mes recettes", systemImage: "frying.pan") }
                     NavigationLink { NutritionGuideView() } label: { Label("Guide nutrition", systemImage: "book") }
-                    if aiFeatures {
-                        NavigationLink { SitePage(title: "Nutrition", path: "app/nutrition") } label: {
-                            Label("Estimer un repas, plan de repas (IA)", systemImage: "wand.and.stars")
-                        }
-                    }
                     NavigationLink { RemindersView() } label: { Label("Rappels", systemImage: "bell.badge") }
                 }
                 Section("Réglages") {

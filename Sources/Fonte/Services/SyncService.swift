@@ -70,7 +70,7 @@ final class SyncService {
     /// Oublie le compte (le jeton est aussi retiré du site). Les données restent sur le téléphone.
     func disconnect() async {
         if let token = Keychain.token {
-            var request = URLRequest(url: Self.server.appending(path: "api/sync/token"))
+            var request = URLRequest(url: Self.server.appending(path: "api/ios/token"))
             request.httpMethod = "DELETE"
             request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
             _ = try? await URLSession.shared.data(for: request)
@@ -166,7 +166,7 @@ final class SyncService {
             var (payload, lastDeletion) = try await database.writer.read { db in try SyncMapper.changes(db, since: lastPush) }
             payload.since = defaults.string(forKey: Keys.cursor)
 
-            var request = URLRequest(url: Self.server.appending(path: "api/sync"))
+            var request = URLRequest(url: Self.server.appending(path: "api/ios/sync"))
             request.httpMethod = "POST"
             request.timeoutInterval = 120
             request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
