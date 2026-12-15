@@ -1,5 +1,6 @@
 // L'API du site pour l'app (docs/api-ios.md du dépôt fonte) : l'IA (coach, estimation des repas, plan de repas,
-// bilans) et ses réglages. Même jeton que la synchro (trousseau). L'IA tourne sur le serveur : jamais de clé dans l'app.
+// bilans) et ses réglages, et les pages du compte (profil public, réglages, mes données, suppression du compte).
+// Même jeton que la synchro (trousseau). L'IA tourne sur le serveur : jamais de clé dans l'app.
 import Foundation
 
 enum FonteAPIError: LocalizedError {
@@ -9,7 +10,7 @@ enum FonteAPIError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .notConnected: "Connecte ton compte Fonte (Plus › Compte Fonte) pour utiliser l'IA."
+        case .notConnected: "Connecte ton compte Fonte (Plus › Compte Fonte)."
         case .server(let message): message
         case .status(let code): "Le site a répondu par une erreur (\(code)). Réessaie plus tard."
         }
@@ -28,30 +29,62 @@ enum FonteAPI {
         try await request(method, path, body: Optional<Empty>.none)
     }
 
-    static func send<T: Decodable, B: Encodable>(_ method: String, _ path: String, body: B) async throws -> T {
-        try await request(method, path, body: body)
+    /// `timeout` : 150 s par défaut (le coach peut réfléchir une minute) ; plus pour un gros envoi (import).
+    static func send<T: Decodable, B: Encodable>(_ method: String, _ path: String, body: B, timeout: TimeInterval = 150) async throws -> T {
+        try await request(method, path, body: body, timeout: timeout)
     }
 
-    private static func request<T: Decodable, B: Encodable>(_ method: String, _ path: String, body: B?) async throws -> T {
+    /// Un fichier du site (photo de profil, export) : les octets tels quels, et le nom donné par le site
+    /// (`Content-Disposition: attachment; filename="…"`), s'il en donne un.
+    static func download(_ path: String, query: [URLQueryItem] = [], timeout: TimeInterval = 150) async throws -> (data: Data, filename: String?) {
+        let (data, response) = try await perform("GET", path, query: query, body: nil, accept: "*/*", timeout: timeout)
+        return (data, filename(response?.value(forHTTPHeaderField: "Content-Disposition")))
+    }
+
+    private static func request<T: Decodable, B: Encodable>(_ method: String, _ path: String, body: B?, timeout: TimeInterval = 150) async throws -> T {
+        let encoded = try body.map { try JSONEncoder().encode($0) }
+        let (data, _) = try await perform(method, path, query: [], body: encoded, accept: "application/json", timeout: timeout)
+        return try JSONDecoder().decode(T.self, from: data)
+    }
+
+    /// La requête elle-même : jeton, corps JSON, et les erreurs du site en français.
+    private static func perform(_ method: String, _ path: String, query: [URLQueryItem], body: Data?, accept: String,
+                                timeout: TimeInterval) async throws -> (Data, HTTPURLResponse?) {
         guard let token = Keychain.token else { throw FonteAPIError.notConnected }
-        var request = URLRequest(url: SyncService.server.appending(path: "api/ios/" + path))
+        var url = SyncService.server.appending(path: "api/ios/" + path)
+        if !query.isEmpty { url.append(queryItems: query) }
+        var request = URLRequest(url: url)
         request.httpMethod = method
-        // Le coach peut réfléchir une minute.
-        request.timeoutInterval = 150
+        request.timeoutInterval = timeout
         request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
-        request.setValue("application/json", forHTTPHeaderField: "Accept")
+        request.setValue(accept, forHTTPHeaderField: "Accept")
         if let body {
             request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-            request.httpBody = try JSONEncoder().encode(body)
+            request.httpBody = body
         }
         let (data, response) = try await URLSession.shared.data(for: request)
-        let status = (response as? HTTPURLResponse)?.statusCode ?? 0
+        let http = response as? HTTPURLResponse
+        let status = http?.statusCode ?? 0
         guard (200..<300).contains(status) else {
             if status == 401 { throw FonteAPIError.server("Le site ne reconnaît plus ce téléphone. Reconnecte ton compte (Plus › Compte Fonte).") }
             if let message = try? JSONDecoder().decode(ErrorBody.self, from: data) { throw FonteAPIError.server(message.error) }
             throw FonteAPIError.status(status)
         }
-        return try JSONDecoder().decode(T.self, from: data)
+        return (data, http)
+    }
+
+    /// Le nom de fichier d'un `Content-Disposition` (`filename="…"` ou `filename=…`).
+    private static func filename(_ header: String?) -> String? {
+        guard let header else { return nil }
+        for part in header.split(separator: ";") {
+            let item = part.trimmingCharacters(in: .whitespaces)
+            guard item.lowercased().hasPrefix("filename=") else { continue }
+            let name = item.dropFirst("filename=".count).trimmingCharacters(in: CharacterSet(charactersIn: "\""))
+            // Pas de dossier dans le nom : on le range dans le dossier temporaire.
+            let safe = name.replacingOccurrences(of: "/", with: "-").replacingOccurrences(of: "\\", with: "-")
+            return safe.isEmpty ? nil : safe
+        }
+        return nil
     }
 
     /// Les dates du site (ISO 8601, avec ou sans fractions de seconde, ou « 2026-12-15 18:30:00 » en UTC).

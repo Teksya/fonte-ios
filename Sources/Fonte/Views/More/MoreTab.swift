@@ -62,8 +62,9 @@ struct MoreTab: View {
                             Label("Intelligence artificielle", systemImage: "sparkles")
                         }
                     }
-                    NavigationLink { SitePage(title: "Mes données", path: "app/donnees") } label: { Label("Mes données (export, import)", systemImage: "externaldrive") }
-                    NavigationLink { SitePage(title: "Profil public", path: "app/profil-public") } label: { Label("Profil public", systemImage: "person.2") }
+                    NavigationLink { AccountSettingsView() } label: { Label("Compte et planning", systemImage: "calendar.badge.clock") }
+                    NavigationLink { DataView() } label: { Label("Mes données (export, import)", systemImage: "externaldrive") }
+                    NavigationLink { PublicProfileView() } label: { Label("Profil public", systemImage: "person.2") }
                     NavigationLink { AboutView() } label: { Label("À propos", systemImage: "info.circle") }
                 }
             }

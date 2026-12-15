@@ -8,7 +8,7 @@
 - **Parité avec le site** : recettes (tables `recipe`, `recipeItem`, migration `v4-recettes`), aliments à soi modifiables avec portion, guide nutrition, historique cherchable et modifiable (séance passée, séries), masse grasse et notes, stagnation, barre « OK » sur tous les claviers (`KeyboardDoneBar.swift`), bips de repos tenus toute la séance (`RestSound.hold`).
 - **IA native** (`Sources/Fonte/Views/AI`, client `Services/FonteAPI.swift`) : coach, réglages IA, estimation de repas, plan de repas, bilans. Elle appelle l'API `/api/ios/*` du serveur avec le jeton de la synchro. Contrat : `docs/api-ios.md` du dépôt web, branche **`feat/ios-api`** (synchro réécrite : `/api/ios/sync`, `/api/ios/token`, `/ios/connexion`). L'ancienne branche `feat/ios-sync` est perdue.
 - Tant que `feat/ios-api` n'est pas déployée sur fonte.nullpoint.fr, ne pas envoyer cette version sur TestFlight : la synchro et l'IA échoueraient.
-- Encore ouverts dans l'app par le site (`SitePage.swift`) : Mes données, Profil public.
+- Plus aucune page du site dans l'app : profil public, compte et planning, données (export, import) et suppression du compte sont natifs (`Views/More`), sur les routes « Compte » de `docs/api-ios.md` (branche `feat/ios-api-compte` du dépôt web).
 
 ## Mise à jour (15 décembre 2026, soir)
 
