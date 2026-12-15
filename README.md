@@ -43,12 +43,15 @@ L'app iPhone native de [Fonte](https://github.com/Teksya/fonte), en SwiftUI. Ell
 
 ## Rappels et nutrition complète
 
-- **Rappels** (Moi › Rappels), tous réglables :
-  - **repas** à 7 h 30, 13 h et 19 h (collation à 16 h 30, désactivée au départ). Pas de rappel si le repas est déjà noté, et « Noter » ouvre directement le bon repas ;
-  - **protéines du soir** (20 h 30), seulement s'il en manque au moins 20 g, avec « +20 g » depuis la notification ;
-  - **eau** toutes les 2 heures jusqu'à l'objectif, avec +25 cl ou +50 cl sans ouvrir l'app ;
-  - **pesée du matin** ;
-  - **séance du jour**, les jours choisis, avec « Démarrer » depuis la notification.
+- **Rappels** (Moi › Rappels) : une liste libre. On en ajoute, on en supprime, on les réordonne, et pour chacun on règle le titre, le texte, l'heure, les jours, et la répétition dans la journée. Six types :
+  - **repas** : se tait si le repas est déjà noté, et « Noter » ouvre directement ce repas ;
+  - **protéines** : seulement s'il en manque au moins 20 g, avec « +20 g » depuis la notification ;
+  - **eau** : s'arrête quand l'objectif est atteint, avec +25 cl ou +50 cl sans ouvrir l'app ;
+  - **pesée** : se tait si tu t'es déjà pesé ;
+  - **séance** : dit quelle séance de ta rotation t'attend, avec « Démarrer » ;
+  - **perso** : n'importe quoi, par exemple « Créatine, 5 g ».
+
+  Au départ, la liste contient : petit-déj 7 h 30, déjeuner 13 h, dîner 19 h, protéines 20 h 30, pesée 7 h 15, plus l'eau et la séance (désactivées).
 - **Nutrition** :
   - protéines rapides (+10, +20, +30 g) ;
   - recopier le repas de la veille ;

@@ -1,57 +1,128 @@
-// Les rappels : repas (7 h 30, 13 h, 19 h…), eau, pesée du matin, protéines du soir, séance du jour.
-// Ils sont recalculés à chaque ouverture de l'app et à chaque repas noté : un repas déjà noté ne sonne pas,
-// et le rappel du soir dit combien de protéines il manque vraiment.
+// Les rappels : une liste libre, entièrement modifiable dans l'app (Moi › Rappels).
+// Chacun a un type (repas, protéines, eau, pesée, séance, ou perso), un titre et un texte à soi, une heure, des jours.
+// Les types « intelligents » se taisent quand c'est déjà fait (repas noté, pesée faite, objectif d'eau atteint…).
+// Tout est recalculé à chaque ouverture de l'app et à chaque repas noté.
 import Foundation
 import GRDB
 import UserNotifications
 import FonteKit
 
-struct ReminderSettings: Codable, Equatable {
-    struct Time: Codable, Equatable, Hashable {
-        var hour: Int
-        var minute: Int
-        var date: Date {
-            get { Calendar.current.date(bySettingHour: hour, minute: minute, second: 0, of: .now) ?? .now }
-            set { let c = Calendar.current.dateComponents([.hour, .minute], from: newValue); hour = c.hour ?? hour; minute = c.minute ?? minute }
+struct ReminderTime: Codable, Equatable, Hashable {
+    var hour: Int
+    var minute: Int
+    var date: Date {
+        get { Calendar.current.date(bySettingHour: hour, minute: minute, second: 0, of: .now) ?? .now }
+        set { let c = Calendar.current.dateComponents([.hour, .minute], from: newValue); hour = c.hour ?? hour; minute = c.minute ?? minute }
+    }
+    var label: String { minute == 0 ? "\(hour) h" : String(format: "%d h %02d", hour, minute) }
+}
+
+struct Reminder: Codable, Equatable, Identifiable {
+    enum Kind: String, Codable, CaseIterable, Identifiable {
+        case meal, protein, water, weighIn, training, custom
+        var id: String { rawValue }
+        var label: String {
+            switch self {
+            case .meal: "Repas"
+            case .protein: "Protéines"
+            case .water: "Eau"
+            case .weighIn: "Pesée"
+            case .training: "Séance"
+            case .custom: "Perso"
+            }
         }
-        var label: String { String(format: "%d h %02d", hour, minute) }
+        var symbol: String {
+            switch self {
+            case .meal: "fork.knife"
+            case .protein: "bolt.fill"
+            case .water: "drop.fill"
+            case .weighIn: "scalemass"
+            case .training: "figure.strengthtraining.traditional"
+            case .custom: "bell"
+            }
+        }
+        /// Quand ce type se tait tout seul.
+        var smartRule: String? {
+            switch self {
+            case .meal: "Ne sonne pas si ce repas est déjà noté. « Noter » ouvre directement ce repas."
+            case .protein: "Ne sonne que s'il te manque au moins 20 g, et dit combien. « +20 g » depuis la notification."
+            case .water: "S'arrête quand ton objectif d'eau est atteint. +25 cl ou +50 cl sans ouvrir l'app."
+            case .weighIn: "Ne sonne pas si tu t'es déjà pesé aujourd'hui."
+            case .training: "Dit quelle séance de ta rotation t'attend, et se tait si tu t'es déjà entraîné. « Démarrer » lance la séance."
+            case .custom: nil
+            }
+        }
     }
 
-    struct MealReminder: Codable, Equatable, Identifiable {
-        var meal: Meal
-        var time: Time
-        var enabled: Bool
-        var id: Meal { meal }
+    var id = UUID()
+    var kind: Kind
+    /// Pour un rappel de repas : lequel.
+    var meal: Meal?
+    /// Titre et texte à soi (vides : le texte de Fonte, souvent calculé, comme les protéines qui manquent).
+    var title: String = ""
+    var message: String = ""
+    var time: ReminderTime
+    /// Jours (1 = dimanche … 7 = samedi). Vide : tous les jours.
+    var days: Set<Int> = []
+    /// Répéter toutes les N heures jusqu'à `until` (pour l'eau surtout).
+    var everyHours: Int?
+    var until: Int = 20
+    var enabled = true
+
+    var displayTitle: String {
+        if !title.isEmpty { return title }
+        if kind == .meal, let meal { return meal.label }
+        switch kind {
+        case .protein: return "Protéines du soir"
+        case .water: return "Un verre d'eau ?"
+        case .weighIn: return "Pesée du matin"
+        case .training: return "Séance du jour"
+        default: return "Rappel"
+        }
     }
 
-    var meals: [MealReminder] = [
-        .init(meal: .petit_dejeuner, time: .init(hour: 7, minute: 30), enabled: true),
-        .init(meal: .dejeuner, time: .init(hour: 13, minute: 0), enabled: true),
-        .init(meal: .collation, time: .init(hour: 16, minute: 30), enabled: false),
-        .init(meal: .diner, time: .init(hour: 19, minute: 0), enabled: true),
+    var daysLabel: String {
+        if days.isEmpty || days.count == 7 { return "tous les jours" }
+        if days == [2, 3, 4, 5, 6] { return "en semaine" }
+        if days == [1, 7] { return "le week-end" }
+        let names = [2: "lun", 3: "mar", 4: "mer", 5: "jeu", 6: "ven", 7: "sam", 1: "dim"]
+        return [2, 3, 4, 5, 6, 7, 1].filter(days.contains).compactMap { names[$0] }.joined(separator: " ")
+    }
+
+    var summary: String {
+        var text = "\(time.label), \(daysLabel)"
+        if let everyHours { text += ", toutes les \(everyHours) h jusqu'à \(until) h" }
+        return text
+    }
+
+    func fires(on date: Date, calendar: Calendar = .current) -> Bool {
+        days.isEmpty || days.contains(calendar.component(.weekday, from: date))
+    }
+
+    /// Les rappels proposés au départ : tout se modifie ou se supprime.
+    static let defaults: [Reminder] = [
+        Reminder(kind: .meal, meal: .petit_dejeuner, time: .init(hour: 7, minute: 30)),
+        Reminder(kind: .meal, meal: .dejeuner, time: .init(hour: 13, minute: 0)),
+        Reminder(kind: .meal, meal: .diner, time: .init(hour: 19, minute: 0)),
+        Reminder(kind: .protein, time: .init(hour: 20, minute: 30)),
+        Reminder(kind: .weighIn, time: .init(hour: 7, minute: 15)),
+        Reminder(kind: .water, time: .init(hour: 10, minute: 0), everyHours: 2, until: 18, enabled: false),
+        Reminder(kind: .training, time: .init(hour: 18, minute: 0), days: [2, 4, 6], enabled: false),
     ]
-    var water = false
-    /// Un rappel toutes les 2 heures entre ces deux heures.
-    var waterFrom = 10
-    var waterTo = 18
-    var weighIn = true
-    var weighInTime = Time(hour: 7, minute: 15)
-    var protein = true
-    var proteinTime = Time(hour: 20, minute: 30)
-    var training = false
-    var trainingTime = Time(hour: 18, minute: 0)
-    /// Jours d'entraînement (1 = dimanche … 7 = samedi, comme Calendar).
-    var trainingDays: Set<Int> = [2, 4, 6]
+}
 
-    private static let key = "reminders"
-    static func load() -> ReminderSettings {
-        guard let data = UserDefaults.standard.data(forKey: key), let value = try? JSONDecoder().decode(ReminderSettings.self, from: data) else {
-            return ReminderSettings()
+enum ReminderStore {
+    private static let key = "reminders.v2"
+
+    static func load() -> [Reminder] {
+        guard let data = UserDefaults.standard.data(forKey: key), let list = try? JSONDecoder().decode([Reminder].self, from: data) else {
+            return Reminder.defaults
         }
-        return value
+        return list
     }
-    func save() {
-        if let data = try? JSONEncoder().encode(self) { UserDefaults.standard.set(data, forKey: Self.key) }
+
+    static func save(_ list: [Reminder]) {
+        if let data = try? JSONEncoder().encode(list) { UserDefaults.standard.set(data, forKey: key) }
     }
 }
 
@@ -66,12 +137,12 @@ enum ReminderAction {
 
 enum ReminderService {
     private static let prefix = "fonte.reminder."
-    /// iOS garde au plus 64 notifications en attente : on planifie les prochains jours seulement.
+    /// iOS garde au plus 64 notifications en attente (le repos en prend une) : on planifie les prochains jours seulement.
+    private static let maxPending = 60
     private static let horizon = 5
 
     static func registerCategories() {
-        let center = UNUserNotificationCenter.current()
-        center.setNotificationCategories([
+        UNUserNotificationCenter.current().setNotificationCategories([
             UNNotificationCategory(identifier: "MEAL", actions: [
                 UNNotificationAction(identifier: ReminderAction.logMeal, title: "Noter", options: [.foreground]),
             ], intentIdentifiers: []),
@@ -89,98 +160,121 @@ enum ReminderService {
             UNNotificationCategory(identifier: "TRAINING", actions: [
                 UNNotificationAction(identifier: ReminderAction.startWorkout, title: "Démarrer la séance", options: [.foreground]),
             ], intentIdentifiers: []),
+            UNNotificationCategory(identifier: "CUSTOM", actions: [], intentIdentifiers: []),
         ])
     }
 
-    /// Replanifie tous les rappels d'après les réglages et ce qui est déjà noté aujourd'hui.
+    private struct Today {
+        var day: NutritionDay
+        var weighed: Bool
+        var trained: Bool
+        var next: String?
+    }
+
+    /// Replanifie tous les rappels d'après la liste et ce qui est déjà fait aujourd'hui.
     static func refresh() async {
         let center = UNUserNotificationCenter.current()
-        let pending = await center.pendingNotificationRequests().map(\.identifier).filter { $0.hasPrefix(prefix) }
-        center.removePendingNotificationRequests(withIdentifiers: pending)
+        let old = await center.pendingNotificationRequests().map(\.identifier).filter { $0.hasPrefix(prefix) }
+        center.removePendingNotificationRequests(withIdentifiers: old)
 
-        let settings = ReminderSettings.load()
+        let reminders = ReminderStore.load().filter(\.enabled)
+        guard !reminders.isEmpty else { return }
         let calendar = Calendar.current
         let now = Date.now
+        let startOfToday = calendar.startOfDay(for: now)
         let todayKey = Day.key(now)
-        let snapshot = try? await AppDatabase.shared.writer.read { db -> (day: NutritionDay, weighedToday: Bool, next: String?, workedOutToday: Bool) in
-            let day = try NutritionDay.load(todayKey, db)
-            let weighed = try Bool.fetchOne(db, sql: "SELECT COUNT(*) > 0 FROM bodyMetric WHERE weightKg IS NOT NULL AND date >= ?",
-                                            arguments: [calendar.startOfDay(for: now)]) ?? false
-            let next = try Queries.nextRoutineId(db).flatMap { try Routine.fetchOne(db, key: $0)?.name }
-            let trained = try Bool.fetchOne(db, sql: "SELECT COUNT(*) > 0 FROM workout WHERE startedAt >= ?",
-                                            arguments: [calendar.startOfDay(for: now)]) ?? false
-            return (day, weighed, next, trained)
+        let today = try? await AppDatabase.shared.writer.read { db -> Today in
+            Today(
+                day: try NutritionDay.load(todayKey, db),
+                weighed: try Bool.fetchOne(db, sql: "SELECT COUNT(*) > 0 FROM bodyMetric WHERE weightKg IS NOT NULL AND date >= ?", arguments: [startOfToday]) ?? false,
+                trained: try Bool.fetchOne(db, sql: "SELECT COUNT(*) > 0 FROM workout WHERE startedAt >= ?", arguments: [startOfToday]) ?? false,
+                next: try Queries.nextRoutineId(db).flatMap { try Routine.fetchOne(db, key: $0)?.name }
+            )
         }
-        let needs = Nutrition.needs(profile: ProfileStore.load(), weightKg: snapshot?.day.weight)
+        let needs = Nutrition.needs(profile: ProfileStore.load(), weightKg: today?.day.weight)
 
-        func schedule(_ id: String, _ category: String, _ title: String, _ body: String, day offset: Int, at time: ReminderSettings.Time, userInfo: [String: String] = [:]) {
-            guard let dayDate = calendar.date(byAdding: .day, value: offset, to: calendar.startOfDay(for: now)),
-                  let fire = calendar.date(bySettingHour: time.hour, minute: time.minute, second: 0, of: dayDate), fire > now else { return }
-            let content = UNMutableNotificationContent()
-            content.title = title
-            content.body = body
-            content.sound = .default
-            content.categoryIdentifier = category
-            content.threadIdentifier = category
-            content.userInfo = userInfo.merging(["day": Day.key(dayDate)]) { a, _ in a }
-            let components = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: fire)
-            center.add(UNNotificationRequest(identifier: prefix + id + "." + Day.key(dayDate), content: content,
-                                             trigger: UNCalendarNotificationTrigger(dateMatching: components, repeats: false)))
-        }
-
+        var requests: [UNNotificationRequest] = []
         for offset in 0..<horizon {
+            guard let dayDate = calendar.date(byAdding: .day, value: offset, to: startOfToday) else { continue }
             let isToday = offset == 0
-            // Repas : pas de rappel pour un repas déjà noté aujourd'hui.
-            for reminder in settings.meals where reminder.enabled {
-                if isToday, snapshot?.day.entries.contains(where: { $0.meal == reminder.meal }) == true { continue }
-                schedule("meal.\(reminder.meal.rawValue)", "MEAL", reminder.meal.label, mealBody(reminder.meal, needs: needs),
-                         day: offset, at: reminder.time, userInfo: ["meal": reminder.meal.rawValue])
-            }
-            // Pesée du matin.
-            if settings.weighIn, !(isToday && snapshot?.weighedToday == true) {
-                schedule("weigh", "WEIGH", "Pesée du matin", "À jeun, après les toilettes : c'est la mesure la plus fiable pour suivre ta tendance.",
-                         day: offset, at: settings.weighInTime)
-            }
-            // Séance du jour.
-            if settings.training, let dayDate = calendar.date(byAdding: .day, value: offset, to: now),
-               settings.trainingDays.contains(calendar.component(.weekday, from: dayDate)), !(isToday && snapshot?.workedOutToday == true) {
-                let name = snapshot?.next.map { "Séance du jour : \($0)" } ?? "C'est jour de séance"
-                schedule("training", "TRAINING", name, "Ton programme t'attend, et le repos se compte tout seul.", day: offset, at: settings.trainingTime)
-            }
-        }
-        // Eau : aujourd'hui et les 2 jours suivants, toutes les 2 heures.
-        if settings.water {
-            let goal = needs.waterL ?? 2
-            for offset in 0..<3 {
-                for hour in stride(from: settings.waterFrom, through: settings.waterTo, by: 2) {
-                    let drunk = Double(snapshot?.day.waterMl ?? 0) / 1000
-                    if offset == 0, drunk >= goal { break }
-                    let body = offset == 0 ? "Tu en es à \(Format.number(drunk)) L sur \(Format.number(goal)) L." : "Objectif : \(Format.number(goal)) L aujourd'hui."
-                    schedule("water.\(hour)", "WATER", "Un verre d'eau ?", body, day: offset, at: .init(hour: hour, minute: 0))
+            for reminder in reminders where reminder.fires(on: dayDate, calendar: calendar) {
+                // Les heures du jour : une seule, ou toutes les N heures.
+                var hours: [ReminderTime] = [reminder.time]
+                if let every = reminder.everyHours, every > 0 {
+                    hours = stride(from: reminder.time.hour, through: max(reminder.time.hour, reminder.until), by: every)
+                        .map { ReminderTime(hour: $0, minute: reminder.time.minute) }
+                }
+                for time in hours {
+                    guard let fire = calendar.date(bySettingHour: time.hour, minute: time.minute, second: 0, of: dayDate), fire > now,
+                          let content = content(for: reminder, isToday: isToday, today: today, needs: needs) else { continue }
+                    content.userInfo["day"] = Day.key(dayDate)
+                    let components = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: fire)
+                    let id = "\(prefix)\(reminder.id.uuidString).\(Day.key(dayDate)).\(time.hour)\(time.minute)"
+                    requests.append(UNNotificationRequest(identifier: id, content: content,
+                                                          trigger: UNCalendarNotificationTrigger(dateMatching: components, repeats: false)))
                 }
             }
         }
-        // Protéines du soir : seulement s'il en manque vraiment.
-        if settings.protein {
-            let eaten = snapshot?.day.totals.protein ?? 0
-            let missing = needs.protein - eaten
-            if missing >= 20 {
-                schedule("protein", "PROTEIN", "Il te manque \(Int(missing)) g de protéines",
-                         "Un skyr, un shaker ou des œufs avant la fin de la journée ? Objectif : \(Int(needs.protein)) g.", day: 0, at: settings.proteinTime)
-            }
-            for offset in 1..<horizon {
-                schedule("protein", "PROTEIN", "Tes protéines du jour", "Vérifie ton total : objectif \(Int(needs.protein)) g.", day: offset, at: settings.proteinTime)
-            }
+        // Les plus proches d'abord, dans la limite d'iOS.
+        let sorted = requests.sorted {
+            (($0.trigger as? UNCalendarNotificationTrigger)?.nextTriggerDate() ?? .distantFuture)
+                < (($1.trigger as? UNCalendarNotificationTrigger)?.nextTriggerDate() ?? .distantFuture)
         }
+        for request in sorted.prefix(maxPending) { try? await center.add(request) }
     }
 
-    private static func mealBody(_ meal: Meal, needs: Needs) -> String {
-        switch meal {
-        case .petit_dejeuner: "Note ton petit-déj. Une source de protéines dès le matin aide à atteindre tes \(Int(needs.protein)) g."
-        case .dejeuner: "Qu'est-ce que tu manges ce midi ? Ça prend 20 secondes à noter."
-        case .collation: "Une collation ? Note-la, même petite : c'est souvent là que les calories se cachent."
-        case .diner: "Note ton dîner pour boucler la journée."
+    /// Le contenu d'un rappel, ou nil s'il doit se taire (déjà fait aujourd'hui).
+    private static func content(for reminder: Reminder, isToday: Bool, today: Today?, needs: Needs) -> UNMutableNotificationContent? {
+        let content = UNMutableNotificationContent()
+        content.sound = .default
+        content.title = reminder.displayTitle
+        var body = ""
+        switch reminder.kind {
+        case .meal:
+            if isToday, let meal = reminder.meal, today?.day.entries.contains(where: { $0.meal == meal }) == true { return nil }
+            content.categoryIdentifier = "MEAL"
+            content.userInfo["meal"] = (reminder.meal ?? .dejeuner).rawValue
+            body = switch reminder.meal ?? .dejeuner {
+            case .petit_dejeuner: "Note ton petit-déj. Des protéines dès le matin aident à atteindre tes \(Int(needs.protein)) g."
+            case .collation: "Une collation ? Note-la, même petite : c'est souvent là que les calories se cachent."
+            case .diner: "Note ton dîner pour boucler la journée."
+            default: "Qu'est-ce que tu manges ? Ça prend 20 secondes à noter."
+            }
+        case .protein:
+            content.categoryIdentifier = "PROTEIN"
+            if isToday {
+                let missing = needs.protein - (today?.day.totals.protein ?? 0)
+                guard missing >= 20 else { return nil }
+                if reminder.title.isEmpty { content.title = "Il te manque \(Int(missing)) g de protéines" }
+                body = "Un skyr, un shaker ou des œufs avant la fin de la journée ? Objectif : \(Int(needs.protein)) g."
+            } else {
+                body = "Vérifie ton total : objectif \(Int(needs.protein)) g."
+            }
+        case .water:
+            content.categoryIdentifier = "WATER"
+            let goal = needs.waterL ?? 2
+            if isToday {
+                let drunk = Double(today?.day.waterMl ?? 0) / 1000
+                guard drunk < goal else { return nil }
+                body = "Tu en es à \(Format.number(drunk)) L sur \(Format.number(goal)) L."
+            } else {
+                body = "Objectif : \(Format.number(goal)) L aujourd'hui."
+            }
+        case .weighIn:
+            if isToday, today?.weighed == true { return nil }
+            content.categoryIdentifier = "WEIGH"
+            body = "À jeun, après les toilettes : c'est la mesure la plus fiable pour suivre ta tendance."
+        case .training:
+            if isToday, today?.trained == true { return nil }
+            content.categoryIdentifier = "TRAINING"
+            if reminder.title.isEmpty, let next = today?.next { content.title = "Séance du jour : \(next)" }
+            body = "Ton programme t'attend, et le repos se compte tout seul."
+        case .custom:
+            content.categoryIdentifier = "CUSTOM"
         }
+        content.body = reminder.message.isEmpty ? body : reminder.message
+        content.threadIdentifier = content.categoryIdentifier
+        return content
     }
 
     // MARK: Actions depuis la notification
