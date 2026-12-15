@@ -6,11 +6,22 @@ import FonteKit
 /// Plus : ce que le site range dans Bibliothèque, Nutrition et Réglages.
 struct MoreTab: View {
     @State private var profile = ProfileStore.load()
+    @AppStorage("aiFeatures") private var aiFeatures = true
 
     var body: some View {
         NavigationStack {
             List {
+                if aiFeatures {
+                    Section {
+                        NavigationLink { SitePage(title: "Coach IA", path: "app/coach") } label: {
+                            Label("Coach IA", systemImage: "bubble.left.and.text.bubble.right")
+                        }
+                    } footer: {
+                        Text("Le coach de ton compte Fonte : il connaît tes séances enregistrées sur le site.")
+                    }
+                }
                 Section("Entraînement") {
+                    NavigationLink { HistoryView() } label: { Label("Historique des séances", systemImage: "clock.arrow.circlepath") }
                     NavigationLink { RoutinesView() } label: { Label("Programmes", systemImage: "list.bullet.rectangle") }
                     NavigationLink { ExerciseList() } label: { Label("Exercices", systemImage: "dumbbell") }
                     NavigationLink { OneRepMaxView() } label: { Label("Calculateur 1RM", systemImage: "function") }
@@ -18,6 +29,13 @@ struct MoreTab: View {
                 }
                 Section("Nutrition") {
                     NavigationLink { MyFoodsView() } label: { Label("Mes aliments", systemImage: "carrot") }
+                    NavigationLink { RecipesView() } label: { Label("Mes recettes", systemImage: "frying.pan") }
+                    NavigationLink { NutritionGuideView() } label: { Label("Guide nutrition", systemImage: "book") }
+                    if aiFeatures {
+                        NavigationLink { SitePage(title: "Nutrition", path: "app/nutrition") } label: {
+                            Label("Estimer un repas, plan de repas (IA)", systemImage: "wand.and.stars")
+                        }
+                    }
                     NavigationLink { RemindersView() } label: { Label("Rappels", systemImage: "bell.badge") }
                 }
                 Section("Réglages") {
@@ -39,6 +57,15 @@ struct MoreTab: View {
                     }
                     NavigationLink { WorkoutSettingsView() } label: { Label("Séance", systemImage: "figure.strengthtraining.traditional") }
                     NavigationLink { HealthSettingsView() } label: { Label("Apple Santé et Apple Watch", systemImage: "heart.fill") }
+                    NavigationLink { AISettingsView() } label: {
+                        LabeledContent {
+                            Text(aiFeatures ? "Activée" : "Coupée")
+                        } label: {
+                            Label("Intelligence artificielle", systemImage: "sparkles")
+                        }
+                    }
+                    NavigationLink { SitePage(title: "Mes données", path: "app/donnees") } label: { Label("Mes données (export, import)", systemImage: "externaldrive") }
+                    NavigationLink { SitePage(title: "Profil public", path: "app/profil-public") } label: { Label("Profil public", systemImage: "person.2") }
                     NavigationLink { AboutView() } label: { Label("À propos", systemImage: "info.circle") }
                 }
             }
@@ -136,15 +163,22 @@ struct MyFoodsView: View {
         try Food.filter(sql: "ref LIKE 'mine:%'").order(sql: "name COLLATE NOCASE").fetchAll(db)
     }
     @State private var creating = false
+    @State private var editing: Food?
 
     var body: some View {
         List {
             ForEach(foods.value) { food in
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(food.name)
-                    Text("\(Int(food.kcal)) kcal · P \(Format.number(food.protein, maxDecimals: 0)) g · G \(Format.number(food.carbs, maxDecimals: 0)) g · L \(Format.number(food.fat, maxDecimals: 0)) g pour 100 g")
-                        .font(.caption).foregroundStyle(.secondary)
+                Button { editing = food } label: {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(food.name)
+                        Text("\(Int(food.kcal)) kcal · P \(Format.number(food.protein, maxDecimals: 0)) g · G \(Format.number(food.carbs, maxDecimals: 0)) g · L \(Format.number(food.fat, maxDecimals: 0)) g pour 100 g")
+                            .font(.caption).foregroundStyle(.secondary)
+                        if let label = food.portionLabel, let grams = food.portionGrams {
+                            Text("Portion : \(label) (\(Format.number(grams)) g)").font(.caption).foregroundStyle(.secondary)
+                        }
+                    }
                 }
+                .tint(.primary)
             }
             .onDelete { offsets in
                 let shown = foods.value
@@ -163,6 +197,7 @@ struct MyFoodsView: View {
         }
         .toolbar { Button { creating = true } label: { Label("Nouvel aliment", systemImage: "plus") } }
         .sheet(isPresented: $creating) { CustomFoodView() }
+        .sheet(item: $editing) { food in CustomFoodView(food: food) }
     }
 }
 
@@ -230,11 +265,16 @@ struct AboutView: View {
         List {
             Section {
                 LabeledContent("Version", value: version)
-                Link(destination: URL(string: "https://github.com/Teksya/fonte")!) {
+                Link(destination: SyncService.server) {
                     Label("Fonte sur le web", systemImage: "globe")
                 }
             } footer: {
-                Text("Tout est enregistré sur ton téléphone. La synchro avec ton compte Fonte viendra plus tard.")
+                Text("Tout est enregistré sur ton téléphone, et marche sans réseau.")
+            }
+            Section("Informations légales") {
+                Link("Confidentialité", destination: SyncService.server.appending(path: "confidentialite"))
+                Link("Conditions d'utilisation", destination: SyncService.server.appending(path: "conditions"))
+                Link("Mentions légales", destination: SyncService.server.appending(path: "mentions-legales"))
             }
             Section("Sources") {
                 Text(Foods.ciqualSource)

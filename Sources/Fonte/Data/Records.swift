@@ -156,9 +156,76 @@ struct Food: Record {
     var carbs: Double
     var fat: Double
     var isFavorite = false
+    /// Aliments à soi : la portion habituelle (« 1 barre », 40 g).
+    var portionLabel: String?
+    var portionGrams: Double?
     static let databaseTableName = "food"
 
     var per100: Macros { Macros(kcal: kcal, protein: protein, carbs: carbs, fat: fat) }
+    var isMine: Bool { ref.hasPrefix("mine:") }
+
+    /// Les portions proposées : celle de l'aliment à soi, puis les portions courantes (1 œuf, 1 pot…).
+    var portions: [Foods.Portion] {
+        var list: [Foods.Portion] = []
+        if let portionLabel, let portionGrams, portionGrams > 0, !portionLabel.isEmpty {
+            list.append(Foods.Portion(label: portionLabel, grams: portionGrams))
+        }
+        return list + Foods.portions(for: name).filter { p in !list.contains { $0.label == p.label } }
+    }
+}
+
+/// Une recette (plat maison) : des ingrédients pesés, pour un nombre de portions.
+struct Recipe: Record {
+    var id: Int64?
+    var uuid = UUID()
+    var name: String
+    var servings: Double = 1
+    var notes: String?
+    var createdAt = Date.now
+    static let databaseTableName = "recipe"
+}
+
+struct RecipeItem: Record {
+    var id: Int64?
+    var recipeId: Int64
+    var sort: Int
+    var foodRef: String?
+    var name: String
+    var grams: Double
+    var kcal: Double
+    var protein: Double
+    var carbs: Double
+    var fat: Double
+    static let databaseTableName = "recipeItem"
+
+    var per100: Macros { Macros(kcal: kcal, protein: protein, carbs: carbs, fat: fat) }
+    var macros: Macros { Foods.amount(per100: per100, grams: grams) }
+}
+
+/// Une recette avec ses ingrédients et ses totaux.
+struct RecipeDetail: Identifiable, Hashable {
+    var recipe: Recipe
+    var items: [RecipeItem]
+    var id: Int64? { recipe.id }
+
+    var totals: Macros { items.reduce(Macros()) { $0 + $1.macros } }
+    var totalGrams: Double { items.reduce(0) { $0 + $1.grams } }
+    var perServing: Macros {
+        let n = max(recipe.servings, 0.5)
+        let t = totals
+        return Macros(kcal: t.kcal / n, protein: t.protein / n, carbs: t.carbs / n, fat: t.fat / n)
+    }
+
+    static func all(_ db: Database, matching term: String = "") throws -> [RecipeDetail] {
+        let words = Foods.words(term)
+        return try Recipe.order(sql: "name COLLATE NOCASE").fetchAll(db)
+            .filter { recipe in words.allSatisfy { Foods.searchable(recipe.name).contains($0) } }
+            .map { try load($0, db) }
+    }
+
+    static func load(_ recipe: Recipe, _ db: Database) throws -> RecipeDetail {
+        RecipeDetail(recipe: recipe, items: try RecipeItem.filter(sql: "recipeId = ?", arguments: [recipe.id]).order(sql: "sort").fetchAll(db))
+    }
 }
 
 /// Une ligne du journal du jour.

@@ -179,13 +179,20 @@ struct WatchRootView: View {
     @Environment(WatchModel.self) private var model
 
     var body: some View {
-        NavigationStack {
-            if model.state.workout != nil {
-                WorkoutPage()
-            } else {
-                IdlePage()
+        // Deux pages, comme l'app Exercice : la séance, puis la musique (on fait défiler vers le bas).
+        TabView {
+            NavigationStack {
+                if model.state.workout != nil {
+                    WorkoutPage()
+                } else {
+                    IdlePage()
+                }
             }
+            // La lecture en cours sur l'iPhone ou la montre (Spotify, Apple Music, Deezer, podcasts…) :
+            // lecture, pause, morceau suivant, volume avec la couronne. Commandes du système, aucune connexion à faire.
+            NowPlayingView()
         }
+        .tabViewStyle(.verticalPage)
         .task { await model.requestHealth() }
     }
 }
