@@ -31,6 +31,9 @@ struct MoreTab: View {
                     NavigationLink { MyFoodsView() } label: { Label("Mes aliments", systemImage: "carrot") }
                     NavigationLink { RecipesView() } label: { Label("Mes recettes", systemImage: "frying.pan") }
                     NavigationLink { NutritionGuideView() } label: { Label("Guide nutrition", systemImage: "book") }
+                    if aiFeatures {
+                        NavigationLink { MealPlanView() } label: { Label("Préparer mes repas (IA)", systemImage: "fork.knife.circle") }
+                    }
                     NavigationLink { RemindersView() } label: { Label("Rappels", systemImage: "bell.badge") }
                 }
                 Section("Réglages") {

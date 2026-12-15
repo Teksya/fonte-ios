@@ -93,6 +93,7 @@ struct NutritionTab: View {
                     NavigationLink { NutritionGuideView() } label: { Label("Guide nutrition", systemImage: "book") }
                     if aiFeatures {
                         Button { estimating = true } label: { Label("Estimer un repas (IA)", systemImage: "wand.and.stars") }
+                        NavigationLink { MealPlanView() } label: { Label("Préparer mes repas (IA)", systemImage: "fork.knife.circle") }
                     }
                 }
                 Section {
