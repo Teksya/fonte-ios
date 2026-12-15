@@ -98,6 +98,15 @@ struct NutritionService {
         try database.writer.write { db in try food.save(db) }
     }
 
+    /// Une ligne proposée par l'IA (estimation ou plan de repas) : la ligne du site, ses valeurs, sa référence d'aliment.
+    func log(_ item: MealEstimate.Item, meal: Meal, day: String) throws {
+        let label = item.logLabel ?? item.grams.map { "\(item.label), \(Format.number($0, maxDecimals: 0)) g" } ?? item.label
+        var entry = FoodEntry(day: day, meal: meal, label: String(label.prefix(120)),
+                              kcal: item.kcal, protein: item.protein, carbs: item.carbs, fat: item.fat,
+                              foodRef: item.foodRef, grams: item.grams)
+        try database.writer.write { db in try entry.insert(db) }
+    }
+
     // MARK: Recettes
 
     /// Ajoute des portions d'une recette au journal.
