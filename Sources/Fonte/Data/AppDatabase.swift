@@ -162,6 +162,60 @@ final class AppDatabase: Sendable {
                 t.column("createdAt", .datetime).notNull()
             }
         }
+        // Synchro avec le compte du site : la date de modification de chaque ligne, et les suppressions à envoyer.
+        // Des déclencheurs les tiennent à jour, sauf pendant qu'on applique ce que le site envoie (`syncState.applying`).
+        migrator.registerMigration("v3-synchro") { db in
+            try db.create(table: "syncState") { t in
+                t.column("applying", .boolean).notNull()
+            }
+            try db.execute(sql: "INSERT INTO syncState (applying) VALUES (0)")
+            try db.create(table: "syncDeletion") { t in
+                t.autoIncrementedPrimaryKey("id")
+                t.column("kind", .text).notNull()
+                t.column("uuid", .text).notNull()
+                t.column("deletedAt", .datetime).notNull()
+            }
+            let now = "strftime('%Y-%m-%d %H:%M:%f', 'now')"
+            let local = "(SELECT applying FROM syncState) = 0"
+            // GRDB range les UUID en 16 octets : le site les veut en texte.
+            func text(_ x: String) -> String {
+                "CASE WHEN typeof(\(x)) = 'blob' THEN lower(substr(hex(\(x)), 1, 8) || '-' || substr(hex(\(x)), 9, 4) || '-' || substr(hex(\(x)), 13, 4) || '-' || substr(hex(\(x)), 17, 4) || '-' || substr(hex(\(x)), 21)) ELSE lower(\(x)) END"
+            }
+            // Table, type pour le site, uuid de la ligne supprimée, condition (les aliments perso seulement).
+            let roots: [(String, String, String, String)] = [
+                ("exercise", "exercise", text("OLD.uuid"), "1"), ("routine", "routine", text("OLD.uuid"), "1"), ("workout", "workout", text("OLD.uuid"), "1"),
+                ("bodyMetric", "body_metric", text("OLD.uuid"), "1"), ("foodEntry", "food_entry", text("OLD.uuid"), "1"),
+                ("food", "my_food", "lower(substr(OLD.ref, 6))", "ref LIKE 'mine:%'"),
+            ]
+            for (table, kind, uuid, only) in roots {
+                try db.execute(sql: "ALTER TABLE \(table) ADD COLUMN updatedAt DATETIME")
+                try db.execute(sql: "UPDATE \(table) SET updatedAt = \(now)")
+                let new = only.replacingOccurrences(of: "ref", with: "NEW.ref")
+                let old = only.replacingOccurrences(of: "ref", with: "OLD.ref")
+                try db.execute(sql: """
+                    CREATE TRIGGER sync_\(table)_insert AFTER INSERT ON \(table) WHEN NEW.updatedAt IS NULL AND \(local)
+                    BEGIN UPDATE \(table) SET updatedAt = \(now) WHERE id = NEW.id; END;
+                    CREATE TRIGGER sync_\(table)_update AFTER UPDATE ON \(table) WHEN NEW.updatedAt IS OLD.updatedAt AND \(local) AND \(new)
+                    BEGIN UPDATE \(table) SET updatedAt = \(now) WHERE id = NEW.id; END;
+                    CREATE TRIGGER sync_\(table)_delete AFTER DELETE ON \(table) WHEN \(local) AND \(old)
+                    BEGIN INSERT INTO syncDeletion (kind, uuid, deletedAt) VALUES ('\(kind)', \(uuid), \(now)); END;
+                    """)
+            }
+            // Une ligne de séance type, un exercice ou une série qui change : la séance type ou la séance change.
+            let children: [(String, String, String)] = [
+                ("routineItem", "routine", "%.routineId"),
+                ("workoutEntry", "workout", "%.workoutId"),
+                ("workoutSet", "workout", "(SELECT workoutId FROM workoutEntry WHERE id = %.entryId)"),
+            ]
+            for (child, parent, key) in children {
+                for (event, row) in [("insert", "NEW"), ("update", "NEW"), ("delete", "OLD")] {
+                    try db.execute(sql: """
+                        CREATE TRIGGER sync_\(child)_\(event) AFTER \(event.uppercased()) ON \(child) WHEN \(local)
+                        BEGIN UPDATE \(parent) SET updatedAt = \(now) WHERE id = \(key.replacingOccurrences(of: "%", with: row)); END;
+                        """)
+                }
+            }
+        }
         return migrator
     }
 
