@@ -2,6 +2,18 @@
 
 À lire en premier. Ce fichier résume une longue session de travail (15 décembre 2026) faite sous Linux : l'état exact du projet, les décisions prises et pourquoi, et la suite.
 
+## Mise à jour (15 décembre 2026, soir) — à lire avant le reste
+
+Plusieurs points plus bas sont dépassés :
+
+- **Dépôt** : https://github.com/Teksya/fonte-ios (privé), cloné dans `C:\Users\o.dutoit\Documents\GitHub\fonte-ios`. Branche de travail : `feat/sync`.
+- **Build de référence : Xcode sur GitHub Actions** (`.github/workflows/ios.yml`, projet généré par XcodeGen depuis `project.yml`, préparation dans `Support/ci-prepare.sh`). IPA non signé dans les artefacts, installé avec Sideloadly. Le build xtool (`Package.swift`, `xtool.yml`) compile toujours, mais sans App Intents ni app montre.
+- **App Intents actifs** dans le build Xcode (drapeau `APP_INTENTS`) : boutons de la Live Activity (`Sources/Shared/RestIntents.swift`), Siri / Raccourcis / bouton Action (`AppShortcuts.swift`).
+- **App Apple Watch** (`Sources/FonteWatch`) : séance au poignet, « Série faite », repos avec vibrations, séance d'entraînement Apple. Lien avec l'iPhone : `WatchBridge.swift` (WatchConnectivity, état `WatchState` dans FonteKit).
+- **Widgets** écran d'accueil et verrouillé (`HomeWidgets.swift`), via le groupe `group.fr.fonte.app` (`WidgetSnapshot`, écrit par `WidgetService.swift`).
+- **Synchro avec le site** (`SyncService.swift`) ; côté serveur, branche `feat/ios-sync` du dépôt web (pas encore déployée).
+- **Licence Apple Developer active.** `.github/workflows/testflight.yml` signe et envoie sur TestFlight (lancement manuel) une fois les secrets `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8`, `APPLE_TEAM_ID` ajoutés au dépôt.
+
 ## Le projet
 
 App iPhone native (SwiftUI) de **Fonte**, un carnet de musculation déjà en ligne en version web : https://github.com/Teksya/fonte (Node, Navette, SQLite, coach IA Claude). L'utilisateur a payé la licence Apple Developer (99 €/an), mais elle **n'était pas encore active** : pas d'accès à App Store Connect.
