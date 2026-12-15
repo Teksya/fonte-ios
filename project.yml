@@ -37,6 +37,8 @@ targets:
       - package: FonteKit
       - package: GRDB
       - target: FonteWidgets
+      # L'app Apple Watch, embarquée dans l'app iPhone (dossier Watch).
+      - target: FonteWatch
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: fr.fonte.app
@@ -62,5 +64,28 @@ targets:
         PRODUCT_NAME: FonteWidgets
         INFOPLIST_FILE: Support/FonteWidgets-Info.plist
         GENERATE_INFOPLIST_FILE: YES
+        # Le groupe d'apps : les widgets lisent le résumé du jour écrit par l'app.
+        CODE_SIGN_ENTITLEMENTS: Support/FonteWidgets.entitlements
         TARGETED_DEVICE_FAMILY: "1"
+        SKIP_INSTALL: YES
+  FonteWatch:
+    type: application
+    platform: watchOS
+    deploymentTarget: "11.0"
+    sources:
+      - Sources/FonteWatch
+      - path: build/WatchAssets.xcassets
+        buildPhase: resources
+        optional: true
+    dependencies:
+      - package: FonteKit
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: fr.fonte.app.watchkitapp
+        PRODUCT_NAME: FonteWatch
+        INFOPLIST_FILE: Support/FonteWatch-Info.plist
+        GENERATE_INFOPLIST_FILE: YES
+        CODE_SIGN_ENTITLEMENTS: Support/FonteWatch.entitlements
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        TARGETED_DEVICE_FAMILY: "4"
         SKIP_INSTALL: YES

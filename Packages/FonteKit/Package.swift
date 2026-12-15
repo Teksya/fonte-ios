@@ -6,7 +6,7 @@ import PackageDescription
 let package = Package(
     name: "FonteKit",
     defaultLocalization: "fr",
-    platforms: [.iOS(.v18), .macOS(.v15)],
+    platforms: [.iOS(.v18), .macOS(.v15), .watchOS(.v11)],
     products: [.library(name: "FonteKit", targets: ["FonteKit"])],
     targets: [
         .target(name: "FonteKit"),

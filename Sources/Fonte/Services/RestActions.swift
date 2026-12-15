@@ -1,13 +1,15 @@
-// Ce que font les boutons de la Live Activity, dans l'app (voir Sources/Shared/RestIntents.swift).
-#if APP_INTENTS
+// Ce que font les boutons du repos hors de l'écran de séance : Live Activity (Sources/Shared/RestIntents.swift)
+// et Apple Watch (WatchBridge.swift).
 import Foundation
 import FonteKit
 
 @MainActor
 enum RestActions {
+    #if APP_INTENTS
     static func register() {
         RestIntentHandler.handle = { action in perform(action) }
     }
+    #endif
 
     static func perform(_ action: RestAction) {
         let timer = RestTimer.shared
@@ -15,21 +17,33 @@ enum RestActions {
         switch action {
         case .addTime: timer.adjust(by: 15)
         case .skip: timer.skip()
-        case .setDone: completeNextSet()
+        case .setDone: completeCurrentSet()
         }
     }
 
-    /// Coche la série annoncée, puis lance le repos suivant, comme si on l'avait cochée dans l'app.
-    private static func completeNextSet() {
+    /// La série à faire maintenant : celle annoncée par le repos, sinon la première pas encore cochée.
+    static func currentSet(in detail: WorkoutDetail) -> (entry: EntryDetail, set: WorkoutSet)? {
+        if let id = RestTimer.shared.nextSetId,
+           let entry = detail.entries.first(where: { $0.sets.contains { $0.id == id } }),
+           let set = entry.sets.first(where: { $0.id == id }), !set.isDone {
+            return (entry, set)
+        }
+        for entry in detail.entries {
+            if let set = entry.sets.first(where: { !$0.isDone }) { return (entry, set) }
+        }
+        return nil
+    }
+
+    /// Coche la série à faire, puis lance le repos suivant, comme si on l'avait cochée dans l'app.
+    private static func completeCurrentSet() {
         let timer = RestTimer.shared
         let database = AppDatabase.shared
-        guard let setId = timer.nextSetId,
-              let detail = try? database.writer.read({ db in try Queries.activeDetail(db) }),
-              let set = detail.entries.flatMap(\.sets).first(where: { $0.id == setId }), !set.isDone,
-              (try? WorkoutService().toggle(set)) != nil,
+        guard let detail = try? database.writer.read({ db in try Queries.activeDetail(db) }),
+              let current = currentSet(in: detail),
+              (try? WorkoutService().toggle(current.set)) != nil,
               let updated = try? database.writer.read({ db in try Queries.activeDetail(db) }),
-              let entry = updated.entries.first(where: { $0.sets.contains { $0.id == setId } }),
-              let done = entry.sets.first(where: { $0.id == setId }) else { return }
+              let entry = updated.entries.first(where: { $0.sets.contains { $0.id == current.set.id } }),
+              let done = entry.sets.first(where: { $0.id == current.set.id }) else { return }
         if let plan = updated.restPlan(after: done, in: entry) {
             timer.start(plan, workout: updated.workout)
         } else {
@@ -37,4 +51,32 @@ enum RestActions {
         }
     }
 }
-#endif
+
+/// Les actions qu'on lance depuis une notification, un lien `fonte://`, Siri ou la montre.
+@MainActor
+enum AppActions {
+    static func startNextWorkout() {
+        let next = try? AppDatabase.shared.writer.read { db in try Queries.nextRoutineId(db) }
+        attempt { try WorkoutService().start(routineId: next ?? nil) }
+        AppRouter.shared.tab = .session
+    }
+
+    /// `fonte://seance/demarrer`, `fonte://seance`, `fonte://nutrition`, `fonte://eau/250`, `fonte://corps`.
+    static func open(_ url: URL) {
+        guard url.scheme == "fonte" else { return }
+        let parts = [url.host() ?? ""] + url.pathComponents.filter { $0 != "/" }
+        switch parts.first {
+        case "seance":
+            if parts.dropFirst().first == "demarrer" { startNextWorkout() } else { AppRouter.shared.tab = .session }
+        case "nutrition":
+            AppRouter.shared.tab = .nutrition
+        case "eau":
+            if let ml = parts.dropFirst().first.flatMap(Int.init) { attempt { try NutritionService().addWater(ml, day: Day.key()) } }
+            AppRouter.shared.tab = .nutrition
+        case "corps":
+            AppRouter.shared.tab = .body
+        default:
+            break
+        }
+    }
+}

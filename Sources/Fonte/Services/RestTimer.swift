@@ -15,7 +15,8 @@ final class RestTimer {
     /// Un seul minuteur : l'app et les boutons de la Live Activity agissent sur le même.
     static let shared = RestTimer()
 
-    private(set) var endsAt: Date?
+    /// La montre suit le repos : elle vibre à la fin, et affiche le compte à rebours.
+    private(set) var endsAt: Date? { didSet { WatchBridge.shared.push() } }
     private(set) var total: Int = 0
     private var activity: Activity<RestActivityAttributes>?
     static let notificationID = "fonte.rest"

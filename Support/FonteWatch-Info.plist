@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleDisplayName</key>
+    <string>Fonte</string>
+    <key>CFBundleDevelopmentRegion</key>
+    <string>fr</string>
+    <key>WKApplication</key>
+    <true/>
+    <key>WKCompanionAppBundleIdentifier</key>
+    <string>fr.fonte.app</string>
+    <key>WKBackgroundModes</key>
+    <array>
+        <string>workout-processing</string>
+    </array>
+    <key>NSHealthShareUsageDescription</key>
+    <string>Fonte lit ta fréquence cardiaque pendant la séance.</string>
+    <key>NSHealthUpdateUsageDescription</key>
+    <string>Fonte enregistre tes séances de musculation dans Santé et dans tes anneaux d'activité.</string>
+</dict>
+</plist>
