@@ -97,7 +97,7 @@ struct RoutinesView: View {
                 }
                 NavigationLink { RoutineEditor(routineId: nil) } label: { Label("Nouvelle séance type", systemImage: "plus") }
             } footer: {
-                Text("Les séances tournent dans cet ordre. Pour le changer, ouvre une séance type et réordonne ses exercices, ou installe un autre programme.")
+                Text("Les séances tournent dans cet ordre. Pour le changer, va dans Séance, puis « Ordre de la rotation ».")
             }
             Section {
                 Button { showPrograms = true } label: { Label("Installer un programme tout fait", systemImage: "square.and.arrow.down") }

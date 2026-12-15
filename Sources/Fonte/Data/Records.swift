@@ -46,10 +46,17 @@ struct Exercise: Record {
         isCustom = true
     }
 
-    var imageURL: URL? {
-        guard let imageKey, let key = imageKey.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) else { return nil }
-        return URL(string: "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/\(key)/0.jpg")
+    var imageURL: URL? { Self.imageURL(key: imageKey) }
+
+    /// La photo d'un exercice de la base libre free-exercise-db, comme imageUrl() de src/enums.ts (« Barbell_Squat »).
+    static func imageURL(key: String?) -> URL? {
+        guard let trimmed = key?.trimmingCharacters(in: .whitespaces), !trimmed.isEmpty,
+              let encoded = trimmed.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) else { return nil }
+        return URL(string: "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/\(encoded)/0.jpg")
     }
+
+    /// Les consignes, s'il y en a (une consigne effacée sur le site arrive vide).
+    var howtoText: String? { howto.flatMap { $0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : $0 } }
 }
 
 /// Une séance type (« Push », « Full body A »). Elles tournent dans l'ordre de `sort`.
