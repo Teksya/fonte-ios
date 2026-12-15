@@ -85,7 +85,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
         UNUserNotificationCenter.current().delegate = self
         ReminderService.registerCategories()
-        KeyboardDoneBar.install()
+        MainActor.assumeIsolated { KeyboardDoneBar.install() }
         SyncService.registerBackgroundRefresh()
         #if APP_INTENTS
         MainActor.assumeIsolated { RestActions.register() }
