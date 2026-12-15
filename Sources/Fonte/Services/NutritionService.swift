@@ -72,16 +72,62 @@ struct NutritionService {
 
     /// Recopie un repas d'un autre jour (le petit-déj d'hier, souvent le même).
     func copyMeal(_ meal: Meal, from source: String, to day: String) throws {
+        try copyDay(from: source, to: day, meals: [meal])
+    }
+
+    /// « Copier un jour » du site (copyDay de src/foods.ts) : les lignes d'un autre jour, mêmes valeurs.
+    /// Sans repas choisi : toute la journée, lignes sans repas comprises. Renvoie le nombre de lignes copiées.
+    @discardableResult
+    func copyDay(from source: String, to day: String, meals: Set<Meal> = []) throws -> Int {
         try database.writer.write { db in
-            let entries = try FoodEntry.filter(sql: "day = ? AND meal = ?", arguments: [source, meal.rawValue]).fetchAll(db)
-            for entry in entries {
+            let entries = try FoodEntry.filter(sql: "day = ?", arguments: [source]).order(sql: "createdAt, id").fetchAll(db)
+                .filter { entry in meals.isEmpty || (entry.meal.map { meals.contains($0) } ?? false) }
+            let now = Date.now
+            for (index, entry) in entries.enumerated() {
                 var copy = entry
                 copy.id = nil
                 copy.uuid = UUID()
                 copy.day = day
-                copy.createdAt = .now
+                // Une milliseconde d'écart : les lignes gardent leur ordre dans le journal.
+                copy.createdAt = now.addingTimeInterval(Double(index) / 1000)
                 try copy.insert(db)
             }
+            return entries.count
+        }
+    }
+
+    /// Corrige une ligne du journal (le « Modifier » du site) : repas, nom, valeurs.
+    /// Même ligne, même uuid : la synchro envoie une mise à jour, pas une nouvelle ligne.
+    func update(_ entry: FoodEntry, meal: Meal?, label: String, kcal: Double?, protein: Double?, carbs: Double?, fat: Double?) throws {
+        var updated = entry
+        let name = label.trimmingCharacters(in: .whitespacesAndNewlines)
+        updated.meal = meal
+        updated.label = String((name.isEmpty ? entry.label : name).prefix(120))
+        // Vide ou négatif : inconnu, comme sur le site.
+        func value(_ x: Double?) -> Double? { x.flatMap { $0 >= 0 ? $0 : nil } }
+        updated.kcal = value(kcal)
+        updated.protein = value(protein)
+        updated.carbs = value(carbs)
+        updated.fat = value(fat)
+        try database.writer.write { db in try updated.update(db) }
+    }
+
+    /// L'ajout rapide de protéines du site (addProtein de src/protein.ts) : 1 à 300 g, un nom facultatif (« Shaker »).
+    func logProtein(grams: Int, label: String?, meal: Meal?, day: String) throws {
+        guard (1...300).contains(grams) else { return }
+        let name = (label ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        try logManual(label: name.isEmpty ? "Protéines" : String(name.prefix(80)), macros: Macros(protein: Double(grams)), meal: meal, day: day)
+    }
+
+    /// Retire la dernière ligne ajoutée au journal du jour, pour corriger une erreur (undoProtein du site).
+    /// Faux s'il n'y avait rien à retirer.
+    @discardableResult
+    func undoLastEntry(day: String) throws -> Bool {
+        try database.writer.write { db in
+            guard let last = try FoodEntry.filter(sql: "day = ?", arguments: [day]).order(sql: "createdAt DESC, id DESC").fetchOne(db) else {
+                return false
+            }
+            return try last.delete(db)
         }
     }
 
