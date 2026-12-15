@@ -30,23 +30,6 @@ struct ProgressTab: View {
         return count
     }
 
-    private struct MuscleCount: Identifiable {
-        let muscle: Muscle
-        let sets: Int
-        var id: Muscle { muscle }
-    }
-
-    /// Séries de travail par muscle, 7 derniers jours.
-    private var setsPerMuscle: [MuscleCount] {
-        var counts: [Muscle: Int] = [:]
-        for detail in data.value.week {
-            for entry in detail.entries where entry.exercise.muscle != .cardio {
-                counts[entry.exercise.muscle, default: 0] += entry.doneSets.filter { $0.type.isWorking }.count
-            }
-        }
-        return counts.map { MuscleCount(muscle: $0.key, sets: $0.value) }.sorted { $0.sets > $1.sets }
-    }
-
     var body: some View {
         let week = data.value.week
         NavigationStack {
@@ -79,21 +62,7 @@ struct ProgressTab: View {
                         .cardRow()
                     }
                 }
-                if !setsPerMuscle.isEmpty {
-                    Section {
-                        Chart(setsPerMuscle) { row in
-                            BarMark(x: .value("Séries", row.sets), y: .value("Muscle", row.muscle.label))
-                                .foregroundStyle(row.sets >= 10 ? Color.green.gradient : Color.orange.gradient)
-                                .cornerRadius(6)
-                                .annotation(position: .trailing) { Text("\(row.sets)").font(.caption2) }
-                        }
-                        .frame(height: CGFloat(setsPerMuscle.count) * 28 + 20)
-                    } header: {
-                        Text("Séries par muscle")
-                    } footer: {
-                        Text("Repère : 10 à 20 séries de travail par muscle et par semaine pour prendre du muscle.")
-                    }
-                }
+                MuscleBodySection()
                 WeeklyReviewSection()
                 if !stalled.value.isEmpty {
                     Section {
