@@ -7,6 +7,8 @@ import FonteKit
 struct ProgressTab: View {
     @Environment(HealthService.self) private var health
     @State private var stalled = LiveQuery<[StalledExercise]>([]) { db in try Queries.stalledExercises(db) }
+    @State private var figures = LiveQuery(DashboardFigures()) { db in try DashboardFigures.load(db) }
+    @State private var today = LiveQuery(NutritionDay(day: Day.key(), entries: [], waterMl: 0)) { db in try NutritionDay.load(Day.key(), db) }
     @State private var data = LiveQuery<(week: [WorkoutDetail], starts: [Date], exercises: [Exercise])>(([], [], [])) { db in
         let since = Date.now.addingTimeInterval(-7 * 86_400)
         let week = try Workout.filter(sql: "endedAt IS NOT NULL AND startedAt > ?", arguments: [since]).fetchAll(db)
@@ -30,6 +32,25 @@ struct ProgressTab: View {
         return count
     }
 
+    /// « +3 vs les 7 jours d'avant », comme le site.
+    static func change(_ now: Double, _ before: Double, unit: String = "") -> String {
+        let diff = now - before
+        if diff == 0 { return "Comme les 7 jours d'avant" }
+        return "\(diff > 0 ? "+" : "−")\(Format.number(abs(diff), maxDecimals: 0))\(unit) vs 7 jours d'avant"
+    }
+
+    static func duration(_ minutes: Int) -> String {
+        minutes < 60 ? "\(minutes) min" : "\(minutes / 60) h \(String(format: "%02d", minutes % 60))"
+    }
+
+    static func weightChange(_ weights: [Double]) -> String {
+        guard let last = weights.first else { return "Aucune pesée enregistrée" }
+        guard weights.count > 1 else { return "Première pesée" }
+        let diff = last - weights[1]
+        if abs(diff) < 0.05 { return "Comme la pesée précédente" }
+        return "\(diff > 0 ? "+" : "−")\(Format.number(abs(diff), maxDecimals: 1)) kg vs pesée précédente"
+    }
+
     var body: some View {
         let week = data.value.week
         NavigationStack {
@@ -43,14 +64,54 @@ struct ProgressTab: View {
                         }
                     }
                 }
+                let f = figures.value
                 Section("7 derniers jours") {
                     LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible())], spacing: 10) {
-                        StatTile(value: "\(week.count)", label: "séances", symbol: "figure.strengthtraining.traditional")
-                        StatTile(value: "\(week.map(\.workingSetCount).reduce(0, +))", label: "séries", symbol: "checklist")
-                        StatTile(value: "\(Format.number(week.map(\.volume).reduce(0, +) / 1000, maxDecimals: 1)) t", label: "volume", symbol: "scalemass")
-                        StatTile(value: "\(streak)", label: streak > 1 ? "semaines d'affilée" : "semaine d'affilée", symbol: "flame.fill")
+                        StatTile(value: "\(week.count)", label: "séances", symbol: "figure.strengthtraining.traditional",
+                                 detail: Self.change(Double(f.week.workouts), Double(f.previous.workouts)))
+                        StatTile(value: "\(week.map(\.workingSetCount).reduce(0, +))", label: "séries de travail", symbol: "checklist",
+                                 detail: Self.change(Double(f.week.sets), Double(f.previous.sets)))
+                        StatTile(value: "\(Format.number(week.map(\.volume).reduce(0, +) / 1000, maxDecimals: 1)) t", label: "volume", symbol: "scalemass",
+                                 detail: Self.change(f.week.volume, f.previous.volume, unit: " kg"))
+                        StatTile(value: Self.duration(f.week.minutes), label: "temps d'entraînement", symbol: "timer",
+                                 detail: Self.change(Double(f.week.minutes), Double(f.previous.minutes), unit: " min"))
+                        StatTile(value: "\(streak)", label: streak > 1 ? "semaines d'affilée" : "semaine d'affilée", symbol: "flame.fill",
+                                 detail: streak == 0 ? "Une séance cette semaine lance ta série" : nil)
+                        StatTile(value: "\(f.records.count)", label: "records, 30 jours", symbol: "trophy.fill", tint: .orange,
+                                 detail: "Séries au-dessus de ton meilleur 1RM estimé")
                     }
                     .cardRow()
+                }
+                Section("Aujourd'hui") {
+                    let needs = Nutrition.needs(profile: ProfileStore.load(), weightKg: today.value.weight ?? f.weights.first)
+                    let protein = today.value.totals.protein
+                    LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible())], spacing: 10) {
+                        StatTile(value: needs.protein > 0 ? "\(Int(protein)) / \(Int(needs.protein)) g" : "\(Int(protein)) g",
+                                 label: "protéines", symbol: "fork.knife", tint: .pink,
+                                 detail: needs.protein <= 0 ? nil : protein >= needs.protein ? "Objectif atteint" : "Encore \(Int(needs.protein - protein)) g")
+                        StatTile(value: f.weights.first.map { "\(Format.number($0, maxDecimals: 1)) kg" } ?? "—", label: "poids du corps", symbol: "scalemass.fill", tint: .teal,
+                                 detail: Self.weightChange(f.weights))
+                    }
+                    .cardRow()
+                }
+                if !f.records.isEmpty {
+                    Section("Records, 30 derniers jours") {
+                        ForEach(f.records.prefix(8)) { record in
+                            NavigationLink { ExerciseDetailView(exercise: record.exercise) } label: {
+                                HStack {
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text(record.exercise.name)
+                                        Text("\(Format.kg(record.weight)) × \(record.reps)").font(.caption).foregroundStyle(.secondary)
+                                    }
+                                    Spacer()
+                                    VStack(alignment: .trailing, spacing: 2) {
+                                        Text(Format.kg(record.e1rm)).monospacedDigit()
+                                        Text(record.date.formatted(.dateTime.day().month(.twoDigits))).font(.caption).foregroundStyle(.secondary)
+                                    }
+                                }
+                            }
+                        }
+                    }
                 }
                 if health.isAuthorized {
                     Section("Aujourd'hui (Apple Santé)") {
