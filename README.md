@@ -43,7 +43,7 @@ L'app iPhone native de [Fonte](https://github.com/Teksya/fonte), en SwiftUI. Ell
 
 ## Rappels et nutrition complète
 
-- **Rappels** (Moi › Rappels) : une liste libre. On en ajoute, on en supprime, on les réordonne, et pour chacun on règle le titre, le texte, l'heure, les jours, et la répétition dans la journée. Six types :
+- **Rappels** (Plus › Rappels) : une liste libre. On en ajoute, on en supprime, on les réordonne, et pour chacun on règle le titre, le texte, l'heure, les jours, et la répétition dans la journée. Six types :
   - **repas** : se tait si le repas est déjà noté, et « Noter » ouvre directement ce repas ;
   - **protéines** : seulement s'il en manque au moins 20 g, avec « +20 g » depuis la notification ;
   - **eau** : s'arrête quand l'objectif est atteint, avec +25 cl ou +50 cl sans ouvrir l'app ;
@@ -58,6 +58,16 @@ L'app iPhone native de [Fonte](https://github.com/Teksya/fonte), en SwiftUI. Ell
   - aliments à soi (étiquette pour 100 g) ;
   - **vue semaine** : calories et protéines face aux objectifs ;
   - **dépense réelle** : ce que tu manges, corrigé par la tendance de ton poids sur 3 semaines.
+
+## Onglets
+
+Les mêmes rubriques que le site, en couleur bleue (#2563eb) :
+
+- **Séance** : la prochaine séance, les séances types, la séance en cours.
+- **Nutrition** : le journal du jour, l'eau, la semaine.
+- **Progrès** : l'historique, les chiffres de la semaine, les séries par muscle, chaque exercice.
+- **Corps** : le poids et les mensurations.
+- **Plus** : programmes, exercices, calculateur 1RM, disques, mes aliments, rappels, et les réglages (profil, séance, Apple Santé, à propos).
 
 ## Structure
 
@@ -84,7 +94,7 @@ Une fois pour toutes :
 1. Installer Swift 6.4 avec [swiftly](https://www.swift.org/install/linux/). Sur Ubuntu 26.10, ajouter `--platform ubuntu26.04` à `swiftly init`.
 2. Installer les paquets système :
    ```bash
-   sudo apt-get install binutils gcc g++ libcurl4-openssl-dev libxml2-dev libncurses-dev zlib1g-dev libpython3-dev libz3-dev gnupg2 libimobiledevice-utils
+   sudo apt-get install binutils gcc g++ libcurl4-openssl-dev libxml2-dev libncurses-dev zlib1g-dev libpython3-dev libz3-dev gnupg2 libimobiledevice-utils zip
    ```
 3. Installer [xtool](https://github.com/xtool-org/xtool/releases/latest) dans `~/.local/bin`.
 4. Télécharger `Xcode.xip` depuis developer.apple.com, avec ton compte.
@@ -102,6 +112,15 @@ Pour installer par le Wi-Fi, quand l'iPhone est déjà appairé :
 ```bash
 xtool dev run --network
 ```
+
+Pour installer avec Sideloadly, fabriquer l'IPA puis corriger la version de SDK qu'il déclare :
+
+```bash
+xtool dev build --ipa -c release
+python3 Support/set-sdk-version.py Fonte.ipa
+```
+
+Le build sous Linux inscrit « SDK 18.0 » dans le binaire, et iOS 26 et plus affichent alors l'app avec l'ancien design, sans Liquid Glass. Le script remplace cette étiquette par 26.0. Il ne s'applique pas à `xtool dev`, qui signe et installe directement.
 
 Pour les tests de FonteKit, qui tournent sous Linux :
 

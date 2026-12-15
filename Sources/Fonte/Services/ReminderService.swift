@@ -1,4 +1,4 @@
-// Les rappels : une liste libre, entièrement modifiable dans l'app (Moi › Rappels).
+// Les rappels : une liste libre, entièrement modifiable dans l'app (Plus › Rappels).
 // Chacun a un type (repas, protéines, eau, pesée, séance, ou perso), un titre et un texte à soi, une heure, des jours.
 // Les types « intelligents » se taisent quand c'est déjà fait (repas noté, pesée faite, objectif d'eau atteint…).
 // Tout est recalculé à chaque ouverture de l'app et à chaque repas noté.

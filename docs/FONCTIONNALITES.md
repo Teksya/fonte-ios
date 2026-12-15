@@ -99,7 +99,7 @@ Phases iOS : **1** = MVP local (sans serveur), **2** = suivi et intégrations Ap
 
 ## Choix techniques de l'app
 
-- **SwiftUI, iOS 18 minimum.** Liquid Glass s'applique tout seul quand on compile avec le SDK iOS 26.
+- **SwiftUI, iOS 18 minimum.** Liquid Glass s'applique tout seul quand le binaire déclare le SDK iOS 26 ou plus. Le build xtool sous Linux déclare 18.0 : `Support/set-sdk-version.py` corrige l'IPA. Les API de verre (`Views/Style.swift`) ne compilent qu'avec le SDK 26 ou plus, d'où le test `canImport(FoundationModels)`.
 - **Local d'abord (SwiftData)** : l'app marche complètement sans serveur, comme Strong. La synchro avec le serveur Fonte arrive en phase 3, sans réécrire les écrans.
 - **Les calculs dans `FonteKit`**, un paquet Swift sans interface : 1RM, progression, disques, programmes. Ce sont les mêmes règles que `src/gym.ts`, `src/session.ts` et `src/programs.ts`, testées à part.
 - **Live Activity** dans une extension de widgets, `FonteWidgets`.

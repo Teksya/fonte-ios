@@ -19,9 +19,12 @@ struct FinishSheet: View {
         NavigationStack {
             List {
                 Section {
-                    LabeledContent("Durée", value: Format.duration(detail.workout.duration))
-                    LabeledContent("Séries de travail", value: "\(detail.workingSetCount)")
-                    LabeledContent("Volume", value: "\(Format.number(detail.volume, maxDecimals: 0)) kg")
+                    HStack(spacing: 10) {
+                        StatTile(value: Format.duration(detail.workout.duration), label: "durée", symbol: "timer")
+                        StatTile(value: "\(detail.workingSetCount)", label: "séries de travail", symbol: "checklist")
+                        StatTile(value: "\(Format.number(detail.volume, maxDecimals: 0)) kg", label: "volume", symbol: "scalemass")
+                    }
+                    .cardRow()
                 }
                 if !records.isEmpty {
                     Section("Records battus") {

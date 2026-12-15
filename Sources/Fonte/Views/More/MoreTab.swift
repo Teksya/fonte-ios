@@ -1,0 +1,234 @@
+import SwiftUI
+import GRDB
+import FonteKit
+
+/// Plus : ce que le site range dans Bibliothèque, Nutrition et Réglages.
+struct MoreTab: View {
+    @State private var profile = ProfileStore.load()
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section("Entraînement") {
+                    NavigationLink { RoutinesView() } label: { Label("Programmes", systemImage: "list.bullet.rectangle") }
+                    NavigationLink { ExerciseList() } label: { Label("Exercices", systemImage: "dumbbell") }
+                    NavigationLink { OneRepMaxView() } label: { Label("Calculateur 1RM", systemImage: "function") }
+                    NavigationLink { PlatesSheet(target: 60) } label: { Label("Disques à charger", systemImage: "circle.grid.2x1") }
+                }
+                Section("Nutrition") {
+                    NavigationLink { MyFoodsView() } label: { Label("Mes aliments", systemImage: "carrot") }
+                    NavigationLink { RemindersView() } label: { Label("Rappels", systemImage: "bell.badge") }
+                }
+                Section("Réglages") {
+                    NavigationLink {
+                        ProfileForm(profile: $profile).onDisappear { ProfileStore.save(profile) }
+                    } label: {
+                        LabeledContent {
+                            Text(profile.goal?.label ?? "À choisir")
+                        } label: {
+                            Label("Profil et objectifs", systemImage: "person.crop.circle")
+                        }
+                    }
+                    NavigationLink { WorkoutSettingsView() } label: { Label("Séance", systemImage: "figure.strengthtraining.traditional") }
+                    NavigationLink { HealthSettingsView() } label: { Label("Apple Santé et Apple Watch", systemImage: "heart.fill") }
+                    NavigationLink { AboutView() } label: { Label("À propos", systemImage: "info.circle") }
+                }
+            }
+            .navigationTitle("Plus")
+        }
+    }
+}
+
+/// Les séances types, dans l'ordre de la rotation.
+struct RoutinesView: View {
+    @State private var data = LiveQuery<(routines: [RoutineDetail], next: Int64?)>(([], nil)) { db in
+        (try Queries.routines(db), try Queries.nextRoutineId(db))
+    }
+    @State private var showPrograms = false
+
+    var body: some View {
+        List {
+            Section {
+                ForEach(data.value.routines) { detail in
+                    NavigationLink { RoutineEditor(routineId: detail.routine.id) } label: {
+                        VStack(alignment: .leading, spacing: 3) {
+                            HStack {
+                                Text(detail.routine.name).font(.headline)
+                                if detail.routine.id == data.value.next {
+                                    Text("Prochaine").font(.caption.bold()).foregroundStyle(.fonte)
+                                }
+                            }
+                            Text(detail.items.map(\.exercise.name).joined(separator: ", ")).font(.caption).foregroundStyle(.secondary).lineLimit(2)
+                        }
+                    }
+                }
+                NavigationLink { RoutineEditor(routineId: nil) } label: { Label("Nouvelle séance type", systemImage: "plus") }
+            } footer: {
+                Text("Les séances tournent dans cet ordre. Pour le changer, ouvre une séance type et réordonne ses exercices, ou installe un autre programme.")
+            }
+            Section {
+                Button { showPrograms = true } label: { Label("Installer un programme tout fait", systemImage: "square.and.arrow.down") }
+            }
+        }
+        .navigationTitle("Programmes")
+        .sheet(isPresented: $showPrograms) { ProgramPicker() }
+    }
+}
+
+/// Calculateur 1RM : d'une série (charge × reps), le 1RM estimé et la charge à chaque pourcentage. Comme le site.
+struct OneRepMaxView: View {
+    @State private var weight: Double?
+    @State private var reps: Int?
+    @AppStorage("barWeight") private var bar: Double = 20
+
+    private static let percents: [Double] = [100, 95, 90, 85, 80, 75, 70, 65, 60, 50]
+
+    var body: some View {
+        let oneRM = Training.e1rm(weight: weight ?? 0, reps: reps ?? 0)
+        Form {
+            Section("Ta série") {
+                LabeledContent("Charge (kg)") {
+                    TextField("100", value: $weight, format: .number).keyboardType(.decimalPad).multilineTextAlignment(.trailing)
+                }
+                LabeledContent("Répétitions") {
+                    TextField("5", value: $reps, format: .number).keyboardType(.numberPad).multilineTextAlignment(.trailing)
+                }
+                Picker("Barre", selection: $bar) {
+                    ForEach([20.0, 15, 10, 7.5], id: \.self) { Text(Format.kg($0)).tag($0) }
+                }
+            }
+            if oneRM > 0 {
+                Section {
+                    LabeledContent("1RM estimé") { Text(Format.kg(oneRM)).font(.title3.bold()).foregroundStyle(.fonte) }
+                    ForEach(Self.percents, id: \.self) { percent in
+                        let load = Training.round(oneRM * percent / 100, step: 2.5)
+                        LabeledContent {
+                            VStack(alignment: .trailing, spacing: 2) {
+                                Text(Format.kg(load)).bold().monospacedDigit()
+                                if let plates = Training.plates(total: load, bar: bar) {
+                                    Text("\(Format.plates(plates)) par côté").font(.caption).foregroundStyle(.secondary)
+                                }
+                            }
+                        } label: {
+                            Text("\(Int(percent)) % · \(Training.reps(atPercent: percent)) rép.").monospacedDigit()
+                        }
+                    }
+                } footer: {
+                    Text("Repères : 85 % et plus pour la force, 65 à 80 % pour le volume, 50 à 60 % pour la technique et l'échauffement.")
+                }
+            }
+        }
+        .navigationTitle("Calculateur 1RM")
+    }
+}
+
+/// Les aliments à soi (étiquettes recopiées), valeurs pour 100 g.
+struct MyFoodsView: View {
+    @State private var foods = LiveQuery<[Food]>([]) { db in
+        try Food.filter(sql: "ref LIKE 'mine:%'").order(sql: "name COLLATE NOCASE").fetchAll(db)
+    }
+    @State private var creating = false
+
+    var body: some View {
+        List {
+            ForEach(foods.value) { food in
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(food.name)
+                    Text("\(Int(food.kcal)) kcal · P \(Format.number(food.protein, maxDecimals: 0)) g · G \(Format.number(food.carbs, maxDecimals: 0)) g · L \(Format.number(food.fat, maxDecimals: 0)) g pour 100 g")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
+            }
+            .onDelete { offsets in
+                let shown = foods.value
+                for index in offsets {
+                    let food = shown[index]
+                    attempt { _ = try AppDatabase.shared.writer.write { db in try food.delete(db) } }
+                }
+            }
+        }
+        .navigationTitle("Mes aliments")
+        .overlay {
+            if foods.value.isEmpty {
+                ContentUnavailableView("Pas encore d'aliment à toi", systemImage: "carrot",
+                                       description: Text("Recopie l'étiquette d'un produit pour le retrouver dans tes favoris."))
+            }
+        }
+        .toolbar { Button { creating = true } label: { Label("Nouvel aliment", systemImage: "plus") } }
+        .sheet(isPresented: $creating) { CustomFoodView() }
+    }
+}
+
+/// Les réglages de la séance.
+struct WorkoutSettingsView: View {
+    @AppStorage("barWeight") private var bar: Double = 20
+
+    var body: some View {
+        Form {
+            Section {
+                Picker("Barre", selection: $bar) {
+                    ForEach([20.0, 15, 10, 7.5], id: \.self) { Text(Format.kg($0)).tag($0) }
+                }
+            } footer: {
+                Text("Sert au calcul des disques et de l'échauffement automatique.")
+            }
+        }
+        .navigationTitle("Séance")
+    }
+}
+
+/// Apple Santé : la connexion, l'import des pesées, et ce que fait la montre.
+struct HealthSettingsView: View {
+    @Environment(HealthService.self) private var health
+
+    var body: some View {
+        Form {
+            Section {
+                if health.isAuthorized {
+                    Label("Apple Santé connecté", systemImage: "heart.fill").foregroundStyle(.pink)
+                    Button { Task { await health.importWeights() } } label: {
+                        Label("Importer mes pesées de Santé", systemImage: "square.and.arrow.down")
+                    }
+                } else {
+                    Button { Task { await health.requestAuthorization() } } label: {
+                        Label("Connecter Apple Santé", systemImage: "heart.fill")
+                    }
+                }
+                if let error = health.lastError {
+                    Label(error, systemImage: "exclamationmark.triangle.fill").foregroundStyle(.red).font(.footnote)
+                }
+            } footer: {
+                Text("Ta montre envoie la fréquence cardiaque à Santé : Fonte la relit pour chaque série. Le repos s'affiche sur ta montre (Smart Stack) pendant la séance. Pour une fréquence cardiaque continue, lance aussi « Musculation traditionnelle » dans l'app Exercice de la montre : Fonte n'enregistrera pas la séance en double.")
+            }
+        }
+        .navigationTitle("Apple Santé")
+    }
+}
+
+/// La version, et d'où viennent les données.
+struct AboutView: View {
+    private var version: String {
+        let info = Bundle.main.infoDictionary
+        return "\(info?["CFBundleShortVersionString"] as? String ?? "?") (\(info?["CFBundleVersion"] as? String ?? "?"))"
+    }
+
+    var body: some View {
+        List {
+            Section {
+                LabeledContent("Version", value: version)
+                Link(destination: URL(string: "https://github.com/Teksya/fonte")!) {
+                    Label("Fonte sur le web", systemImage: "globe")
+                }
+            } footer: {
+                Text("Tout est enregistré sur ton téléphone. La synchro avec ton compte Fonte viendra plus tard.")
+            }
+            Section("Sources") {
+                Text(Foods.ciqualSource)
+                Text("Produits scannés : Open Food Facts (ODbL).")
+                Text("Photos et consignes des exercices : free-exercise-db (domaine public).")
+            }
+            .font(.footnote)
+            .foregroundStyle(.secondary)
+        }
+        .navigationTitle("À propos")
+    }
+}
