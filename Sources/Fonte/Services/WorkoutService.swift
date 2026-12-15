@@ -1,200 +1,231 @@
 // La séance en cours : la démarrer, noter les séries, la terminer. Équivalent de src/session.ts.
+// Toutes les écritures passent par ici ; les écrans se mettent à jour tout seuls (LiveQuery).
 import Foundation
-import SwiftData
-import SwiftUI
+import GRDB
 import FonteKit
 
-@MainActor
 struct WorkoutService {
-    let context: ModelContext
+    var database: AppDatabase = .shared
+    private var writer: any DatabaseWriter { database.writer }
 
-    // MARK: Lecture
-
-    func activeWorkout() -> Workout? {
-        var descriptor = FetchDescriptor<Workout>(predicate: #Predicate { $0.endedAt == nil }, sortBy: [SortDescriptor(\.startedAt, order: .reverse)])
-        descriptor.fetchLimit = 1
-        return try? context.fetch(descriptor).first
-    }
-
-    func finishedWorkouts() -> [Workout] {
-        let descriptor = FetchDescriptor<Workout>(predicate: #Predicate { $0.endedAt != nil }, sortBy: [SortDescriptor(\.startedAt, order: .reverse)])
-        return (try? context.fetch(descriptor)) ?? []
-    }
-
-    func routines() -> [Routine] {
-        let descriptor = FetchDescriptor<Routine>(predicate: #Predicate { !$0.isArchived }, sortBy: [SortDescriptor(\.sort)])
-        return (try? context.fetch(descriptor)) ?? []
-    }
-
-    /// La séance type qui suit la dernière faite, dans l'ordre de rotation.
-    func nextRoutine() -> Routine? {
-        let all = routines()
-        guard !all.isEmpty else { return nil }
-        let last = finishedWorkouts().first { $0.routine != nil }?.routine
-        guard let last, let index = all.firstIndex(where: { $0.persistentModelID == last.persistentModelID }) else { return all.first }
-        return all[(index + 1) % all.count]
-    }
-
-    /// Les séries faites la dernière fois sur cet exercice (hors séance en cours).
-    func previousSets(of exercise: Exercise, excluding workout: Workout? = nil) -> (date: Date, sets: [WorkoutSet])? {
-        for past in finishedWorkouts() where past.persistentModelID != workout?.persistentModelID {
-            if let entry = past.orderedEntries.first(where: { $0.exercise?.persistentModelID == exercise.persistentModelID }), !entry.doneSets.isEmpty {
-                return (past.startedAt, entry.doneSets)
-            }
-        }
-        return nil
-    }
-
-    /// Toutes les séries de travail faites sur un exercice, de la plus ancienne à la plus récente.
-    func history(of exercise: Exercise) -> [DatedSet] {
-        finishedWorkouts().reversed().flatMap { workout in
-            workout.orderedEntries.filter { $0.exercise?.persistentModelID == exercise.persistentModelID }.flatMap { entry in
-                entry.doneSets.map { DatedSet(date: $0.doneAt ?? workout.startedAt, weight: $0.weight, reps: $0.reps, type: $0.type) }
-            }
-        }
-    }
-
-    func records(of exercise: Exercise) -> PersonalRecords {
-        PersonalRecords(sets: history(of: exercise))
-    }
-
-    func suggestion(for entry: WorkoutEntry) -> Suggestion? {
-        guard let exercise = entry.exercise, let previous = previousSets(of: exercise, excluding: entry.workout) else { return nil }
-        return Progression.suggest(kind: exercise.kind, increment: exercise.incrementKg, repMin: entry.repMin, repMax: entry.repMax,
-                                   previous: previous.sets.map(\.record))
-    }
-
-    // MARK: Écriture
+    // MARK: Séance
 
     @discardableResult
-    func start(routine: Routine?) -> Workout {
-        if let active = activeWorkout() { return active }
-        let workout = Workout(name: routine?.name ?? "Séance libre", routine: routine)
-        context.insert(workout)
-        for item in routine?.orderedItems ?? [] {
-            guard let exercise = item.exercise, !exercise.isArchived else { continue }
-            add(exercise, to: workout, sets: item.sets, repMin: item.repMin, repMax: item.repMax, rest: item.restSeconds, superset: item.superset)
+    func start(routineId: Int64?) throws -> Int64 {
+        try writer.write { db in
+            if let active = try Queries.activeWorkout(db) { return active.id! }
+            let routine = try routineId.flatMap { try Routine.fetchOne(db, key: $0) }
+            var workout = Workout(name: routine?.name ?? "Séance libre", routineId: routine?.id)
+            try workout.insert(db)
+            if let routineId = routine?.id {
+                let items = try RoutineItem.filter(sql: "routineId = ?", arguments: [routineId]).order(sql: "sort").fetchAll(db)
+                for item in items {
+                    guard let exercise = try Exercise.fetchOne(db, key: item.exerciseId), !exercise.isArchived else { continue }
+                    try Self.add(exercise, to: workout, sets: item.sets, repMin: item.repMin, repMax: item.repMax, rest: item.restSeconds, superset: item.superset, db)
+                }
+            }
+            return workout.id!
         }
-        save()
-        return workout
+    }
+
+    func add(exerciseId: Int64, to workoutId: Int64) throws {
+        try writer.write { db in
+            guard let exercise = try Exercise.fetchOne(db, key: exerciseId), let workout = try Workout.fetchOne(db, key: workoutId) else { return }
+            try Self.add(exercise, to: workout, sets: 3, db)
+        }
     }
 
     /// Ajoute un exercice en fin de séance, ses séries préremplies avec la charge proposée.
     @discardableResult
-    func add(_ exercise: Exercise, to workout: Workout, sets: Int = 3, repMin: Int? = nil, repMax: Int? = nil, rest: Int? = nil, superset: String? = nil) -> WorkoutEntry {
-        let entry = WorkoutEntry(exercise: exercise, order: (workout.entries.map(\.order).max() ?? -1) + 1, targetSets: sets,
+    private static func add(_ exercise: Exercise, to workout: Workout, sets: Int, repMin: Int? = nil, repMax: Int? = nil, rest: Int? = nil,
+                            superset: String? = nil, position: Int? = nil, _ db: Database) throws -> WorkoutEntry {
+        let last = try Int.fetchOne(db, sql: "SELECT MAX(position) FROM workoutEntry WHERE workoutId = ?", arguments: [workout.id]) ?? -1
+        var entry = WorkoutEntry(workoutId: workout.id!, exerciseId: exercise.id!, position: position ?? last + 1, targetSets: sets,
                                  repMin: repMin ?? exercise.repMin, repMax: repMax ?? exercise.repMax,
                                  restSeconds: rest ?? exercise.restSeconds, superset: superset)
-        entry.workout = workout
-        context.insert(entry)
-        let hint = suggestion(for: entry)
-        let previous = previousSets(of: exercise, excluding: workout)?.sets.filter { $0.type.isWorking } ?? []
+        try entry.insert(db)
+        let previous = try Queries.previousSets(exerciseId: exercise.id!, before: workout, db).filter { $0.type.isWorking }
+        let hint = Progression.suggest(kind: exercise.kind, increment: exercise.incrementKg, repMin: entry.repMin, repMax: entry.repMax,
+                                       previous: previous.map(\.record))
         for index in 0..<max(1, sets) {
-            let weight = hint?.weight ?? previous[safe: index]?.weight ?? previous.last?.weight
-            let reps = hint?.reps ?? previous[safe: index]?.reps
-            let set = WorkoutSet(index: index, weight: weight, reps: reps)
-            set.entry = entry
-            context.insert(set)
+            var set = WorkoutSet(entryId: entry.id!, position: index,
+                                 weight: hint?.weight ?? previous[safe: index]?.weight ?? previous.last?.weight,
+                                 reps: hint?.reps ?? previous[safe: index]?.reps)
+            try set.insert(db)
         }
-        save()
         return entry
     }
 
-    @discardableResult
-    func addSet(to entry: WorkoutEntry, type: SetType = .normal) -> WorkoutSet {
-        let last = entry.orderedSets.last
-        let set = WorkoutSet(index: (last?.index ?? -1) + 1, weight: last?.weight, reps: last?.reps, type: type)
-        set.entry = entry
-        context.insert(set)
-        save()
-        return set
+    func addSet(to entryId: Int64, type: SetType = .normal) throws {
+        try writer.write { db in
+            let last = try WorkoutSet.filter(sql: "entryId = ?", arguments: [entryId]).order(sql: "position DESC").fetchOne(db)
+            var set = WorkoutSet(entryId: entryId, position: (last?.position ?? -1) + 1, weight: last?.weight, reps: last?.reps, type: type)
+            try set.insert(db)
+        }
     }
 
     /// Les échauffements calculés (barre, 40, 60, 80 %), placés avant les séries de travail.
-    func addWarmups(to entry: WorkoutEntry) {
-        guard let target = entry.orderedSets.first(where: { $0.type.isWorking })?.weight else { return }
-        let warmups = Training.warmup(target: target)
-        guard !warmups.isEmpty else { return }
-        for set in entry.sets { set.index += warmups.count }
-        for (index, warmup) in warmups.enumerated() {
-            let set = WorkoutSet(index: index, weight: warmup.weight, reps: warmup.reps, type: .warmup)
-            set.entry = entry
-            context.insert(set)
+    func addWarmups(to entryId: Int64) throws {
+        try writer.write { db in
+            let sets = try WorkoutSet.filter(sql: "entryId = ?", arguments: [entryId]).order(sql: "position").fetchAll(db)
+            guard let target = sets.first(where: { $0.type.isWorking })?.weight else { return }
+            let warmups = Training.warmup(target: target)
+            guard !warmups.isEmpty else { return }
+            try db.execute(sql: "UPDATE workoutSet SET position = position + ? WHERE entryId = ?", arguments: [warmups.count, entryId])
+            for (index, warmup) in warmups.enumerated() {
+                var set = WorkoutSet(entryId: entryId, position: index, weight: warmup.weight, reps: warmup.reps, type: .warmup)
+                try set.insert(db)
+            }
         }
-        save()
     }
 
-    func toggle(_ set: WorkoutSet) {
-        set.isDone.toggle()
-        set.doneAt = set.isDone ? .now : nil
-        save()
+    /// Enregistre une série modifiée (charge, reps, RPE, type).
+    func save(_ set: WorkoutSet) throws {
+        try writer.write { db in try set.update(db) }
     }
 
-    func delete(_ set: WorkoutSet) {
-        context.delete(set)
-        save()
+    /// Coche ou décoche une série ; renvoie la série à jour.
+    @discardableResult
+    func toggle(_ set: WorkoutSet) throws -> WorkoutSet {
+        var updated = set
+        updated.isDone.toggle()
+        updated.doneAt = updated.isDone ? .now : nil
+        try writer.write { db in try updated.update(db) }
+        return updated
     }
 
-    /// Remplace l'exercice (machine prise…). Si des séries sont faites, l'ancien reste et le nouveau s'ajoute à la suite.
-    func replace(_ entry: WorkoutEntry, with exercise: Exercise) {
-        guard let workout = entry.workout else { return }
-        if entry.doneSets.isEmpty {
-            let order = entry.order, sets = entry.targetSets
-            context.delete(entry)
-            let replacement = add(exercise, to: workout, sets: sets)
-            replacement.order = order
-        } else {
-            for other in workout.entries where other.order > entry.order { other.order += 1 }
-            let replacement = add(exercise, to: workout, sets: entry.targetSets)
-            replacement.order = entry.order + 1
+    func delete(_ set: WorkoutSet) throws {
+        _ = try writer.write { db in try set.delete(db) }
+    }
+
+    func update(_ entry: WorkoutEntry) throws {
+        try writer.write { db in try entry.update(db) }
+    }
+
+    /// Remplace l'exercice (machine prise…). Si des séries sont faites, l'ancien reste et le nouveau s'ajoute juste après.
+    func replace(_ entry: EntryDetail, with exerciseId: Int64) throws {
+        try writer.write { db in
+            guard let exercise = try Exercise.fetchOne(db, key: exerciseId), let workout = try Workout.fetchOne(db, key: entry.entry.workoutId) else { return }
+            if entry.doneSets.isEmpty {
+                _ = try entry.entry.delete(db)
+                try Self.add(exercise, to: workout, sets: entry.entry.targetSets, position: entry.entry.position, db)
+            } else {
+                try db.execute(sql: "UPDATE workoutEntry SET position = position + 1 WHERE workoutId = ? AND position > ?",
+                               arguments: [workout.id, entry.entry.position])
+                try Self.add(exercise, to: workout, sets: entry.entry.targetSets, position: entry.entry.position + 1, db)
+            }
         }
-        save()
     }
 
-    func remove(_ entry: WorkoutEntry) {
-        context.delete(entry)
-        save()
+    func remove(_ entry: WorkoutEntry) throws {
+        _ = try writer.write { db in try entry.delete(db) }
     }
 
-    func move(_ workout: Workout, from source: IndexSet, to destination: Int) {
-        var entries = workout.orderedEntries
-        entries.move(fromOffsets: source, toOffset: destination)
-        for (order, entry) in entries.enumerated() { entry.order = order }
-        save()
-    }
-
-    /// Termine la séance : les séries non cochées sont retirées. Une séance vide est supprimée.
-    func finish(_ workout: Workout, notes: String?) {
-        for entry in workout.entries {
-            for set in entry.sets where !set.isDone { context.delete(set) }
-            if entry.sets.allSatisfy({ !$0.isDone }) { context.delete(entry) }
+    func reorder(_ entries: [WorkoutEntry]) throws {
+        try writer.write { db in
+            for (position, entry) in entries.enumerated() {
+                try db.execute(sql: "UPDATE workoutEntry SET position = ? WHERE id = ?", arguments: [position, entry.id])
+            }
         }
-        if workout.doneSets.isEmpty {
-            context.delete(workout)
-        } else {
+    }
+
+    /// Termine la séance : les séries non cochées sont retirées. Une séance vide est supprimée. Renvoie la séance gardée.
+    @discardableResult
+    func finish(_ workoutId: Int64, notes: String?) throws -> Workout? {
+        try writer.write { db in
+            try db.execute(sql: """
+                DELETE FROM workoutSet WHERE NOT isDone AND entryId IN (SELECT id FROM workoutEntry WHERE workoutId = ?)
+                """, arguments: [workoutId])
+            try db.execute(sql: """
+                DELETE FROM workoutEntry WHERE workoutId = ? AND NOT EXISTS (SELECT 1 FROM workoutSet WHERE entryId = workoutEntry.id)
+                """, arguments: [workoutId])
+            guard var workout = try Workout.fetchOne(db, key: workoutId) else { return nil }
+            if try WorkoutEntry.filter(sql: "workoutId = ?", arguments: [workoutId]).fetchCount(db) == 0 {
+                _ = try workout.delete(db)
+                return nil
+            }
             workout.endedAt = .now
             workout.notes = notes?.isEmpty == true ? nil : notes
-        }
-        save()
-    }
-
-    func cancel(_ workout: Workout) {
-        context.delete(workout)
-        save()
-    }
-
-    /// Les records battus pendant une séance, par exercice (écran de fin de séance).
-    func recordsBeaten(in workout: Workout) -> [(exercise: String, kinds: [RecordKind])] {
-        workout.orderedEntries.compactMap { entry -> (exercise: String, kinds: [RecordKind])? in
-            guard let exercise = entry.exercise, exercise.kind.hasOneRepMax else { return nil }
-            var records = PersonalRecords(sets: history(of: exercise).filter { $0.date < workout.startedAt })
-            var beaten = Set<RecordKind>()
-            for set in entry.doneSets { beaten.formUnion(records.absorb(DatedSet(date: .now, weight: set.weight, reps: set.reps, type: set.type))) }
-            return beaten.isEmpty ? nil : (exercise.name, RecordKind.allCases.filter(beaten.contains))
+            try workout.update(db)
+            return workout
         }
     }
 
-    func save() { try? context.save() }
+    func cancel(_ workoutId: Int64) throws {
+        _ = try writer.write { db in try Workout.deleteOne(db, key: workoutId) }
+    }
+
+    func delete(workoutId: Int64) throws { try cancel(workoutId) }
+
+    /// Les relevés d'Apple Santé : par série, et pour toute la séance.
+    func saveHealth(workoutId: Int64, perSet: [Int64: Double], average: Double?, max: Double?, kcal: Double?) throws {
+        try writer.write { db in
+            for (setId, bpm) in perSet {
+                try db.execute(sql: "UPDATE workoutSet SET heartRate = ? WHERE id = ?", arguments: [bpm, setId])
+            }
+            try db.execute(sql: "UPDATE workout SET avgHeartRate = ?, maxHeartRate = ?, activeKcal = ? WHERE id = ?",
+                           arguments: [average, max, kcal, workoutId])
+        }
+    }
+
+    // MARK: Fin de séance
+
+    /// Les records battus pendant une séance, par exercice.
+    func recordsBeaten(in detail: WorkoutDetail) throws -> [(exercise: String, kinds: [RecordKind])] {
+        try database.writer.read { db in
+            try detail.entries.compactMap { entry -> (exercise: String, kinds: [RecordKind])? in
+                guard entry.kind.hasOneRepMax else { return nil }
+                let before = try Queries.history(exerciseId: entry.exercise.id!, db).filter { $0.date < detail.workout.startedAt }
+                var records = PersonalRecords(sets: before)
+                var beaten = Set<RecordKind>()
+                for set in entry.doneSets {
+                    beaten.formUnion(records.absorb(DatedSet(date: .now, weight: set.weight, reps: set.reps, type: set.type)))
+                }
+                return beaten.isEmpty ? nil : (entry.exercise.name, RecordKind.allCases.filter(beaten.contains))
+            }
+        }
+    }
+
+    // MARK: Séances types et exercices
+
+    func install(_ program: Program) throws { try database.install(program) }
+
+    @discardableResult
+    func save(_ routine: Routine) throws -> Routine {
+        var routine = routine
+        try writer.write { db in try routine.save(db) }
+        return routine
+    }
+
+    func save(_ item: RoutineItem) throws {
+        var item = item
+        try writer.write { db in try item.save(db) }
+    }
+
+    func delete(_ item: RoutineItem) throws {
+        _ = try writer.write { db in try item.delete(db) }
+    }
+
+    func reorder(_ items: [RoutineItem]) throws {
+        try writer.write { db in
+            for (sort, item) in items.enumerated() {
+                try db.execute(sql: "UPDATE routineItem SET sort = ? WHERE id = ?", arguments: [sort, item.id])
+            }
+        }
+    }
+
+    func addItem(exerciseId: Int64, to routineId: Int64) throws {
+        try writer.write { db in
+            let sort = (try Int.fetchOne(db, sql: "SELECT MAX(sort) FROM routineItem WHERE routineId = ?", arguments: [routineId]) ?? -1) + 1
+            var item = RoutineItem(routineId: routineId, exerciseId: exerciseId, sort: sort, sets: 3)
+            try item.insert(db)
+        }
+    }
+
+    func save(_ exercise: Exercise) throws {
+        var exercise = exercise
+        try writer.write { db in try exercise.save(db) }
+    }
 }
 
 extension Array {

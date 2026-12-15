@@ -14,7 +14,7 @@ struct FonteWidgetsBundle: WidgetBundle {
 struct RestLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: RestActivityAttributes.self) { context in
-            LockScreenRest(context: context)
+            RestContent(context: context)
                 .activityBackgroundTint(Color.black.opacity(0.6))
                 .activitySystemActionForegroundColor(.orange)
         } dynamicIsland: { context in
@@ -40,6 +40,38 @@ struct RestLiveActivity: Widget {
                 Image(systemName: "timer").foregroundStyle(.orange)
             }
         }
+        // Apple Watch (Smart Stack, watchOS 11+) et CarPlay : une version compacte.
+        .supplementalActivityFamilies([.small])
+    }
+}
+
+/// Écran verrouillé de l'iPhone, ou petit format sur l'Apple Watch.
+private struct RestContent: View {
+    @Environment(\.activityFamily) private var family
+    let context: ActivityViewContext<RestActivityAttributes>
+
+    var body: some View {
+        switch family {
+        case .small: WatchRest(context: context)
+        default: LockScreenRest(context: context)
+        }
+    }
+}
+
+/// Sur la montre : le compte à rebours en grand, la série suivante en dessous.
+private struct WatchRest: View {
+    let context: ActivityViewContext<RestActivityAttributes>
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            HStack {
+                Image(systemName: "timer").foregroundStyle(.orange)
+                countdown(context.state).font(.system(.title2, design: .rounded).bold())
+            }
+            Text(context.state.nextLabel).font(.caption2).lineLimit(1)
+            if let target = context.state.nextTarget { Text(target).font(.caption2).foregroundStyle(.orange) }
+        }
+        .padding(8)
     }
 }
 

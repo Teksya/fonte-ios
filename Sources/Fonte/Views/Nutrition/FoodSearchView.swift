@@ -1,0 +1,219 @@
+import SwiftUI
+import GRDB
+import VisionKit
+import FonteKit
+
+/// Ajouter un aliment : recherche dans Ciqual (3 400 aliments), récents, favoris, ou scan du code-barres.
+struct FoodSearchView: View {
+    @Environment(\.dismiss) private var dismiss
+    let meal: Meal
+    let day: String
+
+    @State private var search = ""
+    @State private var results: [Food] = []
+    @State private var recents: [FoodEntry] = []
+    @State private var chosen: Food?
+    @State private var scanning = false
+    @State private var scanMessage: String?
+
+    var body: some View {
+        NavigationStack {
+            List {
+                if search.isEmpty && !recents.isEmpty {
+                    Section("Récents") {
+                        ForEach(recents) { entry in
+                            Button {
+                                attempt { try NutritionService().repeatEntry(entry, meal: meal, day: day) }
+                                dismiss()
+                            } label: {
+                                HStack {
+                                    Text(entry.label).lineLimit(1)
+                                    Spacer()
+                                    if let kcal = entry.kcal { Text("\(Int(kcal)) kcal").foregroundStyle(.secondary) }
+                                    Image(systemName: "plus.circle.fill").foregroundStyle(.orange)
+                                }
+                            }
+                            .tint(.primary)
+                        }
+                    }
+                }
+                Section(search.isEmpty ? "Favoris" : "Aliments") {
+                    if results.isEmpty {
+                        Text(search.isEmpty ? "Ajoute des favoris avec l'étoile." : "Rien trouvé. Essaie un autre mot, ou scanne le code-barres.")
+                            .foregroundStyle(.secondary)
+                    }
+                    ForEach(results) { food in
+                        Button { chosen = food } label: { FoodRow(food: food) }
+                            .tint(.primary)
+                            .swipeActions {
+                                Button { attempt { try NutritionService().toggleFavorite(food) }; Task { await load() } } label: {
+                                    Image(systemName: food.isFavorite ? "star.slash" : "star")
+                                }
+                                .tint(.yellow)
+                            }
+                    }
+                }
+                if let scanMessage { Section { Text(scanMessage).foregroundStyle(.secondary) } }
+            }
+            .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always), prompt: "Poulet, riz, skyr…")
+            .navigationTitle(meal.label)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Fermer") { dismiss() } }
+                ToolbarItem(placement: .primaryAction) {
+                    Button { scanning = true } label: { Image(systemName: "barcode.viewfinder") }
+                        .disabled(!DataScannerViewController.isSupported)
+                }
+            }
+            .task(id: search) { await load() }
+            .sheet(item: $chosen) { food in
+                FoodAmountView(food: food, meal: meal, day: day) { dismiss() }.presentationDetents([.medium, .large])
+            }
+            .fullScreenCover(isPresented: $scanning) {
+                BarcodeScanner { code in
+                    scanning = false
+                    Task { await lookup(code) }
+                } cancel: {
+                    scanning = false
+                }
+                .ignoresSafeArea()
+            }
+        }
+    }
+
+    private func load() async {
+        let term = search
+        let database = AppDatabase.shared
+        results = (try? await database.writer.read { db in try Queries.searchFoods(term, db) }) ?? []
+        if recents.isEmpty { recents = (try? await database.writer.read { db in try Queries.recentFoods(db) }) ?? [] }
+    }
+
+    private func lookup(_ code: String) async {
+        scanMessage = "Recherche du produit \(code)…"
+        do {
+            if let food = try await NutritionService().product(barcode: code) {
+                scanMessage = nil
+                chosen = food
+            } else {
+                scanMessage = "Produit \(code) inconnu d'Open Food Facts, ou sans valeurs nutritionnelles. Utilise la saisie libre."
+            }
+        } catch {
+            scanMessage = "Pas de réseau pour chercher le produit. Réessaie plus tard."
+        }
+    }
+}
+
+private struct FoodRow: View {
+    let food: Food
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            HStack {
+                if food.isFavorite { Image(systemName: "star.fill").foregroundStyle(.yellow).font(.caption) }
+                Text(food.name).lineLimit(2)
+            }
+            Text("\(Int(food.kcal)) kcal · P \(Format.number(food.protein, maxDecimals: 1)) · G \(Format.number(food.carbs, maxDecimals: 1)) · L \(Format.number(food.fat, maxDecimals: 1)) pour 100 g")
+                .font(.caption).foregroundStyle(.secondary)
+        }
+    }
+}
+
+/// Combien ? En grammes, ou en portions habituelles (1 œuf, 1 pot…).
+struct FoodAmountView: View {
+    @Environment(\.dismiss) private var dismiss
+    let food: Food
+    let meal: Meal
+    let day: String
+    var done: () -> Void
+
+    @State private var portion: Foods.Portion?
+    @State private var count: Double = 1
+    @State private var grams: Double = 100
+
+    private var portions: [Foods.Portion] { Foods.portions(for: food.name) }
+    private var totalGrams: Double { portion.map { $0.grams * count } ?? grams }
+
+    var body: some View {
+        let macros = Foods.amount(per100: food.per100, grams: totalGrams)
+        NavigationStack {
+            Form {
+                Section {
+                    Text(food.name).font(.headline)
+                    if !portions.isEmpty {
+                        Picker("Unité", selection: $portion) {
+                            Text("Grammes").tag(Foods.Portion?.none)
+                            ForEach(portions) { Text("\($0.label) (\(Format.number($0.grams)) g)").tag(Optional($0)) }
+                        }
+                    }
+                    if let portion {
+                        Stepper("\(Format.number(count)) × \(portion.label)", value: $count, in: 0.5...20, step: 0.5)
+                    } else {
+                        LabeledContent("Quantité") {
+                            HStack {
+                                TextField("100", value: $grams, format: .number).keyboardType(.decimalPad).multilineTextAlignment(.trailing)
+                                Text("g").foregroundStyle(.secondary)
+                            }
+                        }
+                    }
+                }
+                Section("Ça fait") {
+                    LabeledContent("Calories", value: "\(Int(macros.kcal)) kcal")
+                    LabeledContent("Protéines", value: "\(Format.number(macros.protein)) g")
+                    LabeledContent("Glucides", value: "\(Format.number(macros.carbs)) g")
+                    LabeledContent("Lipides", value: "\(Format.number(macros.fat)) g")
+                }
+            }
+            .navigationTitle(meal.label)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Annuler") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Ajouter") {
+                        attempt { try NutritionService().log(food, grams: totalGrams, portion: portion, count: count, meal: meal, day: day) }
+                        dismiss()
+                        done()
+                    }
+                    .disabled(totalGrams <= 0)
+                }
+            }
+            .onAppear { if portion == nil, let first = portions.first { portion = first } }
+        }
+    }
+}
+
+/// Le scan du code-barres (caméra, VisionKit).
+struct BarcodeScanner: UIViewControllerRepresentable {
+    var found: (String) -> Void
+    var cancel: () -> Void
+
+    func makeUIViewController(context: Context) -> UINavigationController {
+        let scanner = DataScannerViewController(recognizedDataTypes: [.barcode(symbologies: [.ean13, .ean8, .upce])],
+                                                qualityLevel: .balanced, isHighlightingEnabled: true)
+        scanner.delegate = context.coordinator
+        scanner.navigationItem.title = "Scanne le code-barres"
+        scanner.navigationItem.leftBarButtonItem = UIBarButtonItem(systemItem: .cancel, primaryAction: UIAction { _ in cancel() })
+        try? scanner.startScanning()
+        return UINavigationController(rootViewController: scanner)
+    }
+
+    func updateUIViewController(_ controller: UINavigationController, context: Context) {}
+
+    func makeCoordinator() -> Coordinator { Coordinator(found: found) }
+
+    final class Coordinator: NSObject, DataScannerViewControllerDelegate {
+        let found: (String) -> Void
+        private var done = false
+        init(found: @escaping (String) -> Void) { self.found = found }
+
+        func dataScanner(_ scanner: DataScannerViewController, didAdd items: [RecognizedItem], allItems: [RecognizedItem]) {
+            guard !done else { return }
+            for item in items {
+                if case .barcode(let barcode) = item, let value = barcode.payloadStringValue {
+                    done = true
+                    scanner.stopScanning()
+                    found(value)
+                    return
+                }
+            }
+        }
+    }
+}

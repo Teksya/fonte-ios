@@ -1,64 +1,95 @@
 import SwiftUI
-import SwiftData
 import FonteKit
 
-/// Premier lancement : choisir un programme tout fait, ou partir de zéro.
+/// Premier lancement : le profil (pour la nutrition), Apple Santé, puis un programme tout fait ou partir de zéro.
 struct OnboardingView: View {
-    @Environment(\.modelContext) private var context
+    @Environment(HealthService.self) private var health
     var done: () -> Void
+    @State private var step = 0
+    @State private var profile = ProfileStore.load()
     @State private var selected: Program.ID? = Program.all.first?.id
 
     var body: some View {
         NavigationStack {
-            List {
-                Section {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Image(systemName: "circle.circle.fill").font(.system(size: 44)).foregroundStyle(.orange)
-                        Text("Bienvenue sur Fonte").font(.largeTitle.bold())
-                        Text("Choisis un programme pour commencer. Tu pourras le modifier, ou en créer un à toi, quand tu veux.")
-                            .foregroundStyle(.secondary)
-                    }
-                    .listRowBackground(Color.clear)
-                }
-                Section("Programmes") {
-                    ForEach(Program.all) { program in
-                        Button { selected = program.id } label: {
-                            HStack(alignment: .top) {
-                                VStack(alignment: .leading, spacing: 4) {
-                                    Text(program.title).font(.headline)
-                                    Text(program.summary).font(.subheadline).foregroundStyle(.secondary)
-                                    Text(program.routines.map(\.name).joined(separator: " · ")).font(.caption).foregroundStyle(.orange)
-                                }
-                                Spacer()
-                                Image(systemName: selected == program.id ? "checkmark.circle.fill" : "circle")
-                                    .foregroundStyle(selected == program.id ? .orange : .secondary)
-                                    .font(.title3)
-                            }
-                        }
-                        .tint(.primary)
-                    }
-                    Button { selected = nil } label: {
-                        HStack {
-                            Text("Je pars de zéro").font(.headline)
-                            Spacer()
-                            Image(systemName: selected == nil ? "checkmark.circle.fill" : "circle")
-                                .foregroundStyle(selected == nil ? .orange : .secondary).font(.title3)
-                        }
-                    }
-                    .tint(.primary)
+            Group {
+                switch step {
+                case 0: welcome
+                case 1: ProfileForm(profile: $profile)
+                default: programs
                 }
             }
             .safeAreaInset(edge: .bottom) {
                 Button {
-                    if let program = Program.all.first(where: { $0.id == selected }) { Seeder.install(program, in: context) }
-                    done()
+                    if step == 1 { ProfileStore.save(profile) }
+                    if step < 2 { withAnimation { step += 1 } } else { finish() }
                 } label: {
-                    Text("C'est parti").font(.headline).frame(maxWidth: .infinity).padding(.vertical, 6)
+                    Text(step < 2 ? "Continuer" : "C'est parti").font(.headline).frame(maxWidth: .infinity).padding(.vertical, 6)
                 }
                 .buttonStyle(.borderedProminent)
                 .tint(.orange)
                 .padding()
             }
         }
+    }
+
+    private var welcome: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            Spacer()
+            Image(systemName: "circle.circle.fill").font(.system(size: 60)).foregroundStyle(.orange)
+            Text("Bienvenue sur Fonte").font(.largeTitle.bold())
+            Text("Ton carnet de muscu : tes séances série par série, le repos qui se compte tout seul (aussi sur ta montre), tes progrès, ta nutrition.")
+                .foregroundStyle(.secondary)
+            Button {
+                Task { await health.requestAuthorization() }
+            } label: {
+                Label(health.isAuthorized ? "Apple Santé connecté" : "Connecter Apple Santé", systemImage: "heart.fill")
+            }
+            .buttonStyle(.bordered)
+            .tint(.pink)
+            .disabled(!health.isAvailable || health.isAuthorized)
+            Text("Fréquence cardiaque de ta montre, pas, poids, et tes séances enregistrées dans Santé.")
+                .font(.footnote).foregroundStyle(.secondary)
+            Spacer()
+        }
+        .padding()
+    }
+
+    private var programs: some View {
+        List {
+            Section {
+                Text("Choisis un programme pour commencer. Tu pourras le modifier, ou en créer un à toi, quand tu veux.")
+                    .foregroundStyle(.secondary)
+            }
+            Section("Programmes") {
+                ForEach(Program.all) { program in
+                    Button { selected = program.id } label: {
+                        HStack(alignment: .top) {
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(program.title).font(.headline)
+                                Text(program.summary).font(.subheadline).foregroundStyle(.secondary)
+                                Text(program.routines.map(\.name).joined(separator: " · ")).font(.caption).foregroundStyle(.orange)
+                            }
+                            Spacer()
+                            check(selected == program.id)
+                        }
+                    }
+                    .tint(.primary)
+                }
+                Button { selected = nil } label: {
+                    HStack { Text("Je pars de zéro").font(.headline); Spacer(); check(selected == nil) }
+                }
+                .tint(.primary)
+            }
+        }
+        .navigationTitle("Ton programme")
+    }
+
+    private func check(_ on: Bool) -> some View {
+        Image(systemName: on ? "checkmark.circle.fill" : "circle").foregroundStyle(on ? Color.orange : Color.secondary).font(.title3)
+    }
+
+    private func finish() {
+        if let program = Program.all.first(where: { $0.id == selected }) { attempt { try WorkoutService().install(program) } }
+        done()
     }
 }

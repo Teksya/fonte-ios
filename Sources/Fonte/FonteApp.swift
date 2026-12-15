@@ -1,27 +1,22 @@
 import SwiftUI
-import SwiftData
+import FonteKit
 
 @main
 struct FonteApp: App {
-    let container: ModelContainer
     @State private var restTimer = RestTimer()
+    @State private var health = HealthService()
 
     init() {
-        do {
-            container = try ModelContainer(for: Schema(FonteSchema.models))
-        } catch {
-            fatalError("Base locale illisible : \(error)")
-        }
-        Seeder.ensureCatalog(container.mainContext)
+        _ = AppDatabase.shared
     }
 
     var body: some Scene {
         WindowGroup {
             RootView()
                 .environment(restTimer)
+                .environment(health)
                 .task { await RestTimer.requestPermission() }
         }
-        .modelContainer(container)
     }
 }
 
@@ -32,13 +27,19 @@ struct RootView: View {
         if onboarded {
             TabView {
                 Tab("Séance", systemImage: "figure.strengthtraining.traditional") { SessionTab() }
-                Tab("Historique", systemImage: "clock.arrow.circlepath") { HistoryView() }
+                Tab("Nutrition", systemImage: "fork.knife") { NutritionTab() }
                 Tab("Progrès", systemImage: "chart.line.uptrend.xyaxis") { ProgressTab() }
-                Tab("Corps", systemImage: "scalemass") { BodyView() }
+                Tab("Historique", systemImage: "clock.arrow.circlepath") { HistoryView() }
+                Tab("Moi", systemImage: "person.crop.circle") { MeTab() }
             }
             .tint(.orange)
         } else {
             OnboardingView { onboarded = true }
         }
     }
+}
+
+/// Affiche une erreur d'écriture sans planter l'app.
+func attempt(_ action: () throws -> Void) {
+    do { try action() } catch { print("Fonte :", error) }
 }

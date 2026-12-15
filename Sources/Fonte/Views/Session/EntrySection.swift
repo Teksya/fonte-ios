@@ -1,30 +1,26 @@
 import SwiftUI
-import SwiftData
 import FonteKit
 
 /// Un exercice de la séance : la note épinglée, la charge proposée, les séries avec la colonne « Précédent ».
 struct EntrySection: View {
-    @Environment(\.modelContext) private var context
-    @Bindable var entry: WorkoutEntry
+    let entry: EntryDetail
     var onCheck: (WorkoutSet) -> Void
     var onReplace: () -> Void
 
     @State private var showDetail = false
     @State private var showPlates = false
 
-    private var service: WorkoutService { WorkoutService(context: context) }
+    private var service: WorkoutService { WorkoutService() }
 
     var body: some View {
-        let previous = entry.exercise.flatMap { service.previousSets(of: $0, excluding: entry.workout) }
-        let previousWork = previous?.sets.filter { $0.type.isWorking } ?? []
-        let suggestion = service.suggestion(for: entry)
         let columns = entry.kind.columns
+        let working = entry.workingSets
 
         Section {
-            if let note = entry.exercise?.notes, !note.isEmpty {
+            if let note = entry.exercise.notes, !note.isEmpty {
                 Label(note, systemImage: "pin.fill").font(.footnote).foregroundStyle(.orange)
             }
-            if let suggestion {
+            if let suggestion = entry.suggestion {
                 Label(suggestion.text, systemImage: "arrow.up.right.circle").font(.footnote).foregroundStyle(.secondary)
             }
             HStack {
@@ -37,36 +33,29 @@ struct EntrySection: View {
             .font(.caption.weight(.semibold))
             .foregroundStyle(.secondary)
 
-            ForEach(entry.orderedSets) { set in
-                let workIndex = entry.orderedSets.filter { $0.type.isWorking }.firstIndex { $0.persistentModelID == set.persistentModelID }
-                let before = workIndex.flatMap { previousWork[safe: $0] }
+            ForEach(entry.sets) { set in
+                let workIndex = working.firstIndex { $0.id == set.id }
+                let before = workIndex.flatMap { entry.previous[safe: $0] }
                 SetRow(set: set, kind: entry.kind, number: workIndex.map { $0 + 1 },
                        previous: before.map { Format.set(kind: entry.kind, weight: $0.weight, reps: $0.reps) },
                        onCheck: {
-                           service.toggle(set)
-                           onCheck(set)
+                           if let updated = try? service.toggle(set) { onCheck(updated) }
                        })
-                .swipeActions {
-                    Button("Supprimer", role: .destructive) { service.delete(set) }
-                }
+                .swipeActions { Button("Supprimer", role: .destructive) { attempt { try service.delete(set) } } }
             }
-            Button {
-                service.addSet(to: entry)
-            } label: {
-                Label("Ajouter une série", systemImage: "plus")
-            }
-            .font(.subheadline)
+            Button { attempt { try service.addSet(to: entry.entry.id!) } } label: { Label("Ajouter une série", systemImage: "plus") }
+                .font(.subheadline)
         } header: {
             HStack {
                 Button { showDetail = true } label: {
                     VStack(alignment: .leading, spacing: 2) {
                         HStack(spacing: 6) {
-                            if let letter = entry.superset {
+                            if let letter = entry.entry.superset {
                                 Text(letter).font(.caption.bold()).padding(.horizontal, 6).background(.orange, in: .capsule).foregroundStyle(.white)
                             }
-                            Text(entry.exercise?.name ?? "Exercice supprimé").font(.headline).foregroundStyle(.orange)
+                            Text(entry.exercise.name).font(.headline).foregroundStyle(.orange)
                         }
-                        Text("\(entry.repMin)–\(entry.repMax) \(columns.reps) · repos \(Format.clock(entry.restSeconds))")
+                        Text("\(entry.entry.repMin)–\(entry.entry.repMax) \(columns.reps) · repos \(Format.clock(entry.entry.restSeconds))")
                             .font(.caption).foregroundStyle(.secondary)
                     }
                 }
@@ -74,28 +63,28 @@ struct EntrySection: View {
                 Spacer()
                 Menu {
                     if entry.kind == .weight {
-                        Button { service.addWarmups(to: entry) } label: { Label("Échauffement automatique", systemImage: "flame") }
+                        Button { attempt { try service.addWarmups(to: entry.entry.id!) } } label: { Label("Échauffement automatique", systemImage: "flame") }
                         Button { showPlates = true } label: { Label("Disques à charger", systemImage: "circle.grid.2x1") }
                     }
                     Button { onReplace() } label: { Label("Remplacer l'exercice", systemImage: "arrow.triangle.2.circlepath") }
                     Menu("Repos") {
                         ForEach([0, 30, 60, 90, 120, 150, 180, 240, 300], id: \.self) { seconds in
-                            Button(seconds == 0 ? "Sans repos" : Format.clock(seconds)) { entry.restSeconds = seconds }
+                            Button(seconds == 0 ? "Sans repos" : Format.clock(seconds)) {
+                                var updated = entry.entry
+                                updated.restSeconds = seconds
+                                attempt { try service.update(updated) }
+                            }
                         }
                     }
-                    Button(role: .destructive) { service.remove(entry) } label: { Label("Retirer de la séance", systemImage: "trash") }
+                    Button(role: .destructive) { attempt { try service.remove(entry.entry) } } label: { Label("Retirer de la séance", systemImage: "trash") }
                 } label: {
                     Image(systemName: "ellipsis.circle").font(.title3)
                 }
             }
         }
-        .sheet(isPresented: $showDetail) {
-            if let exercise = entry.exercise {
-                NavigationStack { ExerciseDetailView(exercise: exercise) }
-            }
-        }
+        .sheet(isPresented: $showDetail) { NavigationStack { ExerciseDetailView(exercise: entry.exercise) } }
         .sheet(isPresented: $showPlates) {
-            PlatesSheet(target: entry.orderedSets.first { !$0.isDone && $0.type.isWorking }?.weight ?? entry.orderedSets.last?.weight ?? 60)
+            PlatesSheet(target: entry.sets.first { !$0.isDone && $0.type.isWorking }?.weight ?? entry.sets.last?.weight ?? 60)
                 .presentationDetents([.medium])
         }
     }
@@ -103,21 +92,27 @@ struct EntrySection: View {
 
 /// Une série : type (menu), précédent, charge, reps, coche.
 struct SetRow: View {
-    @Bindable var set: WorkoutSet
+    let set: WorkoutSet
     let kind: ExerciseKind
     let number: Int?
     let previous: String?
     var onCheck: () -> Void
 
+    private func edit(_ change: (inout WorkoutSet) -> Void) {
+        var updated = set
+        change(&updated)
+        attempt { try WorkoutService().save(updated) }
+    }
+
     var body: some View {
         HStack {
             Menu {
-                Picker("Type", selection: $set.typeRaw) {
-                    ForEach(SetType.allCases) { Text($0.label).tag($0.rawValue) }
+                Picker("Type", selection: Binding(get: { set.type }, set: { value in edit { $0.type = value } })) {
+                    ForEach(SetType.allCases) { Text($0.label).tag($0) }
                 }
                 Menu("RPE") {
-                    Button("Aucun") { set.rpe = nil }
-                    ForEach(RPE.values, id: \.self) { value in Button(RPE.label(value)) { set.rpe = value } }
+                    Button("Aucun") { edit { $0.rpe = nil } }
+                    ForEach(RPE.values, id: \.self) { value in Button(RPE.label(value)) { edit { $0.rpe = value } } }
                 }
             } label: {
                 Text(set.type.badge ?? number.map(String.init) ?? "–")
@@ -127,14 +122,14 @@ struct SetRow: View {
             }
             Text(previous ?? "—").font(.subheadline).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading)
             if kind.columns.weight != nil {
-                TextField("0", value: $set.weight, format: .number)
+                TextField("0", value: Binding(get: { set.weight }, set: { value in edit { $0.weight = value } }), format: .number)
                     .keyboardType(.decimalPad)
                     .multilineTextAlignment(.center)
                     .frame(width: 70)
                     .padding(.vertical, 4)
                     .background(.quaternary, in: .rect(cornerRadius: 6))
             }
-            TextField("0", value: $set.reps, format: .number)
+            TextField("0", value: Binding(get: { set.reps }, set: { value in edit { $0.reps = value } }), format: .number)
                 .keyboardType(.numberPad)
                 .multilineTextAlignment(.center)
                 .frame(width: 56)
@@ -151,7 +146,11 @@ struct SetRow: View {
         }
         .listRowBackground(set.isDone ? Color.green.opacity(0.12) : nil)
         .overlay(alignment: .bottomLeading) {
-            if let rpe = set.rpe { Text("@\(Format.number(rpe))").font(.caption2).foregroundStyle(.secondary).offset(x: 22, y: 6) }
+            HStack(spacing: 6) {
+                if let rpe = set.rpe { Text("@\(Format.number(rpe))") }
+                if let bpm = set.heartRate { Text("\(Int(bpm)) bpm").foregroundStyle(.pink) }
+            }
+            .font(.caption2).foregroundStyle(.secondary).offset(x: 22, y: 6)
         }
     }
 }
@@ -175,8 +174,7 @@ struct PlatesSheet: View {
                         HStack(alignment: .center, spacing: 4) {
                             Rectangle().fill(.gray).frame(width: 30, height: 8)
                             ForEach(Array(plates.enumerated()), id: \.offset) { _, plate in
-                                RoundedRectangle(cornerRadius: 3).fill(.orange.gradient)
-                                    .frame(width: 12, height: 30 + plate * 3)
+                                RoundedRectangle(cornerRadius: 3).fill(.orange.gradient).frame(width: 12, height: 30 + plate * 3)
                             }
                         }
                         Text(Format.plates(plates)).font(.title3.bold())

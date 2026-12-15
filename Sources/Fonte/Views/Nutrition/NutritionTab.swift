@@ -1,0 +1,222 @@
+import SwiftUI
+import GRDB
+import FonteKit
+
+/// La nutrition du jour : objectifs calculés depuis le profil et la dernière pesée, journal par repas, eau.
+struct NutritionTab: View {
+    @State private var date = Date.now
+    @State private var day: LiveQuery<NutritionDay> = NutritionTab.query(for: Day.key())
+    @State private var adding: Meal?
+    @State private var manual = false
+    @State private var profile = ProfileStore.load()
+    @State private var editingProfile = false
+
+    private static func query(for key: String) -> LiveQuery<NutritionDay> {
+        LiveQuery(NutritionDay(day: key, entries: [], waterMl: 0)) { db in try NutritionDay.load(key, db) }
+    }
+
+    private var service: NutritionService { NutritionService() }
+
+    var body: some View {
+        let today = day.value
+        let needs = Nutrition.needs(profile: profile, weightKg: today.weight)
+        let totals = today.totals
+
+        NavigationStack {
+            List {
+                Section {
+                    DayHeader(totals: totals, needs: needs)
+                    if !needs.missing.isEmpty {
+                        Button { editingProfile = true } label: {
+                            Label("Pour calculer tes calories, il manque \(needs.missing.joined(separator: ", ")).", systemImage: "exclamationmark.circle")
+                                .font(.footnote)
+                        }
+                    }
+                }
+                Section {
+                    WaterRow(ml: today.waterMl, goalL: needs.waterL,
+                             add: { attempt { try service.addWater($0, day: today.day) } },
+                             undo: { attempt { try service.undoWater(day: today.day) } })
+                }
+                ForEach(Meal.allCases) { meal in
+                    let entries = today.entries(for: meal)
+                    Section {
+                        ForEach(entries) { entry in EntryRow(entry: entry) }
+                            .onDelete { offsets in for index in offsets { attempt { try service.delete(entries[index]) } } }
+                        Button { adding = meal } label: { Label("Ajouter", systemImage: "plus") }.font(.subheadline)
+                    } header: {
+                        HStack {
+                            Label(meal.label, systemImage: meal.symbol)
+                            Spacer()
+                            if !entries.isEmpty {
+                                Text("\(Int(entries.reduce(0) { $0 + ($1.kcal ?? 0) })) kcal").monospacedDigit()
+                            }
+                        }
+                    }
+                }
+                if !today.unsorted.isEmpty {
+                    Section("Autres") {
+                        ForEach(today.unsorted) { entry in EntryRow(entry: entry) }
+                            .onDelete { offsets in for index in offsets { attempt { try service.delete(today.unsorted[index]) } } }
+                    }
+                }
+                Section {
+                    Text("Valeurs : \(Foods.ciqualSource) Produits scannés : Open Food Facts (ODbL).")
+                        .font(.caption2).foregroundStyle(.tertiary)
+                }
+            }
+            .navigationTitle(Calendar.current.isDateInToday(date) ? "Aujourd'hui" : date.formatted(.dateTime.weekday(.wide).day().month()))
+            .toolbar {
+                ToolbarItemGroup(placement: .topBarLeading) {
+                    Button { shift(-1) } label: { Image(systemName: "chevron.left") }
+                    Button { shift(1) } label: { Image(systemName: "chevron.right") }.disabled(Calendar.current.isDateInToday(date))
+                }
+                ToolbarItemGroup(placement: .topBarTrailing) {
+                    Button { manual = true } label: { Image(systemName: "square.and.pencil") }
+                    Button { editingProfile = true } label: { Image(systemName: "slider.horizontal.3") }
+                }
+            }
+            .sheet(item: $adding) { meal in FoodSearchView(meal: meal, day: today.day) }
+            .sheet(isPresented: $manual) { ManualEntryView(day: today.day).presentationDetents([.medium, .large]) }
+            .sheet(isPresented: $editingProfile, onDismiss: { profile = ProfileStore.load() }) {
+                NavigationStack {
+                    ProfileForm(profile: $profile)
+                        .toolbar { Button("OK") { ProfileStore.save(profile); editingProfile = false } }
+                }
+            }
+        }
+    }
+
+    private func shift(_ days: Int) {
+        date = Calendar.current.date(byAdding: .day, value: days, to: date) ?? date
+        day = Self.query(for: Day.key(date))
+    }
+}
+
+/// Les anneaux du jour : calories, puis protéines, glucides, lipides.
+private struct DayHeader: View {
+    let totals: Macros
+    let needs: Needs
+
+    var body: some View {
+        VStack(spacing: 14) {
+            HStack(alignment: .firstTextBaseline) {
+                Text("\(Int(totals.kcal))").font(.system(size: 40, weight: .bold, design: .rounded)).monospacedDigit()
+                Text(needs.kcal.map { "/ \(Int($0)) kcal" } ?? "kcal").foregroundStyle(.secondary)
+                Spacer()
+                if let kcal = needs.kcal {
+                    let left = kcal - totals.kcal
+                    Text(left >= 0 ? "reste \(Int(left))" : "+\(Int(-left))").font(.subheadline.bold())
+                        .foregroundStyle(left >= 0 ? Color.green : Color.orange)
+                }
+            }
+            ProgressView(value: min(totals.kcal, needs.kcal ?? max(totals.kcal, 1)), total: needs.kcal ?? max(totals.kcal, 1)).tint(.orange)
+            HStack(spacing: 12) {
+                macro("Protéines", totals.protein, needs.protein, .pink)
+                macro("Glucides", totals.carbs, needs.carbs, .blue)
+                macro("Lipides", totals.fat, needs.fat, .yellow)
+            }
+        }
+        .padding(.vertical, 6)
+    }
+
+    private func macro(_ name: String, _ value: Double, _ goal: Double?, _ color: Color) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(name).font(.caption).foregroundStyle(.secondary)
+            Text("\(Int(value))\(goal.map { " / \(Int($0))" } ?? "") g").font(.subheadline.bold()).monospacedDigit()
+            ProgressView(value: min(value, goal ?? max(value, 1)), total: goal ?? max(value, 1)).tint(color)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+private struct WaterRow: View {
+    let ml: Int
+    let goalL: Double?
+    var add: (Int) -> Void
+    var undo: () -> Void
+
+    var body: some View {
+        HStack {
+            Image(systemName: "drop.fill").foregroundStyle(.cyan)
+            VStack(alignment: .leading) {
+                Text("Eau").font(.subheadline.bold())
+                Text("\(Format.number(Double(ml) / 1000, maxDecimals: 2)) L\(goalL.map { " / \(Format.number($0)) L" } ?? "")")
+                    .font(.caption).foregroundStyle(.secondary).monospacedDigit()
+            }
+            Spacer()
+            if ml > 0 { Button { undo() } label: { Image(systemName: "arrow.uturn.backward") }.buttonStyle(.borderless) }
+            Button("+25 cl") { add(250) }.buttonStyle(.bordered)
+            Button("+50 cl") { add(500) }.buttonStyle(.bordered)
+        }
+        .tint(.cyan)
+    }
+}
+
+private struct EntryRow: View {
+    let entry: FoodEntry
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            HStack {
+                Text(entry.label).lineLimit(2)
+                Spacer()
+                if let kcal = entry.kcal { Text("\(Int(kcal)) kcal").monospacedDigit().foregroundStyle(.secondary) }
+            }
+            Text([entry.protein.map { "P \(Format.number($0, maxDecimals: 0)) g" }, entry.carbs.map { "G \(Format.number($0, maxDecimals: 0)) g" },
+                  entry.fat.map { "L \(Format.number($0, maxDecimals: 0)) g" }].compactMap { $0 }.joined(separator: " · "))
+                .font(.caption).foregroundStyle(.secondary)
+        }
+    }
+}
+
+/// Saisie libre : ce qu'on sait d'un repas (au moins les calories ou une macro).
+struct ManualEntryView: View {
+    @Environment(\.dismiss) private var dismiss
+    let day: String
+    @State private var label = ""
+    @State private var meal: Meal = Meal.at(.now)
+    @State private var kcal: Double?
+    @State private var protein: Double?
+    @State private var carbs: Double?
+    @State private var fat: Double?
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                TextField("Quoi ? (ex. shaker de whey)", text: $label)
+                Picker("Repas", selection: $meal) { ForEach(Meal.allCases) { Text($0.label).tag($0) } }
+                Section {
+                    field("Calories", $kcal, "kcal")
+                    field("Protéines", $protein, "g")
+                    field("Glucides", $carbs, "g")
+                    field("Lipides", $fat, "g")
+                } footer: {
+                    Text("Juste des protéines ? Remplis seulement cette ligne.")
+                }
+            }
+            .navigationTitle("Saisie libre")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Annuler") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Ajouter") {
+                        let macros = Macros(kcal: kcal ?? 0, protein: protein ?? 0, carbs: carbs ?? 0, fat: fat ?? 0)
+                        attempt { try NutritionService().logManual(label: label.isEmpty ? "Saisie libre" : label, macros: macros, meal: meal, day: day) }
+                        dismiss()
+                    }
+                    .disabled([kcal, protein, carbs, fat].allSatisfy { ($0 ?? 0) <= 0 })
+                }
+            }
+        }
+    }
+
+    private func field(_ name: String, _ value: Binding<Double?>, _ unit: String) -> some View {
+        LabeledContent(name) {
+            HStack {
+                TextField("0", value: value, format: .number).keyboardType(.decimalPad).multilineTextAlignment(.trailing)
+                Text(unit).foregroundStyle(.secondary)
+            }
+        }
+    }
+}

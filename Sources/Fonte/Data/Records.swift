@@ -1,0 +1,202 @@
+// Les données de l'app, stockées sur le téléphone dans SQLite (GRDB).
+// Même forme que les tables du serveur : `uuid` servira de client_id à la synchro.
+import Foundation
+import GRDB
+import FonteKit
+
+/// Ce que partagent tous les enregistrements : l'id SQLite, rempli à l'insertion.
+protocol Record: Codable, Identifiable, Hashable, FetchableRecord, MutablePersistableRecord where ID == Int64? {
+    var id: Int64? { get set }
+}
+
+extension Record {
+    mutating func didInsert(_ inserted: InsertionSuccess) { id = inserted.rowID }
+}
+
+struct Exercise: Record {
+    var id: Int64?
+    var uuid = UUID()
+    var name: String
+    var muscle: Muscle
+    var equipment: Equipment
+    var kind: ExerciseKind
+    var level: Level = .debutant
+    var restSeconds: Int
+    var repMin: Int
+    var repMax: Int
+    var incrementKg: Double
+    /// Note épinglée : réapparaît à chaque fois qu'on fait l'exercice.
+    var notes: String?
+    var howto: String?
+    var imageKey: String?
+    var isCustom = false
+    var isArchived = false
+
+    static let databaseTableName = "exercise"
+
+    init(template t: ExerciseTemplate) {
+        name = t.name; muscle = t.muscle; equipment = t.equipment; kind = t.kind; level = t.level
+        restSeconds = t.rest; repMin = t.repMin; repMax = t.repMax; incrementKg = t.increment
+        howto = t.howto; imageKey = t.imageKey
+    }
+
+    init(name: String, muscle: Muscle, equipment: Equipment, kind: ExerciseKind, restSeconds: Int, repMin: Int, repMax: Int, incrementKg: Double) {
+        self.name = name; self.muscle = muscle; self.equipment = equipment; self.kind = kind
+        self.restSeconds = restSeconds; self.repMin = repMin; self.repMax = repMax; self.incrementKg = incrementKg
+        isCustom = true
+    }
+
+    var imageURL: URL? {
+        guard let imageKey, let key = imageKey.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) else { return nil }
+        return URL(string: "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/\(key)/0.jpg")
+    }
+}
+
+/// Une séance type (« Push », « Full body A »). Elles tournent dans l'ordre de `sort`.
+struct Routine: Record {
+    var id: Int64?
+    var uuid = UUID()
+    var name: String
+    var notes: String?
+    var sort: Int
+    var isArchived = false
+    static let databaseTableName = "routine"
+}
+
+struct RoutineItem: Record {
+    var id: Int64?
+    var routineId: Int64
+    var exerciseId: Int64
+    var sort: Int
+    var sets: Int
+    var repMin: Int?
+    var repMax: Int?
+    var restSeconds: Int?
+    /// Même lettre = enchaînés sans repos.
+    var superset: String?
+    static let databaseTableName = "routineItem"
+}
+
+/// Une séance : en cours tant que `endedAt` est nil (une seule à la fois).
+struct Workout: Record {
+    var id: Int64?
+    var uuid = UUID()
+    var name: String
+    var routineId: Int64?
+    var startedAt = Date.now
+    var endedAt: Date?
+    var notes: String?
+    /// Relevés d'Apple Santé à la fin de la séance (montre).
+    var avgHeartRate: Double?
+    var maxHeartRate: Double?
+    var activeKcal: Double?
+    static let databaseTableName = "workout"
+
+    var duration: TimeInterval { (endedAt ?? .now).timeIntervalSince(startedAt) }
+}
+
+/// Un exercice dans une séance, avec ses objectifs du jour.
+struct WorkoutEntry: Record {
+    var id: Int64?
+    var workoutId: Int64
+    var exerciseId: Int64
+    var position: Int
+    var targetSets: Int
+    var repMin: Int
+    var repMax: Int
+    var restSeconds: Int
+    var superset: String?
+    static let databaseTableName = "workoutEntry"
+}
+
+struct WorkoutSet: Record {
+    var id: Int64?
+    var uuid = UUID()
+    var entryId: Int64
+    /// Position dans l'exercice (échauffements compris).
+    var position: Int
+    /// Cardio : distance en km. Assisté : aide en kg. Poids du corps : lest.
+    var weight: Double?
+    /// Cardio : minutes. Durée : secondes.
+    var reps: Int?
+    var rpe: Double?
+    var type: SetType = .normal
+    var isDone = false
+    var doneAt: Date?
+    /// Fréquence cardiaque au moment de la série (Apple Santé).
+    var heartRate: Double?
+    static let databaseTableName = "workoutSet"
+
+    var record: SetRecord { SetRecord(weight: weight, reps: reps, rpe: rpe, type: type) }
+}
+
+struct BodyMetric: Record {
+    var id: Int64?
+    var uuid = UUID()
+    var date: Date
+    var weightKg: Double?
+    var waistCm: Double?
+    var bodyFat: Double?
+    var notes: String?
+    /// Venue d'Apple Santé (pour ne pas la réimporter).
+    var healthUUID: String?
+    static let databaseTableName = "bodyMetric"
+}
+
+/// Un aliment de la table Ciqual, ou un produit scanné (valeurs pour 100 g).
+struct Food: Record {
+    var id: Int64?
+    /// « ciqual:22010 », « off:3017620422003 », « mine:… ».
+    var ref: String
+    var name: String
+    var search: String
+    var group: String?
+    var kcal: Double
+    var protein: Double
+    var carbs: Double
+    var fat: Double
+    var isFavorite = false
+    static let databaseTableName = "food"
+
+    var per100: Macros { Macros(kcal: kcal, protein: protein, carbs: carbs, fat: fat) }
+}
+
+/// Une ligne du journal du jour.
+struct FoodEntry: Record {
+    var id: Int64?
+    var uuid = UUID()
+    /// Jour local « 2026-12-15 ».
+    var day: String
+    var meal: Meal?
+    var label: String
+    var kcal: Double?
+    var protein: Double?
+    var carbs: Double?
+    var fat: Double?
+    var foodRef: String?
+    var grams: Double?
+    var createdAt = Date.now
+    static let databaseTableName = "foodEntry"
+
+    var macros: Macros { Macros(kcal: kcal ?? 0, protein: protein ?? 0, carbs: carbs ?? 0, fat: fat ?? 0) }
+}
+
+struct WaterEntry: Record {
+    var id: Int64?
+    var day: String
+    var ml: Int
+    var createdAt = Date.now
+    static let databaseTableName = "waterEntry"
+}
+
+enum Day {
+    private static let formatter: DateFormatter = {
+        let f = DateFormatter()
+        f.calendar = Calendar(identifier: .gregorian)
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.dateFormat = "yyyy-MM-dd"
+        return f
+    }()
+    static func key(_ date: Date = .now) -> String { formatter.string(from: date) }
+    static func date(_ key: String) -> Date? { formatter.date(from: key) }
+}

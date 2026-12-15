@@ -22,6 +22,8 @@
     <string>Fonte lit ton poids pour calculer tes besoins.</string>
     <key>NSHealthUpdateUsageDescription</key>
     <string>Fonte enregistre tes séances de musculation dans Santé.</string>
+    <key>NSCameraUsageDescription</key>
+    <string>Pour scanner le code-barres des aliments.</string>
     <key>NSSpeechRecognitionUsageDescription</key>
     <string>Pour noter tes séries à la voix.</string>
     <key>NSMicrophoneUsageDescription</key>

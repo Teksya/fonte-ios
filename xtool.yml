@@ -1,9 +1,13 @@
-# Configuration xtool : l'app, son icône, son Info.plist, et l'extension de la Live Activity.
+# Configuration xtool : l'app, son icône, son Info.plist, ses droits (Apple Santé), la table Ciqual,
+# et l'extension de la Live Activity (aussi affichée sur l'Apple Watch).
 version: 1
 bundleID: fr.fonte.app
 product: Fonte
 infoPath: Support/Info.plist
+entitlementsPath: Support/Fonte.entitlements
 iconPath: Resources/AppIcon.png
+resources:
+  - Resources/ciqual-2025.json
 extensions:
   - product: FonteWidgets
     bundleID: fr.fonte.app.widgets

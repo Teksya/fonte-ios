@@ -1,13 +1,12 @@
 import SwiftUI
 import UIKit
-import SwiftData
 import FonteKit
 
 /// La séance en cours : un bloc par exercice, une ligne par série, le repos qui se lance quand on coche.
 struct ActiveWorkoutView: View {
-    @Environment(\.modelContext) private var context
     @Environment(RestTimer.self) private var timer
-    @Bindable var workout: Workout
+    @Environment(HealthService.self) private var health
+    let detail: WorkoutDetail
 
     @State private var picker: PickerMode?
     @State private var finishing = false
@@ -15,26 +14,33 @@ struct ActiveWorkoutView: View {
     @State private var editMode: EditMode = .inactive
 
     enum PickerMode: Identifiable {
-        case add, replace(WorkoutEntry)
-        var id: String { switch self { case .add: "add"; case .replace(let e): "replace-\(e.persistentModelID.hashValue)" } }
+        case add, replace(EntryDetail)
+        var id: String {
+            switch self {
+            case .add: "add"
+            case .replace(let e): "replace-\(e.entry.id ?? 0)"
+            }
+        }
     }
 
-    private var service: WorkoutService { WorkoutService(context: context) }
+    private var service: WorkoutService { WorkoutService() }
 
     var body: some View {
         List {
-            Section {
-                WorkoutHeader(workout: workout)
-            }
+            Section { WorkoutHeader(detail: detail, heartRate: health.liveHeartRate) }
             if editMode.isEditing {
                 Section("Ordre des exercices") {
-                    ForEach(workout.orderedEntries) { entry in
-                        Label(entry.exercise?.name ?? "?", systemImage: "line.3.horizontal")
+                    ForEach(detail.entries) { entry in
+                        Label(entry.exercise.name, systemImage: "line.3.horizontal")
                     }
-                    .onMove { service.move(workout, from: $0, to: $1) }
+                    .onMove { source, destination in
+                        var entries = detail.entries.map(\.entry)
+                        entries.move(fromOffsets: source, toOffset: destination)
+                        attempt { try service.reorder(entries) }
+                    }
                 }
             } else {
-                ForEach(workout.orderedEntries) { entry in
+                ForEach(detail.entries) { entry in
                     EntrySection(entry: entry, onCheck: { set in checked(set, in: entry) }, onReplace: { picker = .replace(entry) })
                 }
             }
@@ -46,7 +52,7 @@ struct ActiveWorkoutView: View {
         }
         .listSectionSpacing(.compact)
         .environment(\.editMode, $editMode)
-        .navigationTitle(workout.name)
+        .navigationTitle(detail.workout.name)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
@@ -61,67 +67,77 @@ struct ActiveWorkoutView: View {
         }
         .sheet(item: $picker) { mode in
             ExercisePicker { exercise in
+                guard let exerciseId = exercise.id else { return }
                 switch mode {
-                case .add: service.add(exercise, to: workout)
-                case .replace(let entry): service.replace(entry, with: exercise)
+                case .add: attempt { try service.add(exerciseId: exerciseId, to: detail.workout.id!) }
+                case .replace(let entry): attempt { try service.replace(entry, with: exerciseId) }
                 }
             }
         }
-        .sheet(isPresented: $finishing) { FinishSheet(workout: workout) }
+        .sheet(isPresented: $finishing) { FinishSheet(detail: detail) }
         .confirmationDialog("Annuler la séance ?", isPresented: $confirmCancel, titleVisibility: .visible) {
             Button("Annuler la séance et ses séries", role: .destructive) {
                 timer.endAll()
-                service.cancel(workout)
+                health.stopLiveHeartRate()
+                attempt { try service.cancel(detail.workout.id!) }
             }
         } message: {
             Text("Les séries notées seront perdues.")
         }
-        .onAppear { UIApplication.shared.isIdleTimerDisabled = true }
+        .onAppear {
+            UIApplication.shared.isIdleTimerDisabled = true
+            health.startLiveHeartRate(since: detail.workout.startedAt)
+        }
         .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
     }
 
     /// Une série cochée : repos de l'exercice, sauf au milieu d'un superset (on enchaîne).
-    private func checked(_ set: WorkoutSet, in entry: WorkoutEntry) {
+    private func checked(_ set: WorkoutSet, in entry: EntryDetail) {
         guard set.isDone else { timer.stop(); return }
-        let entries = workout.orderedEntries
-        var rest = entry.restSeconds
-        if let letter = entry.superset {
-            let group = entries.filter { $0.superset == letter }
-            if group.last?.persistentModelID != entry.persistentModelID { rest = 0 }
-        }
+        let entries = detail.entries
+        var rest = entry.entry.restSeconds
+        if let letter = entry.entry.superset, entries.filter({ $0.entry.superset == letter }).last?.id != entry.id { rest = 0 }
         if set.type == .warmup { rest = min(rest, 60) }
-
-        // La prochaine série à faire : dans le superset d'abord, puis dans l'exercice, puis dans les suivants.
-        let ordered = entries.drop(while: { $0.persistentModelID != entry.persistentModelID })
-        let following = Array(ordered.dropFirst()) + Array(entries.prefix(while: { $0.persistentModelID != entry.persistentModelID }))
-        let candidates = entry.superset.map { letter in following.filter { $0.superset == letter } } ?? []
-        let nextPair = (candidates + [entry] + following).lazy.compactMap { e in e.orderedSets.first { !$0.isDone }.map { (e, $0) } }.first
-
         guard rest > 0 else { timer.stop(); return }
-        let label: String
+
+        // La prochaine série à faire : dans le superset, puis dans l'exercice, puis dans les suivants.
+        let index = entries.firstIndex { $0.id == entry.id } ?? 0
+        let following = Array(entries[(index + 1)...]) + Array(entries[..<index])
+        let sameSuperset = entry.entry.superset.map { letter in following.filter { $0.entry.superset == letter } } ?? []
+        let next = (sameSuperset + [entry] + following).lazy.compactMap { e in
+            e.sets.first { !$0.isDone && $0.id != set.id }.map { (e, $0) }
+        }.first
+
+        var label = "Dernière série faite"
         var target: String?
-        if let pair = nextPair {
-            let (e, s) = pair
-            let number = (e.orderedSets.filter { $0.type.isWorking }.firstIndex { $0.persistentModelID == s.persistentModelID } ?? 0) + 1
-            label = "\(e.exercise?.name ?? "") · série \(number)/\(e.orderedSets.filter { $0.type.isWorking }.count)"
+        if let next {
+            let (e, s) = next
+            let working = e.workingSets
+            let number = (working.firstIndex { $0.id == s.id } ?? 0) + 1
+            label = "\(e.exercise.name) · série \(number)/\(working.count)"
             target = Format.set(kind: e.kind, weight: s.weight, reps: s.reps)
-        } else {
-            label = "Dernière série faite"
         }
-        timer.start(seconds: rest, workout: workout, next: label, target: target)
+        timer.start(seconds: rest, workout: detail.workout, next: label, target: target)
     }
 }
 
 private struct WorkoutHeader: View {
-    let workout: Workout
+    let detail: WorkoutDetail
+    let heartRate: Double?
 
     var body: some View {
         HStack {
-            stat("Durée") { Text(workout.startedAt, style: .timer).monospacedDigit() }
+            stat("Durée") { Text(detail.workout.startedAt, style: .timer).monospacedDigit() }
             Divider()
-            stat("Séries") { Text("\(workout.workingSetCount)") }
+            stat("Séries") { Text("\(detail.workingSetCount)") }
             Divider()
-            stat("Volume") { Text("\(Format.number(workout.volume, maxDecimals: 0)) kg") }
+            stat("Volume") { Text("\(Format.number(detail.volume / 1000, maxDecimals: 1)) t") }
+            if let heartRate {
+                Divider()
+                stat("BPM") {
+                    Label("\(Int(heartRate))", systemImage: "heart.fill").labelStyle(.titleAndIcon).foregroundStyle(.pink)
+                }
+            }
         }
         .frame(maxWidth: .infinity)
     }

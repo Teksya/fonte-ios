@@ -1,11 +1,13 @@
 import SwiftUI
-import SwiftData
+import GRDB
 import FonteKit
 
 /// Choisir un exercice : recherche, filtre par muscle, création d'un exercice à soi.
 struct ExercisePicker: View {
     @Environment(\.dismiss) private var dismiss
-    @Query(filter: #Predicate<Exercise> { !$0.isArchived }, sort: \Exercise.name) private var exercises: [Exercise]
+    @State private var exercises = LiveQuery<[Exercise]>([]) { db in
+        try Exercise.filter(sql: "isArchived = 0").order(sql: "name COLLATE NOCASE").fetchAll(db)
+    }
     var onPick: (Exercise) -> Void
 
     @State private var search = ""
@@ -13,9 +15,8 @@ struct ExercisePicker: View {
     @State private var creating = false
 
     private var filtered: [Exercise] {
-        exercises.filter { exercise in
-            (muscle == nil || exercise.muscle == muscle)
-                && (search.isEmpty || exercise.name.localizedStandardContains(search))
+        exercises.value.filter { exercise in
+            (muscle == nil || exercise.muscle == muscle) && (search.isEmpty || exercise.name.localizedStandardContains(search))
         }
     }
 
@@ -25,7 +26,7 @@ struct ExercisePicker: View {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack {
                         chip("Tous", selected: muscle == nil) { muscle = nil }
-                        ForEach(Muscle.allCases.filter { m in exercises.contains { $0.muscle == m } }) { m in
+                        ForEach(Muscle.allCases.filter { m in exercises.value.contains { $0.muscle == m } }) { m in
                             chip(m.label, selected: muscle == m) { muscle = m }
                         }
                     }
@@ -48,9 +49,7 @@ struct ExercisePicker: View {
                 ToolbarItem(placement: .cancellationAction) { Button("Fermer") { dismiss() } }
                 ToolbarItem(placement: .primaryAction) { Button { creating = true } label: { Image(systemName: "plus") } }
             }
-            .sheet(isPresented: $creating) {
-                NavigationStack { ExerciseEditor(exercise: nil) }
-            }
+            .sheet(isPresented: $creating) { NavigationStack { ExerciseEditor(exercise: nil) } }
         }
     }
 
@@ -59,7 +58,7 @@ struct ExercisePicker: View {
             .font(.subheadline)
             .padding(.horizontal, 12).padding(.vertical, 6)
             .background(selected ? Color.orange : Color.secondary.opacity(0.15), in: .capsule)
-            .foregroundStyle(selected ? .white : .primary)
+            .foregroundStyle(selected ? Color.white : Color.primary)
             .buttonStyle(.plain)
     }
 }
@@ -78,7 +77,7 @@ struct ExerciseRow: View {
             .background(.quaternary)
             .clipShape(.rect(cornerRadius: 8))
             VStack(alignment: .leading, spacing: 2) {
-                Text(exercise.name).font(.body)
+                Text(exercise.name)
                 Text("\(exercise.muscle.label) · \(exercise.equipment.label)").font(.caption).foregroundStyle(.secondary)
             }
         }
@@ -87,7 +86,6 @@ struct ExerciseRow: View {
 
 /// Créer ou modifier un exercice.
 struct ExerciseEditor: View {
-    @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     let exercise: Exercise?
 
@@ -138,17 +136,13 @@ struct ExerciseEditor: View {
     }
 
     private func save() {
-        let target = exercise ?? {
-            let new = Exercise(name: name, muscle: muscle, equipment: equipment, kind: kind, restSeconds: rest,
-                               repMin: repMin, repMax: repMax, incrementKg: increment, isCustom: true)
-            context.insert(new)
-            return new
-        }()
+        var target = exercise ?? Exercise(name: name, muscle: muscle, equipment: equipment, kind: kind, restSeconds: rest,
+                                          repMin: repMin, repMax: repMax, incrementKg: increment)
         target.name = name.trimmingCharacters(in: .whitespaces)
         target.muscle = muscle; target.equipment = equipment; target.kind = kind
         target.repMin = repMin; target.repMax = max(repMin, repMax); target.restSeconds = rest; target.incrementKg = increment
         target.notes = notes.isEmpty ? nil : notes
-        try? context.save()
+        attempt { try WorkoutService().save(target) }
         dismiss()
     }
 }

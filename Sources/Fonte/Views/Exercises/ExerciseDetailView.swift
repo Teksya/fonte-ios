@@ -1,27 +1,33 @@
 import SwiftUI
-import SwiftData
 import Charts
+import GRDB
 import FonteKit
 
 /// Un exercice : consignes, records, courbe du 1RM estimé, dernières séances.
 struct ExerciseDetailView: View {
-    @Environment(\.modelContext) private var context
-    @Bindable var exercise: Exercise
+    @State private var data: LiveQuery<(exercise: Exercise, history: [DatedSet])>
     @State private var editing = false
 
-    private var service: WorkoutService { WorkoutService(context: context) }
+    init(exercise: Exercise) {
+        let id = exercise.id ?? 0
+        _data = State(initialValue: LiveQuery<(exercise: Exercise, history: [DatedSet])>((exercise, [])) { db in
+            (try Exercise.fetchOne(db, key: id) ?? exercise, try Queries.history(exerciseId: id, db))
+        })
+    }
 
     var body: some View {
-        let history = service.history(of: exercise)
+        let exercise = data.value.exercise
+        let history = data.value.history
         let records = PersonalRecords(sets: history)
         // Meilleur 1RM estimé de chaque jour.
         let points = Dictionary(grouping: history.filter { $0.type.isWorking }) { Calendar.current.startOfDay(for: $0.date) }
             .map { day, sets in DayValue(day: day, value: sets.map { Training.e1rm(weight: $0.weight ?? 0, reps: $0.reps ?? 0) }.max() ?? 0) }
             .filter { $0.value > 0 }
             .sorted { $0.day < $1.day }
+        let days = Dictionary(grouping: history) { Calendar.current.startOfDay(for: $0.date) }.sorted { $0.key > $1.key }.prefix(10)
 
         List {
-            if exercise.imageURL != nil || exercise.howto != nil {
+            if exercise.imageURL != nil || exercise.howto != nil || exercise.notes != nil {
                 Section {
                     if let url = exercise.imageURL {
                         AsyncImage(url: url) { $0.resizable().scaledToFit() } placeholder: { ProgressView() }
@@ -55,13 +61,12 @@ struct ExerciseDetailView: View {
                 }
             }
             Section("Dernières séances") {
-                let days = Dictionary(grouping: history) { Calendar.current.startOfDay(for: $0.date) }.sorted { $0.key > $1.key }.prefix(10)
                 if days.isEmpty { Text("Pas encore fait.").foregroundStyle(.secondary) }
                 ForEach(Array(days), id: \.key) { item in
-                    let sets = item.value
                     VStack(alignment: .leading, spacing: 4) {
                         Text(item.key.formatted(date: .abbreviated, time: .omitted)).font(.subheadline.bold())
-                        Text(sets.map { ($0.type.badge.map { "\($0) " } ?? "") + Format.set(kind: exercise.kind, weight: $0.weight, reps: $0.reps) }.joined(separator: "  ·  "))
+                        Text(item.value.map { set in (set.type.badge.map { "\($0) " } ?? "") + Format.set(kind: exercise.kind, weight: set.weight, reps: set.reps) }
+                            .joined(separator: "  ·  "))
                             .font(.footnote).foregroundStyle(.secondary)
                     }
                 }
