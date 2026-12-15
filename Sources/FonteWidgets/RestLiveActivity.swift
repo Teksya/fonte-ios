@@ -12,6 +12,8 @@ extension ShapeStyle where Self == Color {
 struct FonteWidgetsBundle: WidgetBundle {
     var body: some Widget {
         RestLiveActivity()
+        NextWorkoutWidget()
+        TodayWidget()
     }
 }
 

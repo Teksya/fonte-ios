@@ -1,0 +1,78 @@
+# Signe l'app avec le compte Apple Developer et l'envoie sur TestFlight. À lancer à la main :
+#   gh workflow run testflight.yml --repo Teksya/fonte-ios --ref <branche>
+# Secrets du dépôt : ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8 (contenu du .p8, rôle Admin), APPLE_TEAM_ID.
+# Signature automatique : Xcode crée lui-même les identifiants (app, widgets, montre), le groupe d'apps et les profils.
+name: TestFlight
+
+on:
+  workflow_dispatch:
+
+jobs:
+  upload:
+    runs-on: macos-26
+    timeout-minutes: 60
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Vérifier les secrets
+        run: |
+          for name in ASC_KEY_ID ASC_ISSUER_ID TEAM_ID; do
+            [ -n "${!name}" ] || { echo "Secret manquant : $name"; exit 1; }
+          done
+
+      - name: Xcode, icônes et projet
+        run: bash Support/ci-prepare.sh
+
+      - name: Clé App Store Connect
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          [ -n "$ASC_KEY_P8" ] || { echo "Secret manquant : ASC_KEY_P8"; exit 1; }
+          printf '%s\n' "$ASC_KEY_P8" > build/AuthKey.p8
+
+      - name: Archiver (signé)
+        run: |
+          set -o pipefail
+          xcodebuild archive -project Fonte.xcodeproj -scheme Fonte -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath build/Fonte.xcarchive \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$PWD/build/AuthKey.p8" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            DEVELOPMENT_TEAM="$TEAM_ID" CODE_SIGN_STYLE=Automatic CURRENT_PROJECT_VERSION="${{ github.run_number }}" \
+            | tee build/archive.log | grep -E "error:|ARCHIVE (SUCCEEDED|FAILED)" || true
+          test -d build/Fonte.xcarchive
+
+      - name: Envoyer sur TestFlight
+        run: |
+          cat > build/ExportOptions.plist <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+              <key>method</key><string>app-store-connect</string>
+              <key>destination</key><string>upload</string>
+              <key>teamID</key><string>$TEAM_ID</string>
+              <key>signingStyle</key><string>automatic</string>
+              <key>manageAppVersionAndBuildNumber</key><false/>
+          </dict>
+          </plist>
+          PLIST
+          xcodebuild -exportArchive -archivePath build/Fonte.xcarchive -exportPath build/export \
+            -exportOptionsPlist build/ExportOptions.plist -allowProvisioningUpdates \
+            -authenticationKeyPath "$PWD/build/AuthKey.p8" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            | tee build/export.log
+
+      - name: Effacer la clé
+        if: always()
+        run: rm -f build/AuthKey.p8
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: testflight-logs
+          path: |
+            build/archive.log
+            build/export.log

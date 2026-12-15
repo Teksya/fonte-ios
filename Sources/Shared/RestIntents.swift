@@ -3,10 +3,7 @@
 // Seulement dans le build Xcode (drapeau APP_INTENTS) : xtool n'enregistre pas encore les App Intents.
 #if APP_INTENTS
 import AppIntents
-
-enum RestAction: Sendable {
-    case addTime, skip, setDone
-}
+import FonteKit
 
 /// Ce que fait l'app quand on touche un bouton (branché au lancement de l'app, voir RestActions.swift).
 @MainActor
