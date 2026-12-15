@@ -12,6 +12,9 @@ import FonteKit
 @MainActor
 @Observable
 final class RestTimer {
+    /// Un seul minuteur : l'app et les boutons de la Live Activity agissent sur le même.
+    static let shared = RestTimer()
+
     private(set) var endsAt: Date?
     private(set) var total: Int = 0
     private var activity: Activity<RestActivityAttributes>?
@@ -29,14 +32,41 @@ final class RestTimer {
     }
 
     /// Lance (ou relance) le repos.
-    func start(seconds: Int, workout: Workout, next: String, target: String?) {
-        guard seconds > 0 else { stop(); return }
-        total = seconds
-        endsAt = Date.now.addingTimeInterval(TimeInterval(seconds))
-        scheduleNotification(next: next)
+    func start(_ plan: RestPlan, workout: Workout) {
+        guard plan.seconds > 0 else { stop(); return }
+        total = plan.seconds
+        endsAt = Date.now.addingTimeInterval(TimeInterval(plan.seconds))
+        scheduleNotification(next: plan.label)
         scheduleBeeps()
-        let state = RestActivityAttributes.ContentState(endsAt: endsAt!, restSeconds: seconds, nextLabel: next, nextTarget: target)
+        let state = RestActivityAttributes.ContentState(endsAt: endsAt!, restSeconds: plan.seconds, nextLabel: plan.label,
+                                                        nextTarget: plan.target, nextSetId: plan.nextSetId)
         Task { await show(state, workout: workout) }
+    }
+
+    /// L'app relancée par un bouton de la Live Activity : on reprend le repos affiché.
+    func restoreFromActivity() {
+        guard endsAt == nil, let current = Activity<RestActivityAttributes>.activities.first else { return }
+        activity = current
+        let state = current.content.state
+        if state.endsAt > .now { endsAt = state.endsAt }
+        total = state.restSeconds
+        lastNext = state.nextLabel
+    }
+
+    /// La série que « Série faite » doit cocher.
+    var nextSetId: Int64? { activity?.content.state.nextSetId }
+
+    /// « Passer » : le repos s'arrête, mais la Live Activity reste pour cocher la série suivante.
+    func skip() {
+        endsAt = nil
+        beepTask?.cancel()
+        RestSound.stop()
+        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [Self.notificationID])
+        if let activity {
+            var state = activity.content.state
+            state.endsAt = .now
+            Task { await activity.update(ActivityContent(state: state, staleDate: nil)) }
+        }
     }
 
     /// +15 s / −15 s.
@@ -115,6 +145,8 @@ final class RestTimer {
     private func show(_ state: RestActivityAttributes.ContentState, workout: Workout) async {
         guard ActivityAuthorizationInfo().areActivitiesEnabled else { return }
         let content = ActivityContent(state: state, staleDate: state.endsAt)
+        // Une seule Live Activity : on reprend celle qui est déjà affichée (app relancée entre-temps).
+        activity = activity ?? Activity<RestActivityAttributes>.activities.first
         if let activity, activity.activityState == .active {
             await activity.update(content)
         } else {
