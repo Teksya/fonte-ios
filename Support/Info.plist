@@ -16,6 +16,17 @@
     <array>
         <string>UIInterfaceOrientationPortrait</string>
     </array>
+    <key>CFBundleURLTypes</key>
+    <array>
+        <dict>
+            <key>CFBundleURLName</key>
+            <string>fr.fonte.app</string>
+            <key>CFBundleURLSchemes</key>
+            <array>
+                <string>fonte</string>
+            </array>
+        </dict>
+    </array>
     <key>UIBackgroundModes</key>
     <array>
         <string>fetch</string>

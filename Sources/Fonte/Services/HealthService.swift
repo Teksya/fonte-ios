@@ -130,7 +130,14 @@ final class HealthService {
         let maximum = values.max()
 
         var kcal = await sum(Self.activeEnergy, unit: .kilocalorie(), from: start, to: end)
-        let watchRecorded = await hasOtherWorkout(from: start, to: end)
+        var watchRecorded = await hasOtherWorkout(from: start, to: end)
+        // La montre a suivi la séance : sa séance d'entraînement arrive dans Santé quelques secondes après la fin.
+        if !watchRecorded, let watchStart = WatchBridge.shared.lastWatchSessionStart, watchStart >= start.addingTimeInterval(-300) {
+            for _ in 0..<10 where !watchRecorded {
+                try? await Task.sleep(for: .seconds(2))
+                watchRecorded = await hasOtherWorkout(from: start, to: end)
+            }
+        }
         if !watchRecorded {
             // Pas de séance sur la montre : on estime (MET 5, musculation soutenue) si Santé n'a rien mesuré.
             if kcal == nil || kcal == 0 {

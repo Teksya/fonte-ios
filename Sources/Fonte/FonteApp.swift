@@ -19,7 +19,12 @@ struct FonteApp: App {
                 .environment(health)
                 .environment(AppRouter.shared)
                 .task { await RestTimer.requestPermission() }
-                .task { SyncService.shared.start() }
+                .task {
+                    SyncService.shared.start()
+                    WidgetService.start()
+                    WatchBridge.shared.start()
+                }
+                .onOpenURL { url in AppActions.open(url) }
         }
     }
 }
@@ -66,7 +71,10 @@ struct RootView: View {
         .onChange(of: scenePhase) { _, phase in
             if phase != .inactive { Task { await ReminderService.refresh() } }
             if phase == .active { Task { await SyncService.shared.syncIfConnected() } }
-            if phase == .background { SyncService.scheduleBackgroundRefresh() }
+            if phase == .background {
+                SyncService.scheduleBackgroundRefresh()
+                Task { await WidgetService.refresh() }
+            }
         }
     }
 }
@@ -100,11 +108,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
         case ReminderAction.water250, ReminderAction.water500, ReminderAction.protein20:
             await ReminderService.handleBackground(action: action, userInfo: userInfo)
         case ReminderAction.startWorkout:
-            await MainActor.run {
-                let next = try? AppDatabase.shared.writer.read { db in try Queries.nextRoutineId(db) }
-                attempt { try WorkoutService().start(routineId: next ?? nil) }
-                AppRouter.shared.tab = .session
-            }
+            await MainActor.run { AppActions.startNextWorkout() }
         default:
             // Toucher la notification, ou « Noter » : on ouvre au bon endroit.
             await MainActor.run {
