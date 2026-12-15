@@ -26,7 +26,10 @@ let package = Package(
         .target(
             name: "FonteWidgets",
             dependencies: ["FonteKit"],
-            swiftSettings: [.swiftLanguageMode(.v5)]
+            swiftSettings: [.swiftLanguageMode(.v5)],
+            // Sans signature ad hoc de l'éditeur de liens, zsign (xtool 1.24) ne sait pas signer l'extension :
+            // « Can't find free space of LoadCommands for CodeSignature ».
+            linkerSettings: [.unsafeFlags(["-Xlinker", "-adhoc_codesign"])]
         ),
     ]
 )

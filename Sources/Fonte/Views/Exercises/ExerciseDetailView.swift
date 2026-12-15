@@ -34,7 +34,7 @@ struct ExerciseDetailView: View {
                             .frame(maxWidth: .infinity, minHeight: 160)
                     }
                     if let howto = exercise.howto { Text(howto) }
-                    if let notes = exercise.notes { Label(notes, systemImage: "pin.fill").foregroundStyle(.orange) }
+                    if let notes = exercise.notes { Label(notes, systemImage: "pin.fill").foregroundStyle(.fonte) }
                 }
             }
             if exercise.kind.hasOneRepMax, records.e1rm > 0 {
@@ -56,7 +56,7 @@ struct ExerciseDetailView: View {
                         PointMark(x: .value("Jour", point.day), y: .value("1RM", point.value)).symbolSize(20)
                     }
                     .chartYScale(domain: .automatic(includesZero: false))
-                    .foregroundStyle(.orange)
+                    .foregroundStyle(.fonte)
                     .frame(height: 200)
                 }
             }

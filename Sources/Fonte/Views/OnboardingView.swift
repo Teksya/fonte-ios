@@ -25,8 +25,8 @@ struct OnboardingView: View {
                 } label: {
                     Text(step < 2 ? "Continuer" : "C'est parti").font(.headline).frame(maxWidth: .infinity).padding(.vertical, 6)
                 }
-                .buttonStyle(.borderedProminent)
-                .tint(.orange)
+                .glassButton(prominent: true)
+                .tint(.fonte)
                 .padding()
             }
         }
@@ -35,7 +35,7 @@ struct OnboardingView: View {
     private var welcome: some View {
         VStack(alignment: .leading, spacing: 16) {
             Spacer()
-            Image(systemName: "circle.circle.fill").font(.system(size: 60)).foregroundStyle(.orange)
+            Image(systemName: "figure.strengthtraining.traditional").font(.system(size: 56, weight: .semibold)).foregroundStyle(Color.fonte.gradient)
             Text("Bienvenue sur Fonte").font(.largeTitle.bold())
             Text("Ton carnet de muscu : tes séances série par série, le repos qui se compte tout seul (aussi sur ta montre), tes progrès, ta nutrition.")
                 .foregroundStyle(.secondary)
@@ -44,9 +44,12 @@ struct OnboardingView: View {
             } label: {
                 Label(health.isAuthorized ? "Apple Santé connecté" : "Connecter Apple Santé", systemImage: "heart.fill")
             }
-            .buttonStyle(.bordered)
+            .glassButton()
             .tint(.pink)
-            .disabled(!health.isAvailable || health.isAuthorized)
+            .disabled(health.isAuthorized)
+            if let error = health.lastError {
+                Label(error, systemImage: "exclamationmark.triangle.fill").font(.footnote).foregroundStyle(.red)
+            }
             Text("Fréquence cardiaque de ta montre, pas, poids, et tes séances enregistrées dans Santé.")
                 .font(.footnote).foregroundStyle(.secondary)
             Spacer()
@@ -67,7 +70,7 @@ struct OnboardingView: View {
                             VStack(alignment: .leading, spacing: 4) {
                                 Text(program.title).font(.headline)
                                 Text(program.summary).font(.subheadline).foregroundStyle(.secondary)
-                                Text(program.routines.map(\.name).joined(separator: " · ")).font(.caption).foregroundStyle(.orange)
+                                Text(program.routines.map(\.name).joined(separator: " · ")).font(.caption).foregroundStyle(.fonte)
                             }
                             Spacer()
                             check(selected == program.id)
@@ -85,7 +88,7 @@ struct OnboardingView: View {
     }
 
     private func check(_ on: Bool) -> some View {
-        Image(systemName: on ? "checkmark.circle.fill" : "circle").foregroundStyle(on ? Color.orange : Color.secondary).font(.title3)
+        Image(systemName: on ? "checkmark.circle.fill" : "circle").foregroundStyle(on ? Color.fonte : Color.secondary).font(.title3)
     }
 
     private func finish() {

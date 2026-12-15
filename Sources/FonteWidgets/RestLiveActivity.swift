@@ -3,6 +3,11 @@ import SwiftUI
 import WidgetKit
 import FonteKit
 
+extension ShapeStyle where Self == Color {
+    /// Le bleu de Fonte, celui du site (#2563eb).
+    static var fonte: Color { Color(red: 37 / 255, green: 99 / 255, blue: 235 / 255) }
+}
+
 @main
 struct FonteWidgetsBundle: WidgetBundle {
     var body: some Widget {
@@ -15,12 +20,13 @@ struct RestLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: RestActivityAttributes.self) { context in
             RestContent(context: context)
-                .activityBackgroundTint(Color.black.opacity(0.6))
-                .activitySystemActionForegroundColor(.orange)
+                // nil : le fond du système (verre sur iOS 26), qui suit le mode clair ou sombre.
+                .activityBackgroundTint(nil)
+                .activitySystemActionForegroundColor(.fonte)
         } dynamicIsland: { context in
             DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
-                    Label("Repos", systemImage: "timer").font(.caption).foregroundStyle(.orange)
+                    Label("Repos", systemImage: "timer").font(.caption).foregroundStyle(.fonte)
                 }
                 DynamicIslandExpandedRegion(.trailing) {
                     countdown(context.state).font(.title2.bold()).frame(width: 70)
@@ -33,11 +39,11 @@ struct RestLiveActivity: Widget {
                     }
                 }
             } compactLeading: {
-                Image(systemName: "timer").foregroundStyle(.orange)
+                Image(systemName: "timer").foregroundStyle(.fonte)
             } compactTrailing: {
-                countdown(context.state).frame(width: 44).foregroundStyle(.orange)
+                countdown(context.state).frame(width: 44).foregroundStyle(.fonte)
             } minimal: {
-                Image(systemName: "timer").foregroundStyle(.orange)
+                Image(systemName: "timer").foregroundStyle(.fonte)
             }
         }
         // Apple Watch (Smart Stack, watchOS 11+) et CarPlay : une version compacte.
@@ -65,11 +71,11 @@ private struct WatchRest: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             HStack {
-                Image(systemName: "timer").foregroundStyle(.orange)
+                Image(systemName: "timer").foregroundStyle(.fonte)
                 countdown(context.state).font(.system(.title2, design: .rounded).bold())
             }
             Text(context.state.nextLabel).font(.caption2).lineLimit(1)
-            if let target = context.state.nextTarget { Text(target).font(.caption2).foregroundStyle(.orange) }
+            if let target = context.state.nextTarget { Text(target).font(.caption2).foregroundStyle(.fonte) }
         }
         .padding(8)
     }
@@ -79,17 +85,19 @@ private struct LockScreenRest: View {
     let context: ActivityViewContext<RestActivityAttributes>
 
     var body: some View {
-        HStack(spacing: 16) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text("Repos · \(context.attributes.workoutName)").font(.caption).foregroundStyle(.orange)
-                Text(context.state.nextLabel).font(.headline).lineLimit(1)
-                if let target = context.state.nextTarget { Text(target).font(.subheadline).foregroundStyle(.secondary) }
+        VStack(spacing: 10) {
+            HStack(spacing: 16) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Label("Repos · \(context.attributes.workoutName)", systemImage: "timer").font(.caption.weight(.semibold)).foregroundStyle(.fonte)
+                    Text(context.state.nextLabel).font(.headline).lineLimit(1)
+                    if let target = context.state.nextTarget { Text(target).font(.subheadline).foregroundStyle(.secondary) }
+                }
+                Spacer()
+                countdown(context.state).font(.system(size: 40, weight: .bold, design: .rounded)).frame(width: 110)
             }
-            Spacer()
-            countdown(context.state).font(.system(size: 40, weight: .bold, design: .rounded)).frame(width: 110)
+            progress(context.state)
         }
         .padding()
-        .overlay(alignment: .bottom) { progress(context.state).padding(.horizontal).padding(.bottom, 6) }
     }
 }
 
@@ -108,6 +116,6 @@ private func progress(_ state: RestActivityAttributes.ContentState) -> some View
     let start = state.endsAt.addingTimeInterval(-TimeInterval(state.restSeconds))
     if state.endsAt > start {
         ProgressView(timerInterval: start...state.endsAt, countsDown: false) { EmptyView() } currentValueLabel: { EmptyView() }
-            .tint(.orange)
+            .tint(.fonte)
     }
 }

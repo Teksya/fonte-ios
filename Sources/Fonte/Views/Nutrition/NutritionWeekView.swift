@@ -36,7 +36,7 @@ struct NutritionWeekView: View {
                     Chart {
                         ForEach(bars) { bar in
                             BarMark(x: .value("Jour", bar.day, unit: .day), y: .value("kcal", bar.kcal))
-                                .foregroundStyle(Color.orange.gradient)
+                                .foregroundStyle(Color.fonte.gradient)
                         }
                         if let kcal = needs.kcal {
                             RuleMark(y: .value("Objectif", kcal)).foregroundStyle(.secondary).lineStyle(StrokeStyle(dash: [4, 4]))

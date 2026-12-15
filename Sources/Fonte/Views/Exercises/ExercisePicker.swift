@@ -2,13 +2,30 @@ import SwiftUI
 import GRDB
 import FonteKit
 
-/// Choisir un exercice : recherche, filtre par muscle, création d'un exercice à soi.
+/// Choisir un exercice, dans une feuille : la liste, plus le bouton Fermer.
 struct ExercisePicker: View {
     @Environment(\.dismiss) private var dismiss
+    var onPick: (Exercise) -> Void
+
+    var body: some View {
+        NavigationStack {
+            ExerciseList { exercise in
+                onPick(exercise)
+                dismiss()
+            }
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Fermer") { dismiss() } } }
+        }
+    }
+}
+
+/// Le catalogue : recherche, filtre par muscle, création d'un exercice à soi.
+/// Avec `onPick`, toucher un exercice le choisit ; sans, on ouvre sa fiche (Plus › Exercices).
+struct ExerciseList: View {
     @State private var exercises = LiveQuery<[Exercise]>([]) { db in
         try Exercise.filter(sql: "isArchived = 0").order(sql: "name COLLATE NOCASE").fetchAll(db)
     }
-    var onPick: (Exercise) -> Void
+    var onPick: ((Exercise) -> Void)?
 
     @State private var search = ""
     @State private var muscle: Muscle?
@@ -21,43 +38,38 @@ struct ExercisePicker: View {
     }
 
     var body: some View {
-        NavigationStack {
-            List {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack {
-                        chip("Tous", selected: muscle == nil) { muscle = nil }
-                        ForEach(Muscle.allCases.filter { m in exercises.value.contains { $0.muscle == m } }) { m in
-                            chip(m.label, selected: muscle == m) { muscle = m }
-                        }
+        List {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack {
+                    chip("Tous", selected: muscle == nil) { muscle = nil }
+                    ForEach(Muscle.allCases.filter { m in exercises.value.contains { $0.muscle == m } }) { m in
+                        chip(m.label, selected: muscle == m) { muscle = m }
                     }
                 }
-                .listRowInsets(EdgeInsets(top: 4, leading: 12, bottom: 4, trailing: 12))
-                ForEach(filtered) { exercise in
-                    Button {
-                        onPick(exercise)
-                        dismiss()
-                    } label: {
-                        ExerciseRow(exercise: exercise)
-                    }
-                    .tint(.primary)
+            }
+            .listRowInsets(EdgeInsets(top: 4, leading: 12, bottom: 4, trailing: 12))
+            ForEach(filtered) { exercise in
+                if let onPick {
+                    Button { onPick(exercise) } label: { ExerciseRow(exercise: exercise) }
+                        .tint(.primary)
+                } else {
+                    NavigationLink { ExerciseDetailView(exercise: exercise) } label: { ExerciseRow(exercise: exercise) }
                 }
             }
-            .searchable(text: $search, prompt: "Rechercher un exercice")
-            .navigationTitle("Exercices")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Fermer") { dismiss() } }
-                ToolbarItem(placement: .primaryAction) { Button { creating = true } label: { Image(systemName: "plus") } }
-            }
-            .sheet(isPresented: $creating) { NavigationStack { ExerciseEditor(exercise: nil) } }
         }
+        .searchable(text: $search, prompt: "Rechercher un exercice")
+        .navigationTitle("Exercices")
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) { Button { creating = true } label: { Label("Nouvel exercice", systemImage: "plus") } }
+        }
+        .sheet(isPresented: $creating) { NavigationStack { ExerciseEditor(exercise: nil) } }
     }
 
     private func chip(_ title: String, selected: Bool, action: @escaping () -> Void) -> some View {
         Button(title, action: action)
             .font(.subheadline)
             .padding(.horizontal, 12).padding(.vertical, 6)
-            .background(selected ? Color.orange : Color.secondary.opacity(0.15), in: .capsule)
+            .background(selected ? Color.fonte : Color.secondary.opacity(0.15), in: .capsule)
             .foregroundStyle(selected ? Color.white : Color.primary)
             .buttonStyle(.plain)
     }
