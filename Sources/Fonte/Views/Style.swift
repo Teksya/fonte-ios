@@ -89,6 +89,8 @@ struct StatTile: View {
     let label: String
     var symbol: String?
     var tint: Color = .fonte
+    /// Une ligne de plus sous le libellé (comparaison, ce qui reste).
+    var detail: String? = nil
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -97,6 +99,9 @@ struct StatTile: View {
             }
             Text(value).font(.title2.bold()).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
             Text(label).font(.caption).foregroundStyle(.secondary).lineLimit(2)
+            if let detail {
+                Text(detail).font(.caption2).foregroundStyle(.tertiary).lineLimit(2)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(14)
