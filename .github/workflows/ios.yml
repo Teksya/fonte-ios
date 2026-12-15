@@ -1,0 +1,60 @@
+# Compile l'app sur un Mac de GitHub, sans signature : l'IPA se télécharge dans les artefacts du build,
+# puis s'installe avec Sideloadly (qui la signe avec ton identifiant Apple).
+name: iOS
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Choisir le Xcode le plus récent
+        run: |
+          XCODE=$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)
+          echo "Xcode : $XCODE"
+          sudo xcode-select -s "$XCODE"
+          xcodebuild -version
+
+      - name: Icône et projet Xcode
+        run: |
+          brew install xcodegen
+          mkdir -p build/Assets.xcassets/AppIcon.appiconset
+          cp Resources/AppIcon.png build/Assets.xcassets/AppIcon.appiconset/AppIcon.png
+          cat > build/Assets.xcassets/AppIcon.appiconset/Contents.json <<'JSON'
+          {"images":[{"filename":"AppIcon.png","idiom":"universal","platform":"ios","size":"1024x1024"}],"info":{"author":"xcode","version":1}}
+          JSON
+          echo '{"info":{"author":"xcode","version":1}}' > build/Assets.xcassets/Contents.json
+          xcodegen generate
+
+      - name: Compiler
+        run: |
+          set -o pipefail
+          xcodebuild -project Fonte.xcodeproj -scheme Fonte -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build | tee build/xcodebuild.log | grep -E "error:|warning: .*Fonte|BUILD (SUCCEEDED|FAILED)" || true
+          test -d build/DerivedData/Build/Products/Release-iphoneos/Fonte.app
+
+      - name: Fabriquer l'IPA
+        run: |
+          mkdir -p build/ipa/Payload
+          cp -R build/DerivedData/Build/Products/Release-iphoneos/Fonte.app build/ipa/Payload/
+          ls build/ipa/Payload/Fonte.app/Metadata.appintents 2>/dev/null && echo "App Intents enregistrés" || echo "Pas de métadonnées App Intents"
+          (cd build/ipa && zip -qry ../Fonte.ipa Payload)
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Fonte-ipa
+          path: build/Fonte.ipa
+          retention-days: 14
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: xcodebuild-log
+          path: build/xcodebuild.log
