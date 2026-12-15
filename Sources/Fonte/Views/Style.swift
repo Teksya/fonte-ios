@@ -43,6 +43,20 @@ extension View {
         if prominent { buttonStyle(.borderedProminent) } else { buttonStyle(.bordered) }
     }
 
+    /// Le repos en cours au-dessus de la barre d'onglets (iOS 26.1), visible depuis tous les onglets.
+    @ViewBuilder
+    func restAccessory(isEnabled: Bool) -> some View {
+        #if canImport(FoundationModels)
+        if #available(iOS 26.1, *) {
+            tabViewBottomAccessory(isEnabled: isEnabled) { RestAccessory() }
+        } else {
+            self
+        }
+        #else
+        self
+        #endif
+    }
+
     /// La barre d'onglets se réduit quand on fait défiler vers le bas (iOS 26).
     @ViewBuilder
     func minimizingTabBar() -> some View {

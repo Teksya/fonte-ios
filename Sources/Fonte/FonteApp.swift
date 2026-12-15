@@ -42,6 +42,7 @@ struct RootView: View {
     @AppStorage("onboarded") private var onboarded = false
     @Environment(\.scenePhase) private var scenePhase
     @Environment(AppRouter.self) private var router
+    @Environment(RestTimer.self) private var timer
 
     var body: some View {
         @Bindable var router = router
@@ -55,6 +56,8 @@ struct RootView: View {
                     Tab("Plus", systemImage: "square.grid.2x2", value: AppTab.more) { MoreTab() }
                 }
                 .minimizingTabBar()
+                // Le repos reste visible depuis les autres onglets (l'onglet Séance a déjà son bandeau).
+                .restAccessory(isEnabled: timer.isRunning && router.tab != .session)
                 .tint(.fonte)
             } else {
                 OnboardingView { onboarded = true }

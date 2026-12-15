@@ -186,15 +186,44 @@ private struct RestBar: View {
                 .buttonStyle(.bordered)
                 .buttonBorderShape(.capsule)
                 ProgressView(value: Double(timer.total - remaining), total: Double(max(timer.total, 1))).tint(.fonte)
-                Button { timer.stop() } label: { Label("Passer le repos", systemImage: "forward.end.fill").font(.subheadline) }
+                Button { timer.skip() } label: { Label("Passer le repos", systemImage: "forward.end.fill").font(.subheadline) }
                     .buttonStyle(.borderless)
             }
             .padding(16)
             .glassBackground(in: RoundedRectangle(cornerRadius: 28, style: .continuous))
-            .onChange(of: remaining == 0) { _, finished in
-                if finished { timer.stop() }
-            }
         }
         .sensoryFeedback(.success, trigger: timer.isRunning) { old, new in old && !new }
+    }
+}
+
+/// Le repos en petit, sous les autres onglets : compte à rebours, série suivante, +15 s et Passer.
+/// Toucher le bandeau ramène à la séance.
+struct RestAccessory: View {
+    @Environment(RestTimer.self) private var timer
+    @Environment(AppRouter.self) private var router
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Button { router.tab = .session } label: {
+                HStack(spacing: 8) {
+                    Image(systemName: "timer").foregroundStyle(.fonte)
+                    if let endsAt = timer.endsAt {
+                        let now = Date.now
+                        Text(timerInterval: now...max(endsAt, now), countsDown: true)
+                            .font(.headline).monospacedDigit()
+                            .fixedSize()
+                    }
+                    Text(timer.lastNext).font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            Button { timer.adjust(by: 15) } label: { Text("+15 s").font(.subheadline.weight(.semibold)).monospacedDigit() }
+            Button { timer.skip() } label: { Image(systemName: "forward.end.fill") }
+                .accessibilityLabel("Passer le repos")
+        }
+        .buttonStyle(.borderless)
+        .padding(.horizontal, 16)
     }
 }
