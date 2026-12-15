@@ -1,0 +1,64 @@
+# Projet Xcode pour la compilation sur Mac (GitHub Actions) : `xcodegen generate` crée Fonte.xcodeproj.
+# Mêmes sources que le build xtool (Package.swift + xtool.yml). Xcode enregistre en plus les App Intents
+# (boutons de la Live Activity, Raccourcis), ce que xtool ne sait pas encore faire.
+name: Fonte
+options:
+  deploymentTarget:
+    iOS: "18.0"
+  developmentLanguage: fr
+packages:
+  FonteKit:
+    path: Packages/FonteKit
+  GRDB:
+    url: https://github.com/groue/GRDB.swift
+    from: 7.0.0
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    # Compilé par Xcode : les App Intents sont enregistrés, on peut s'en servir.
+    SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) APP_INTENTS
+targets:
+  Fonte:
+    type: application
+    platform: iOS
+    sources:
+      - Sources/Fonte
+      - path: Resources/ciqual-2025.json
+        buildPhase: resources
+      - path: Resources/rest-end.wav
+        buildPhase: resources
+      - path: build/Assets.xcassets
+        buildPhase: resources
+        optional: true
+    dependencies:
+      - package: FonteKit
+      - package: GRDB
+      - target: FonteWidgets
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: fr.fonte.app
+        PRODUCT_NAME: Fonte
+        INFOPLIST_FILE: Support/Info.plist
+        GENERATE_INFOPLIST_FILE: YES
+        CODE_SIGN_ENTITLEMENTS: Support/Fonte.entitlements
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        TARGETED_DEVICE_FAMILY: "1"
+  FonteWidgets:
+    type: app-extension
+    platform: iOS
+    sources:
+      - Sources/FonteWidgets
+    dependencies:
+      - package: FonteKit
+      - sdk: WidgetKit.framework
+      - sdk: SwiftUI.framework
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: fr.fonte.app.widgets
+        PRODUCT_NAME: FonteWidgets
+        INFOPLIST_FILE: Support/FonteWidgets-Info.plist
+        GENERATE_INFOPLIST_FILE: YES
+        TARGETED_DEVICE_FAMILY: "1"
+        SKIP_INSTALL: YES
