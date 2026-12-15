@@ -71,11 +71,7 @@ struct EstimateMealView: View {
                     Button("Ajouter") {
                         let service = NutritionService()
                         for item in kept {
-                            let label = item.grams.map { "\(item.label), \(Format.number($0, maxDecimals: 0)) g" } ?? item.label
-                            attempt {
-                                try service.logManual(label: label, macros: Macros(kcal: item.kcal, protein: item.protein, carbs: item.carbs, fat: item.fat),
-                                                      meal: meal, day: day)
-                            }
+                            attempt { try service.log(item, meal: meal, day: day) }
                         }
                         dismiss()
                     }

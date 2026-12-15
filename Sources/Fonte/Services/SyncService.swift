@@ -30,6 +30,7 @@ final class SyncService {
     nonisolated static var lastPush: Date? { UserDefaults.standard.object(forKey: Keys.lastPush) as? Date }
 
     private var started = false
+    private var resetting = false
     private var networkUp = true
     private var monitor: NWPathMonitor?
     private var observation: AnyDatabaseCancellable?
@@ -181,6 +182,17 @@ final class SyncService {
             }
             guard status == 200 else { throw SyncError.server(status) }
             let received = try SyncMapper.decoder.decode(SyncBatch.self, from: data)
+            if received.reset == true {
+                // Tout renvoyer, et tout recevoir : le site fusionne par uuid et par nom (première synchro).
+                defaults.removeObject(forKey: Keys.cursor)
+                defaults.removeObject(forKey: Keys.lastPush)
+                guard !resetting else { throw SyncError.server(409) }
+                resetting = true
+                isSyncing = false
+                await sync()
+                resetting = false
+                return
+            }
             try await database.writer.write { db in
                 try SyncMapper.apply(received, db, editedAfter: startedAt)
                 try db.execute(sql: "DELETE FROM syncDeletion WHERE id <= ?", arguments: [lastDeletion])
@@ -227,6 +239,8 @@ struct SyncBatch: Codable {
     var foodEntries: [FoodEntryDTO]?
     var myFoods: [MyFoodDTO]?
     var deleted: [DeletionDTO]?
+    /// Le site ne connaît pas notre curseur (serveur remis à neuf) : il n'a rien appliqué, on repart de zéro.
+    var reset: Bool?
 }
 
 struct ExerciseDTO: Codable {

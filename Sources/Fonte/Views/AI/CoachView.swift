@@ -5,6 +5,7 @@ import SwiftUI
 struct CoachView: View {
     @State private var messages: [CoachMessage] = []
     @State private var profile: String?
+    @State private var suggestions: [String] = CoachView.fallbackSuggestions
     @State private var draft = ""
     @State private var loading = true
     @State private var thinking = false
@@ -73,7 +74,7 @@ struct CoachView: View {
                             Text("Pose ta question").font(.headline)
                             Text("Ton programme, une douleur, une stagnation, ce que tu manges : le coach connaît tes séances, tes records et ta nutrition. Il peut aussi adapter tes séances types, avec ta confirmation.")
                                 .foregroundStyle(.secondary)
-                            ForEach(Self.suggestions, id: \.self) { suggestion in
+                            ForEach(suggestions, id: \.self) { suggestion in
                                 Button(suggestion) { draft = suggestion; focused = true }
                                     .glassButton()
                                     .font(.subheadline)
@@ -143,7 +144,14 @@ struct CoachView: View {
             let state: CoachState = try await FonteAPI.get("coach")
             messages = state.messages
             profile = state.profile
+            if let list = state.suggestions, !list.isEmpty { suggestions = list }
             error = state.enabled == false ? "L'IA est coupée ou pas encore accordée à ton compte. Va dans Réglages de l'IA." : nil
+            // La question préparée à l'inscription sur le site part tout de suite, comme sur le site.
+            if let first = state.firstAsk, !first.isEmpty, state.enabled != false {
+                draft = first
+                loading = false
+                await send()
+            }
         } catch {
             self.error = error.localizedDescription
         }
@@ -195,7 +203,7 @@ struct CoachView: View {
         }
     }
 
-    private static let suggestions = [
+    private static let fallbackSuggestions = [
         "Mon développé couché stagne, que faire ?",
         "Fais-moi le bilan de ma semaine.",
         "J'ai mal à l'épaule, adapte ma prochaine séance.",
@@ -226,12 +234,14 @@ private struct MessageBubble: View {
                     if let summary = action.summary, !summary.isEmpty { Text(summary).font(.caption).foregroundStyle(.secondary) }
                     if action.isPending {
                         HStack {
-                            Button("Confirmer") { decide(action, true) }.glassButton(prominent: true)
+                            Button(action.confirmLabel ?? "Confirmer", role: action.danger == true ? .destructive : nil) { decide(action, true) }
+                                .glassButton(prominent: true)
+                                .tint(action.danger == true ? .red : .fonte)
                             Button("Annuler", role: .cancel) { decide(action, false) }.glassButton()
                         }
                         .font(.subheadline)
                     } else {
-                        Label(action.status == "done" ? "Fait" : "Annulé",
+                        Label(action.result ?? (action.status == "done" ? "Fait" : "Annulé"),
                               systemImage: action.status == "done" ? "checkmark.circle" : "xmark.circle")
                             .font(.caption).foregroundStyle(.secondary)
                     }

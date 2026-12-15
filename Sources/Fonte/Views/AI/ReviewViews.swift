@@ -5,12 +5,15 @@ struct WorkoutReviewSection: View {
     let workout: Workout
     @AppStorage("aiFeatures") private var aiFeatures = true
     @State private var text: String?
+    @State private var facts: [ReviewText.Fact] = []
     @State private var working = false
     @State private var error: String?
+    @State private var loaded = false
 
     var body: some View {
         if aiFeatures, SyncService.shared.isConnected {
             Section {
+                ForEach(facts, id: \.self) { LabeledContent($0.label, value: $0.value) }
                 if let text {
                     Text(LocalizedStringKey(text)).textSelection(.enabled)
                 }
@@ -28,6 +31,17 @@ struct WorkoutReviewSection: View {
             } header: {
                 Text("Coach IA")
             }
+            .task { await loadSaved() }
+        }
+    }
+
+    /// Le bilan déjà fait, sans refaire travailler l'IA.
+    private func loadSaved() async {
+        guard !loaded else { return }
+        loaded = true
+        if let saved: ReviewText = try? await FonteAPI.get("workouts/\(workout.uuid.uuidString.lowercased())/review") {
+            text = saved.text
+            facts = saved.facts ?? []
         }
     }
 
@@ -40,6 +54,7 @@ struct WorkoutReviewSection: View {
         do {
             let review: ReviewText = try await FonteAPI.send("POST", "workouts/\(workout.uuid.uuidString.lowercased())/review")
             text = review.text
+            facts = review.facts ?? []
         } catch {
             self.error = error.localizedDescription
         }
@@ -58,8 +73,8 @@ struct WeeklyReviewSection: View {
     var body: some View {
         if aiFeatures, SyncService.shared.isConnected {
             Section {
-                if let review {
-                    Text(LocalizedStringKey(review.text))
+                if let review, let text = review.text {
+                    Text(LocalizedStringKey(text))
                         .lineLimit(expanded ? nil : 6)
                         .textSelection(.enabled)
                     if !expanded { Button("Lire tout") { expanded = true }.font(.subheadline) }
