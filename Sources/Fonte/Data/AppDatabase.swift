@@ -216,6 +216,34 @@ final class AppDatabase: Sendable {
                 }
             }
         }
+        // Recettes (comme « Mes recettes » du site) et portion habituelle des aliments à soi.
+        migrator.registerMigration("v4-recettes") { db in
+            try db.alter(table: "food") { t in
+                t.add(column: "portionLabel", .text)
+                t.add(column: "portionGrams", .double)
+            }
+            try db.create(table: "recipe") { t in
+                t.autoIncrementedPrimaryKey("id")
+                t.column("uuid", .text).notNull().unique()
+                t.column("name", .text).notNull()
+                t.column("servings", .double).notNull().defaults(to: 1)
+                t.column("notes", .text)
+                t.column("createdAt", .datetime).notNull()
+            }
+            try db.create(table: "recipeItem") { t in
+                t.autoIncrementedPrimaryKey("id")
+                t.belongsTo("recipe", onDelete: .cascade).notNull()
+                t.column("sort", .integer).notNull()
+                t.column("foodRef", .text)
+                t.column("name", .text).notNull()
+                t.column("grams", .double).notNull()
+                // Valeurs pour 100 g, recopiées : la recette reste juste si l'aliment change ou disparaît.
+                t.column("kcal", .double).notNull()
+                t.column("protein", .double).notNull()
+                t.column("carbs", .double).notNull()
+                t.column("fat", .double).notNull()
+            }
+        }
         return migrator
     }
 

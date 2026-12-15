@@ -86,10 +86,51 @@ struct NutritionService {
     }
 
     /// Un aliment à soi (étiquette d'un produit, plat maison), valeurs pour 100 g.
-    func saveCustomFood(name: String, per100: Macros) throws {
-        var food = Food(ref: "mine:\(UUID().uuidString)", name: name, search: Foods.searchable(name), group: "Mes aliments",
-                        kcal: per100.kcal, protein: per100.protein, carbs: per100.carbs, fat: per100.fat, isFavorite: true)
-        try database.writer.write { db in try food.insert(db) }
+    /// Avec `replacing`, corrige un aliment déjà enregistré (même ref : le journal et la synchro le retrouvent).
+    func saveCustomFood(name: String, per100: Macros, portion: Foods.Portion? = nil, replacing existing: Food? = nil) throws {
+        var food = existing ?? Food(ref: "mine:\(UUID().uuidString)", name: name, search: "", group: "Mes aliments",
+                                    kcal: 0, protein: 0, carbs: 0, fat: 0, isFavorite: true)
+        food.name = name
+        food.search = Foods.searchable(name)
+        food.kcal = per100.kcal; food.protein = per100.protein; food.carbs = per100.carbs; food.fat = per100.fat
+        food.portionLabel = portion?.label
+        food.portionGrams = portion?.grams
+        try database.writer.write { db in try food.save(db) }
+    }
+
+    // MARK: Recettes
+
+    /// Ajoute des portions d'une recette au journal.
+    func log(_ detail: RecipeDetail, servings: Double, meal: Meal, day: String) throws {
+        let share = servings / max(detail.recipe.servings, 0.5)
+        let t = detail.totals
+        var entry = FoodEntry(day: day, meal: meal,
+                              label: String("\(detail.recipe.name), \(Format.number(servings)) portion\(servings > 1 ? "s" : "")".prefix(120)),
+                              kcal: t.kcal * share, protein: t.protein * share, carbs: t.carbs * share, fat: t.fat * share,
+                              foodRef: "recipe:\(detail.recipe.uuid.uuidString.lowercased())", grams: detail.totalGrams * share)
+        try database.writer.write { db in try entry.insert(db) }
+    }
+
+    /// Enregistre une recette et remplace ses ingrédients. Renvoie la recette (avec son id).
+    @discardableResult
+    func save(_ recipe: Recipe, items: [RecipeItem]) throws -> Recipe {
+        try database.writer.write { db in
+            var saved = recipe
+            try saved.save(db)
+            try db.execute(sql: "DELETE FROM recipeItem WHERE recipeId = ?", arguments: [saved.id])
+            for (index, item) in items.enumerated() {
+                var copy = item
+                copy.id = nil
+                copy.recipeId = saved.id!
+                copy.sort = index
+                try copy.insert(db)
+            }
+            return saved
+        }
+    }
+
+    func delete(_ recipe: Recipe) throws {
+        _ = try database.writer.write { db in try recipe.delete(db) }
     }
 
     /// Les totaux des derniers jours, et les pesées, pour la vue semaine et la dépense réelle.

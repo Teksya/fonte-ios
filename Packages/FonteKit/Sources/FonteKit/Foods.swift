@@ -34,6 +34,7 @@ public enum Foods {
         public let label: String
         public let grams: Double
         public var id: String { label }
+        public init(label: String, grams: Double) { self.label = label; self.grams = grams }
     }
 
     private struct Rule: Sendable {

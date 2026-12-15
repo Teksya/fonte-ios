@@ -10,6 +10,7 @@ struct BodyTab: View {
         try BodyMetric.order(sql: "date DESC").fetchAll(db)
     }
     @State private var adding = false
+    @State private var editing: BodyMetric?
 
     private var weights: [DayValue] {
         metrics.value.compactMap { m in m.weightKg.map { DayValue(day: m.date, value: $0) } }.sorted { $0.day < $1.day }
@@ -54,13 +55,22 @@ struct BodyTab: View {
                 Section("Mesures") {
                     if metrics.value.isEmpty { Text("Ajoute ta première pesée.").foregroundStyle(.secondary) }
                     ForEach(metrics.value.prefix(30)) { metric in
-                        HStack {
-                            Text(metric.date.formatted(date: .abbreviated, time: .omitted))
-                            if metric.healthUUID != nil { Image(systemName: "heart.fill").font(.caption2).foregroundStyle(.pink) }
-                            Spacer()
-                            if let w = metric.weightKg { Text(Format.kg(w)).bold().monospacedDigit() }
-                            if let waist = metric.waistCm { Text("· \(Format.number(waist)) cm").foregroundStyle(.secondary).monospacedDigit() }
+                        Button { editing = metric } label: {
+                            VStack(alignment: .leading, spacing: 2) {
+                                HStack {
+                                    Text(metric.date.formatted(date: .abbreviated, time: .omitted))
+                                    if metric.healthUUID != nil { Image(systemName: "heart.fill").font(.caption2).foregroundStyle(.pink) }
+                                    Spacer()
+                                    if let w = metric.weightKg { Text(Format.kg(w)).bold().monospacedDigit() }
+                                    if let waist = metric.waistCm { Text("· \(Format.number(waist)) cm").foregroundStyle(.secondary).monospacedDigit() }
+                                    if let fat = metric.bodyFat { Text("· \(Format.number(fat)) %").foregroundStyle(.secondary).monospacedDigit() }
+                                }
+                                if let notes = metric.notes, !notes.isEmpty {
+                                    Text(notes).font(.caption).foregroundStyle(.secondary).lineLimit(2)
+                                }
+                            }
                         }
+                        .tint(.primary)
                     }
                     .onDelete { offsets in
                         let shown = Array(metrics.value.prefix(30))
@@ -73,7 +83,8 @@ struct BodyTab: View {
             }
             .navigationTitle("Corps")
             .toolbar { Button { adding = true } label: { Label("Nouvelle mesure", systemImage: "plus") } }
-            .sheet(isPresented: $adding) { MetricEditor(lastWeight: weights.last?.value).presentationDetents([.medium]) }
+            .sheet(isPresented: $adding) { MetricEditor(lastWeight: weights.last?.value).presentationDetents([.medium, .large]) }
+            .sheet(item: $editing) { metric in MetricEditor(lastWeight: weights.last?.value, metric: metric).presentationDetents([.medium, .large]) }
             .onChange(of: router.addWeight, initial: true) { _, open in
                 if open { adding = true; router.addWeight = false }
             }
@@ -85,9 +96,13 @@ private struct MetricEditor: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(HealthService.self) private var health
     let lastWeight: Double?
+    /// Une mesure déjà notée, à corriger (sinon une nouvelle).
+    var metric: BodyMetric?
     @State private var date = Date.now
     @State private var weight: Double?
     @State private var waist: Double?
+    @State private var bodyFat: Double?
+    @State private var notes = ""
 
     var body: some View {
         NavigationStack {
@@ -101,19 +116,35 @@ private struct MetricEditor: View {
                     TextField("facultatif", value: $waist, format: .number)
                         .keyboardType(.decimalPad).multilineTextAlignment(.trailing)
                 }
+                LabeledContent("Masse grasse (%)") {
+                    TextField("facultatif", value: $bodyFat, format: .number)
+                        .keyboardType(.decimalPad).multilineTextAlignment(.trailing)
+                }
+                TextField("Note (facultatif)", text: $notes, axis: .vertical)
             }
-            .navigationTitle("Nouvelle mesure")
+            .navigationTitle(metric == nil ? "Nouvelle mesure" : "Mesure")
+            .onAppear {
+                guard let metric else { return }
+                date = metric.date; weight = metric.weightKg; waist = metric.waistCm; bodyFat = metric.bodyFat; notes = metric.notes ?? ""
+            }
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Annuler") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Enregistrer") {
-                        var metric = BodyMetric(date: date, weightKg: weight, waistCm: waist)
-                        attempt { try AppDatabase.shared.writer.write { db in try metric.insert(db) } }
-                        if let weight { Task { await health.saveWeight(weight, at: date) } }
+                        let note = notes.trimmingCharacters(in: .whitespacesAndNewlines)
+                        if var existing = metric {
+                            existing.date = date; existing.weightKg = weight; existing.waistCm = waist; existing.bodyFat = bodyFat
+                            existing.notes = note.isEmpty ? nil : note
+                            attempt { try AppDatabase.shared.writer.write { db in try existing.update(db) } }
+                        } else {
+                            var created = BodyMetric(date: date, weightKg: weight, waistCm: waist, bodyFat: bodyFat, notes: note.isEmpty ? nil : note)
+                            attempt { try AppDatabase.shared.writer.write { db in try created.insert(db) } }
+                            if let weight { Task { await health.saveWeight(weight, at: date) } }
+                        }
                         dismiss()
                     }
-                    .disabled(weight == nil && waist == nil)
+                    .disabled(weight == nil && waist == nil && bodyFat == nil)
                 }
             }
         }

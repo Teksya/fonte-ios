@@ -6,6 +6,7 @@ import FonteKit
 /// Les progrès : chiffres de la semaine, Apple Santé du jour, régularité, séries par muscle, et chaque exercice fait.
 struct ProgressTab: View {
     @Environment(HealthService.self) private var health
+    @State private var stalled = LiveQuery<[StalledExercise]>([]) { db in try Queries.stalledExercises(db) }
     @State private var data = LiveQuery<(week: [WorkoutDetail], starts: [Date], exercises: [Exercise])>(([], [], [])) { db in
         let since = Date.now.addingTimeInterval(-7 * 86_400)
         let week = try Workout.filter(sql: "endedAt IS NOT NULL AND startedAt > ?", arguments: [since]).fetchAll(db)
@@ -91,6 +92,23 @@ struct ProgressTab: View {
                         Text("Séries par muscle")
                     } footer: {
                         Text("Repère : 10 à 20 séries de travail par muscle et par semaine pour prendre du muscle.")
+                    }
+                }
+                if !stalled.value.isEmpty {
+                    Section {
+                        ForEach(stalled.value) { row in
+                            NavigationLink { ExerciseDetailView(exercise: row.exercise) } label: {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(row.exercise.name)
+                                    Text("1RM estimé : \(Format.kg(row.recent)) sur les 3 dernières séances, record \(Format.kg(row.best))")
+                                        .font(.caption).foregroundStyle(.secondary)
+                                }
+                            }
+                        }
+                    } header: {
+                        Label("Stagnation", systemImage: "pause.circle")
+                    } footer: {
+                        Text("Pas de nouveau record sur les 3 dernières séances. Essaie une semaine de décharge (−10 % de charge), une autre fourchette de répétitions, ou une variante de l'exercice.")
                     }
                 }
                 Section("Exercices") {

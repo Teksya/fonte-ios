@@ -12,6 +12,7 @@ struct NutritionTab: View {
     @State private var profile = ProfileStore.load()
     @State private var editingProfile = false
     @State private var showWeek = false
+    @AppStorage("aiFeatures") private var aiFeatures = true
 
     private static func query(for key: String) -> LiveQuery<NutritionDay> {
         LiveQuery(NutritionDay(day: key, entries: [], waterMl: 0)) { db in try NutritionDay.load(key, db) }
@@ -83,6 +84,16 @@ struct NutritionTab: View {
                     Section("Autres") {
                         ForEach(today.unsorted) { entry in EntryRow(entry: entry) }
                             .onDelete { offsets in for index in offsets { attempt { try service.delete(today.unsorted[index]) } } }
+                    }
+                }
+                Section {
+                    NavigationLink { RecipesView() } label: { Label("Mes recettes", systemImage: "frying.pan") }
+                    NavigationLink { MyFoodsView() } label: { Label("Mes aliments", systemImage: "carrot") }
+                    NavigationLink { NutritionGuideView() } label: { Label("Guide nutrition", systemImage: "book") }
+                    if aiFeatures {
+                        NavigationLink { SitePage(title: "Nutrition", path: "app/nutrition") } label: {
+                            Label("Estimer un repas, plan de repas (IA)", systemImage: "wand.and.stars")
+                        }
                     }
                 }
                 Section {
