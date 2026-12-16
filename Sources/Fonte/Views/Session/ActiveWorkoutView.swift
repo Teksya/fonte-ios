@@ -12,6 +12,7 @@ struct ActiveWorkoutView: View {
     @State private var finishing = false
     @State private var confirmCancel = false
     @State private var editMode: EditMode = .inactive
+    @State private var keypad: KeypadTarget?
 
     enum PickerMode: Identifiable {
         case add, replace(EntryDetail)
@@ -47,7 +48,7 @@ struct ActiveWorkoutView: View {
                 }
             } else {
                 ForEach(detail.entries) { entry in
-                    EntrySection(entry: entry, onCheck: { set in checked(set, in: entry) }, onReplace: { picker = .replace(entry) })
+                    EntrySection(entry: entry, onCheck: { set in checked(set, in: entry) }, onReplace: { picker = .replace(entry) }, keypad: $keypad)
                 }
             }
             Section {
@@ -81,6 +82,16 @@ struct ActiveWorkoutView: View {
                 case .add: attempt { try service.add(exerciseId: exerciseId, to: detail.workout.id!) }
                 case .replace(let entry): attempt { try service.replace(entry, with: exerciseId) }
                 }
+            }
+        }
+        // Le pavé reste ouvert quand on change de case ou de série : il n'est présenté qu'une fois (une feuille
+        // liée à l'identité de la case se fermait et se rouvrait, en grand, à chaque changement).
+        .sheet(isPresented: Binding(get: { keypad != nil }, set: { if !$0 { keypad = nil } })) {
+            if let entry = detail.entries.first(where: { $0.sets.contains { $0.id == keypad?.setId } }) {
+                SetKeypad(entry: entry, target: $keypad, onCheck: { set in checked(set, in: entry) })
+            } else {
+                // La série a été supprimée pendant que le pavé était ouvert.
+                Color.clear.onAppear { keypad = nil }
             }
         }
         .sheet(isPresented: $finishing) { FinishSheet(detail: detail) }

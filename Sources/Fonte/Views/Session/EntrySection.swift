@@ -7,12 +7,13 @@ struct EntrySection: View {
     let entry: EntryDetail
     var onCheck: (WorkoutSet) -> Void
     var onReplace: () -> Void
+    /// La case ouverte dans le pavé, tenue par la séance (un seul pavé pour tous les exercices).
+    @Binding var keypad: KeypadTarget?
 
     @State private var showDetail = false
     @State private var showPlates = false
     @State private var dictation = VoiceDictation()
     @State private var voiceMessage: String?
-    @State private var keypad: KeypadTarget?
     @ScaledMetric(relativeTo: .subheadline) private var numberWidth = SetGrid.number
     @ScaledMetric(relativeTo: .subheadline) private var weightWidth = SetGrid.weight
     @ScaledMetric(relativeTo: .subheadline) private var repsWidth = SetGrid.reps
@@ -117,9 +118,6 @@ struct EntrySection: View {
             .textCase(nil)
         }
         .onDisappear { dictation.finish() }
-        .sheet(item: $keypad) { _ in
-            SetKeypad(entry: entry, target: $keypad, onCheck: onCheck)
-        }
         .sheet(isPresented: $showDetail) { NavigationStack { ExerciseDetailView(exercise: entry.exercise) } }
         .sheet(isPresented: $showPlates) {
             NavigationStack {
