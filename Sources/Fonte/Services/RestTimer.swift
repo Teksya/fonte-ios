@@ -116,7 +116,8 @@ final class RestTimer {
         let content = UNMutableNotificationContent()
         content.title = "Repos terminé"
         content.body = lastNext.isEmpty ? "À toi." : "Série suivante : \(lastNext)"
-        content.interruptionLevel = .active
+        // Urgente : passe à travers Ne pas déranger et les modes de concentration (pas le mode silence).
+        content.interruptionLevel = .timeSensitive
         // Avec les bips, la notification part 3 s avant la fin pour que le bip long tombe à la fin.
         let beeps = Self.beepsEnabled && endsAt.timeIntervalSinceNow > Self.beepLead + 1
         content.sound = beeps ? UNNotificationSound(named: UNNotificationSoundName("rest-end.wav")) : .default
@@ -175,7 +176,7 @@ final class RestTimer {
         let content = UNMutableNotificationContent()
         content.title = "Repos terminé"
         content.body = lastNext.isEmpty ? "À toi." : "Série suivante : \(lastNext)"
-        content.interruptionLevel = .active
+        content.interruptionLevel = .timeSensitive
         content.sound = .default
         let trigger = UNTimeIntervalNotificationTrigger(timeInterval: max(1, (endsAt ?? .now).timeIntervalSinceNow), repeats: false)
         let center = UNUserNotificationCenter.current()
@@ -189,7 +190,7 @@ final class RestTimer {
         let content = UNMutableNotificationContent()
         content.title = "Repos terminé"
         content.body = lastNext.isEmpty ? "À toi." : "Série suivante : \(lastNext)"
-        content.interruptionLevel = .active
+        content.interruptionLevel = .timeSensitive
         let trigger = UNTimeIntervalNotificationTrigger(timeInterval: max(1, endsAt.timeIntervalSinceNow), repeats: false)
         let center = UNUserNotificationCenter.current()
         center.removePendingNotificationRequests(withIdentifiers: [Self.notificationID])
