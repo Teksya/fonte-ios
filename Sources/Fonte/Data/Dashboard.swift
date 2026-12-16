@@ -25,6 +25,8 @@ struct DashboardFigures: Equatable {
     var week = Week()
     var previous = Week()
     var records: [RecentRecord] = []
+    /// Les records battus depuis le 1er janvier, le plus récent d'abord.
+    var yearRecords: [RecentRecord] = []
     /// Les deux dernières pesées, la plus récente d'abord.
     var weights: [Double] = []
 
@@ -33,7 +35,12 @@ struct DashboardFigures: Equatable {
         let now = Date.now
         figures.week = try week(from: now.addingTimeInterval(-7 * 86_400), to: now, db)
         figures.previous = try week(from: now.addingTimeInterval(-14 * 86_400), to: now.addingTimeInterval(-7 * 86_400), db)
-        figures.records = try records(days: 30, db)
+        // Un seul passage pour les deux listes (en janvier, les 30 jours débordent sur l'année d'avant).
+        let month = now.addingTimeInterval(-30 * 86_400)
+        let year = Calendar.current.dateInterval(of: .year, for: now)?.start ?? now
+        let all = try records(since: min(month, year), db)
+        figures.records = all.filter { $0.date >= month }
+        figures.yearRecords = all.filter { $0.date >= year }
         figures.weights = try Double.fetchAll(db, sql: "SELECT weightKg FROM bodyMetric WHERE weightKg IS NOT NULL ORDER BY date DESC LIMIT 2")
         return figures
     }
@@ -51,8 +58,7 @@ struct DashboardFigures: Equatable {
     }
 
     /// Comme recentRecords() du site : chaque série de travail comparée au meilleur 1RM estimé d'avant elle.
-    private static func records(days: Int, _ db: Database) throws -> [RecentRecord] {
-        let since = Date.now.addingTimeInterval(-Double(days) * 86_400)
+    private static func records(since: Date, _ db: Database) throws -> [RecentRecord] {
         let exercises = Dictionary(uniqueKeysWithValues: try Exercise.fetchAll(db).compactMap { e in e.id.map { ($0, e) } })
         let rows = try Row.fetchAll(db, sql: """
             SELECT workoutSet.id AS id, workoutEntry.exerciseId AS exerciseId, workoutSet.weight AS weight, workoutSet.reps AS reps,

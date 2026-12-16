@@ -22,6 +22,7 @@ struct FonteApp: App {
                 .task {
                     SyncService.shared.start()
                     WidgetService.start()
+                    CalendarService.start()
                     WatchBridge.shared.start()
                 }
                 .onOpenURL { url in AppActions.open(url) }
