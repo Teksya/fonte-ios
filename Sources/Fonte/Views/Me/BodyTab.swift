@@ -52,11 +52,36 @@ struct BodyTab: View {
                         }
                     }
                 }
+                let measured = BodyMetric.parts.compactMap { part -> (label: String, points: [DayValue])? in
+                    let points = metrics.value.compactMap { m in m[keyPath: part.key].map { DayValue(day: m.date, value: $0) } }.sorted { $0.day < $1.day }
+                    return points.isEmpty ? nil : (part.label, points)
+                }
+                if !measured.isEmpty {
+                    Section {
+                        ForEach(measured, id: \.label) { part in
+                            NavigationLink { MeasurementChart(label: part.label, points: part.points) } label: {
+                                LabeledContent(part.label) {
+                                    HStack(spacing: 6) {
+                                        if part.points.count > 1, let first = part.points.first, let last = part.points.last {
+                                            let delta = last.value - first.value
+                                            Text("\(delta >= 0 ? "+" : "−")\(Format.number(abs(delta), maxDecimals: 1))").font(.caption).foregroundStyle(.secondary)
+                                        }
+                                        Text("\(Format.number(part.points.last!.value)) cm").monospacedDigit()
+                                    }
+                                }
+                            }
+                        }
+                    } header: {
+                        Text("Mensurations")
+                    } footer: {
+                        Text("Dernière mesure, et l'écart depuis la première.")
+                    }
+                }
                 Section {
                     NavigationLink { ProgressPhotosView() } label: { Label("Photos de progression", systemImage: "camera") }
                 }
                 Section("Mesures") {
-                    if metrics.value.isEmpty { Text("Ajoute ta première pesée.").foregroundStyle(.secondary) }
+                    if metrics.value.isEmpty { Text("Ajoute ta première pesée ou tes mensurations.").foregroundStyle(.secondary) }
                     ForEach(metrics.value.prefix(30)) { metric in
                         Button { editing = metric } label: {
                             VStack(alignment: .leading, spacing: 2) {
@@ -67,6 +92,7 @@ struct BodyTab: View {
                                     if let w = metric.weightKg { Text(Format.kg(w)).bold().monospacedDigit() }
                                     if let waist = metric.waistCm { Text("· \(Format.number(waist)) cm").foregroundStyle(.secondary).monospacedDigit() }
                                     if let fat = metric.bodyFat { Text("· \(Format.number(fat)) %").foregroundStyle(.secondary).monospacedDigit() }
+                                    if metric.hasMeasurement { Image(systemName: "ruler").font(.caption).foregroundStyle(.secondary) }
                                 }
                                 if let notes = metric.notes, !notes.isEmpty {
                                     Text(notes).font(.caption).foregroundStyle(.secondary).lineLimit(2)
@@ -101,34 +127,45 @@ private struct MetricEditor: View {
     let lastWeight: Double?
     /// Une mesure déjà notée, à corriger (sinon une nouvelle).
     var metric: BodyMetric?
-    @State private var date = Date.now
-    @State private var weight: Double?
-    @State private var waist: Double?
-    @State private var bodyFat: Double?
+    @State private var draft = BodyMetric(date: .now)
     @State private var notes = ""
+
+    private func field(_ key: WritableKeyPath<BodyMetric, Double?>) -> Binding<Double?> {
+        Binding(get: { draft[keyPath: key] }, set: { draft[keyPath: key] = $0 })
+    }
 
     var body: some View {
         NavigationStack {
             Form {
-                DatePicker("Date", selection: $date, in: ...Date.now, displayedComponents: .date)
-                LabeledContent("Poids (kg)") {
-                    TextField(lastWeight.map { Format.number($0) } ?? "75", value: $weight, format: .number)
-                        .keyboardType(.decimalPad).multilineTextAlignment(.trailing)
+                Section {
+                    DatePicker("Date", selection: $draft.date, in: ...Date.now, displayedComponents: .date)
+                    LabeledContent("Poids (kg)") {
+                        TextField(lastWeight.map { Format.number($0) } ?? "75", value: $draft.weightKg, format: .number)
+                            .keyboardType(.decimalPad).multilineTextAlignment(.trailing)
+                    }
+                    LabeledContent("Masse grasse (%)") {
+                        TextField("facultatif", value: $draft.bodyFat, format: .number)
+                            .keyboardType(.decimalPad).multilineTextAlignment(.trailing)
+                    }
                 }
-                LabeledContent("Tour de taille (cm)") {
-                    TextField("facultatif", value: $waist, format: .number)
-                        .keyboardType(.decimalPad).multilineTextAlignment(.trailing)
-                }
-                LabeledContent("Masse grasse (%)") {
-                    TextField("facultatif", value: $bodyFat, format: .number)
-                        .keyboardType(.decimalPad).multilineTextAlignment(.trailing)
+                Section {
+                    ForEach(BodyMetric.parts, id: \.label) { part in
+                        LabeledContent(part.label) {
+                            TextField("cm", value: field(part.key), format: .number)
+                                .keyboardType(.decimalPad).multilineTextAlignment(.trailing)
+                        }
+                    }
+                } header: {
+                    Text("Mensurations (cm)")
+                } footer: {
+                    Text("Toutes facultatives. Mesure à jeun, au même endroit et du même côté à chaque fois : bras et avant-bras contractés, cuisse et mollet au plus large, taille au nombril.")
                 }
                 TextField("Note (facultatif)", text: $notes, axis: .vertical)
             }
             .navigationTitle(metric == nil ? "Nouvelle mesure" : "Mesure")
             .onAppear {
                 guard let metric else { return }
-                date = metric.date; weight = metric.weightKg; waist = metric.waistCm; bodyFat = metric.bodyFat; notes = metric.notes ?? ""
+                draft = metric; notes = metric.notes ?? ""
             }
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -136,21 +173,42 @@ private struct MetricEditor: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Enregistrer") {
                         let note = notes.trimmingCharacters(in: .whitespacesAndNewlines)
-                        if var existing = metric {
-                            existing.date = date; existing.weightKg = weight; existing.waistCm = waist; existing.bodyFat = bodyFat
-                            existing.notes = note.isEmpty ? nil : note
-                            attempt { try AppDatabase.shared.writer.write { db in try existing.update(db) } }
+                        var saved = draft
+                        saved.notes = note.isEmpty ? nil : note
+                        if metric != nil {
+                            attempt { try AppDatabase.shared.writer.write { db in try saved.update(db) } }
                         } else {
-                            var created = BodyMetric(date: date, weightKg: weight, waistCm: waist, bodyFat: bodyFat, notes: note.isEmpty ? nil : note)
-                            attempt { try AppDatabase.shared.writer.write { db in try created.insert(db) } }
-                            if let weight { Task { await health.saveWeight(weight, at: date) } }
+                            attempt { try AppDatabase.shared.writer.write { db in try saved.insert(db) } }
+                            if let weight = saved.weightKg { Task { await health.saveWeight(weight, at: saved.date) } }
                         }
                         dismiss()
                     }
-                    .disabled(weight == nil && waist == nil && bodyFat == nil)
+                    .disabled(draft.weightKg == nil && draft.bodyFat == nil && !draft.hasMeasurement)
                 }
             }
         }
+    }
+}
+
+/// L'évolution d'une mensuration.
+private struct MeasurementChart: View {
+    let label: String
+    let points: [DayValue]
+
+    var body: some View {
+        List {
+            Section {
+                Chart(points) { LineMark(x: .value("Jour", $0.day), y: .value(label, $0.value)).foregroundStyle(.fonte).symbol(.circle) }
+                    .chartYScale(domain: .automatic(includesZero: false))
+                    .frame(height: 220)
+            }
+            Section("Mesures") {
+                ForEach(points.reversed()) { point in
+                    LabeledContent(point.day.formatted(date: .abbreviated, time: .omitted), value: "\(Format.number(point.value)) cm")
+                }
+            }
+        }
+        .navigationTitle(label)
     }
 }
 

@@ -97,6 +97,8 @@ struct Workout: Record {
     var avgHeartRate: Double?
     var maxHeartRate: Double?
     var activeKcal: Double?
+    /// Séance d'une semaine de décharge : charges allégées, ignorée pour proposer les charges suivantes.
+    var isDeload = false
     static let databaseTableName = "workout"
 
     var duration: TimeInterval { (endedAt ?? .now).timeIntervalSince(startedAt) }
@@ -147,7 +149,24 @@ struct BodyMetric: Record {
     var notes: String?
     /// Venue d'Apple Santé (pour ne pas la réimporter).
     var healthUUID: String?
+    // Mensurations, en cm (le tour de taille est `waistCm`, plus haut).
+    var neckCm: Double?
+    var shouldersCm: Double?
+    var chestCm: Double?
+    var armCm: Double?
+    var forearmCm: Double?
+    var hipsCm: Double?
+    var thighCm: Double?
+    var calfCm: Double?
     static let databaseTableName = "bodyMetric"
+
+    /// Les mensurations, de haut en bas, comme on les prend.
+    static let parts: [(label: String, key: WritableKeyPath<BodyMetric, Double?>)] = [
+        ("Cou", \.neckCm), ("Épaules", \.shouldersCm), ("Poitrine", \.chestCm), ("Bras (contracté)", \.armCm),
+        ("Avant-bras", \.forearmCm), ("Tour de taille", \.waistCm), ("Hanches", \.hipsCm), ("Cuisse", \.thighCm), ("Mollet", \.calfCm),
+    ]
+
+    var hasMeasurement: Bool { Self.parts.contains { self[keyPath: $0.key] != nil } }
 }
 
 /// Un aliment de la table Ciqual, ou un produit scanné (valeurs pour 100 g).

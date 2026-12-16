@@ -15,13 +15,13 @@ struct WorkoutService {
         try writer.write { db in
             if let active = try Queries.activeWorkout(db) { return active.id! }
             let routine = try routineId.flatMap { try Routine.fetchOne(db, key: $0) }
-            var workout = Workout(name: routine?.name ?? "Séance libre", routineId: routine?.id)
+            var workout = Workout(name: routine?.name ?? "Séance libre", routineId: routine?.id, isDeload: DeloadPlan.isDeloadWeek())
             try workout.insert(db)
             if let routineId = routine?.id {
                 let items = try RoutineItem.filter(sql: "routineId = ?", arguments: [routineId]).order(sql: "sort").fetchAll(db)
                 for item in items {
                     guard let exercise = try Exercise.fetchOne(db, key: item.exerciseId), !exercise.isArchived else { continue }
-                    try Self.add(exercise, to: workout, sets: item.sets, repMin: item.repMin, repMax: item.repMax, rest: item.restSeconds, superset: item.superset, db)
+                    try Self.add(exercise, to: workout, sets: workout.isDeload ? Deload.sets(item.sets) : item.sets, repMin: item.repMin, repMax: item.repMax, rest: item.restSeconds, superset: item.superset, db)
                 }
             }
             return workout.id!
@@ -45,8 +45,9 @@ struct WorkoutService {
                                  restSeconds: rest ?? exercise.restSeconds, superset: superset)
         try entry.insert(db)
         let previous = try Queries.previousSets(exerciseId: exercise.id!, before: workout, db).filter { $0.type.isWorking }
-        let hint = Progression.suggest(kind: exercise.kind, increment: exercise.incrementKg, repMin: entry.repMin, repMax: entry.repMax,
+        var hint = Progression.suggest(kind: exercise.kind, increment: exercise.incrementKg, repMin: entry.repMin, repMax: entry.repMax,
                                        previous: previous.map(\.record))
+        if workout.isDeload { hint = Deload.lighten(hint, kind: exercise.kind) }
         for index in 0..<max(1, sets) {
             var set = WorkoutSet(entryId: entry.id!, position: index,
                                  weight: hint?.weight ?? previous[safe: index]?.weight ?? previous.last?.weight,

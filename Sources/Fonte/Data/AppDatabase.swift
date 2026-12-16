@@ -244,6 +244,17 @@ final class AppDatabase: Sendable {
                 t.column("fat", .double).notNull()
             }
         }
+        // Mensurations complètes, et les séances de décharge (gardées sur le téléphone).
+        migrator.registerMigration("v5-mensurations-decharge") { db in
+            try db.alter(table: "bodyMetric") { t in
+                for column in ["neckCm", "shouldersCm", "chestCm", "armCm", "forearmCm", "hipsCm", "thighCm", "calfCm"] {
+                    t.add(column: column, .double)
+                }
+            }
+            try db.alter(table: "workout") { t in
+                t.add(column: "isDeload", .boolean).notNull().defaults(to: false)
+            }
+        }
         return migrator
     }
 

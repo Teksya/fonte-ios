@@ -181,7 +181,24 @@ struct MealEstimate: Decodable {
         var carbs: Double
         var fat: Double
         var foodRef: String?
-        var id: String { "\(label)-\(grams ?? 0)-\(kcal)" }
+        /// `haute`, `moyenne` ou `basse` : ce qu'il faut vérifier.
+        var confidence: String?
+        /// Identifiant local, stable quand on corrige les grammes.
+        var uid = UUID()
+        var id: UUID { uid }
+
+        enum CodingKeys: String, CodingKey { case label, food, logLabel, grams, kcal, protein, carbs, fat, foodRef, confidence }
+
+        /// La même ligne pour un autre poids : les valeurs suivent la proportion (elles viennent de la table pour 100 g).
+        func scaled(to newGrams: Double) -> Item {
+            guard let grams, grams > 0, newGrams > 0 else { return self }
+            let f = newGrams / grams
+            var item = self
+            item.grams = newGrams
+            item.kcal = (kcal * f).rounded(); item.protein = protein * f; item.carbs = carbs * f; item.fat = fat * f
+            item.logLabel = nil
+            return item
+        }
     }
     struct Total: Decodable, Equatable {
         var kcal: Double

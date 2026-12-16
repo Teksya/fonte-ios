@@ -11,6 +11,10 @@
 - Progrès : records de l'année (`DashboardFigures.yearRecords`, `YearRecordsView`).
 - Calendrier d'iOS : séances faites recopiées dans un calendrier « Fonte » (`CalendarService.swift`, Plus > Calendrier). Les séances prévues restent dans l'agenda abonné du site.
 - Montre : pages côte à côte (`.page`) au lieu de verticales, pour que la couronne règle le volume sans faire défiler.
+- Mensurations complètes (`BodyMetric.parts`, migration `v5-mensurations-decharge`), synchronisées dans `measurements` (ignoré si absent : ancienne version du site ou de l'app).
+- Niveau de force (`FonteKit/Strength.swift`) : 1RM estimé / poids du corps sur squat, couché, soulevé de terre, militaire, rowing barre.
+- Décharge planifiée (`FonteKit/Deload.swift`, `DeloadPlan.swift`, Plus > Séance) : semaine de décharge toutes les N semaines, charges −10 % et une série de moins ; `workout.isDeload` (local, pas synchronisé) exclut ces séances des charges proposées.
+- Repas estimé par photo (`EstimateMealView`) : route `POST /api/ios/nutrition/estimate` avec `image`, branche `feat/ios-measurements-photo` du dépôt web (pas encore déployée : sans elle, photo et synchro des mensurations ne marchent pas).
 
 ## Mise à jour (15 décembre 2026, nuit)
 
@@ -24,7 +28,7 @@
 
 Plusieurs points plus bas sont dépassés :
 
-- **Dépôt** : https://github.com/Teksya/fonte-ios (privé), cloné dans `C:\Users\o.dutoit\Documents\GitHub\fonte-ios`. Branche de travail : `feat/sync`.
+- **Dépôt** : https://github.com/Teksya/fonte-ios (public depuis le 16 décembre 2026). Branches : `develop` (par défaut) et `master`.
 - **Build de référence : Xcode sur GitHub Actions** (`.github/workflows/ios.yml`, projet généré par XcodeGen depuis `project.yml`, préparation dans `Support/ci-prepare.sh`). IPA non signé dans les artefacts, installé avec Sideloadly. Le build xtool (`Package.swift`, `xtool.yml`) compile toujours, mais sans App Intents ni app montre.
 - **App Intents actifs** dans le build Xcode (drapeau `APP_INTENTS`) : boutons de la Live Activity (`Sources/Shared/RestIntents.swift`), Siri / Raccourcis / bouton Action (`AppShortcuts.swift`).
 - **App Apple Watch** (`Sources/FonteWatch`) : séance au poignet, « Série faite », repos avec vibrations, séance d'entraînement Apple. Lien avec l'iPhone : `WatchBridge.swift` (WatchConnectivity, état `WatchState` dans FonteKit).

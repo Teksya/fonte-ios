@@ -63,6 +63,7 @@ enum Queries {
                 previous = try previousSets(exerciseId: exercise.id!, before: workout, db)
                 suggestion = Progression.suggest(kind: exercise.kind, increment: exercise.incrementKg, repMin: entry.repMin, repMax: entry.repMax,
                                                  previous: previous.map(\.record))
+                if workout.isDeload { suggestion = Deload.lighten(suggestion, kind: exercise.kind) }
             }
             details.append(EntryDetail(entry: entry, exercise: exercise, sets: sets, previous: previous.filter { $0.type.isWorking }, suggestion: suggestion))
         }
@@ -74,11 +75,12 @@ enum Queries {
         return try detail(of: workout, db, withHints: true)
     }
 
-    /// Les séries faites la dernière fois sur cet exercice, dans une séance terminée avant celle-ci.
+    /// Les séries faites la dernière fois sur cet exercice, dans une séance terminée avant celle-ci
+    /// (hors décharge : la progression repart des charges d'avant).
     static func previousSets(exerciseId: Int64, before workout: Workout?, _ db: Database) throws -> [WorkoutSet] {
         let sql = """
             SELECT workoutEntry.id FROM workoutEntry JOIN workout ON workout.id = workoutEntry.workoutId
-            WHERE workoutEntry.exerciseId = ? AND workout.endedAt IS NOT NULL AND workout.id IS NOT ?
+            WHERE workoutEntry.exerciseId = ? AND workout.endedAt IS NOT NULL AND workout.id IS NOT ? AND NOT workout.isDeload
               AND EXISTS (SELECT 1 FROM workoutSet WHERE workoutSet.entryId = workoutEntry.id AND workoutSet.isDone)
             ORDER BY workout.startedAt DESC LIMIT 1
             """

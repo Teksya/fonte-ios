@@ -205,9 +205,32 @@ struct MyFoodsView: View {
 struct WorkoutSettingsView: View {
     @AppStorage("barWeight") private var bar: Double = 20
     @AppStorage("restBeeps") private var beeps = true
+    @AppStorage(DeloadPlan.weeksKey) private var deloadEvery = 0
+    @State private var cycleChanged = 0
 
     var body: some View {
         Form {
+            Section {
+                Picker("Semaine de décharge", selection: Binding(get: { deloadEvery }, set: { weeks in
+                    if deloadEvery == 0 && weeks > 0 { DeloadPlan.restart() }
+                    deloadEvery = weeks
+                })) {
+                    Text("Jamais").tag(0)
+                    ForEach([3, 4, 5, 6, 8], id: \.self) { Text("Après \($0) semaines").tag($0) }
+                }
+                if deloadEvery > 0 {
+                    let _ = cycleChanged
+                    LabeledContent("Cette semaine", value: DeloadPlan.isDeloadWeek() ? "Décharge" : "Semaine \(DeloadPlan.week()) sur \(deloadEvery)")
+                    if !DeloadPlan.isDeloadWeek() {
+                        Button("Faire la décharge cette semaine") { DeloadPlan.deloadThisWeek(); cycleChanged += 1 }
+                    }
+                    Button("Repartir en semaine 1") { DeloadPlan.restart(); cycleChanged += 1 }
+                }
+            } header: {
+                Text("Périodisation")
+            } footer: {
+                Text("Des cycles de progression, puis une semaine plus légère pour récupérer : charges −10 % et une série de moins par exercice. Les charges suivantes repartent de celles d'avant la décharge. Fatigue, douleurs ou stagnation : fais-la plus tôt.")
+            }
             Section {
                 Picker("Barre", selection: $bar) {
                     ForEach([20.0, 15, 10, 7.5], id: \.self) { Text(Format.kg($0)).tag($0) }

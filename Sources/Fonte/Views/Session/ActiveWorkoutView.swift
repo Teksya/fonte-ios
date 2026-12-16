@@ -28,6 +28,12 @@ struct ActiveWorkoutView: View {
     var body: some View {
         List {
             Section { WorkoutHeader(detail: detail, heartRate: health.liveHeartRate).cardRow() }
+            if detail.workout.isDeload {
+                Section {
+                    Label("Semaine de décharge : charges −10 % et une série de moins, loin de l'échec. Cette séance ne compte pas pour la progression.", systemImage: "leaf")
+                        .font(.footnote).foregroundStyle(.green)
+                }
+            }
             if editMode.isEditing {
                 Section("Ordre des exercices") {
                     ForEach(detail.entries) { entry in

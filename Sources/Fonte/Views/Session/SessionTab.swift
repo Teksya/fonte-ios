@@ -77,6 +77,10 @@ private struct NextRoutineCard: View {
         VStack(alignment: .leading, spacing: 14) {
             VStack(alignment: .leading, spacing: 4) {
                 Text("Prochaine séance").font(.subheadline.weight(.semibold)).foregroundStyle(.fonte)
+                if DeloadPlan.weeks > 0 {
+                    Text(DeloadPlan.isDeloadWeek() ? "Semaine de décharge" : "Semaine \(DeloadPlan.week()) sur \(DeloadPlan.weeks), décharge ensuite")
+                        .font(.caption.weight(.semibold)).foregroundStyle(DeloadPlan.isDeloadWeek() ? .green : .secondary)
+                }
                 Text(detail.routine.name).font(.title.bold())
                 if let notes = detail.routine.notes, !notes.isEmpty {
                     Text(notes).font(.subheadline).foregroundStyle(.secondary).lineLimit(3)

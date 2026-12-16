@@ -134,6 +134,7 @@ struct ProgressTab: View {
                         .cardRow()
                     }
                 }
+                StrengthSection()
                 MuscleBodySection()
                 WeeklyReviewSection()
                 if !stalled.value.isEmpty {
@@ -198,5 +199,56 @@ struct YearRecordsView: View {
             }
         }
         .navigationTitle("Records de \(Date.now.formatted(.dateTime.year()))")
+    }
+}
+
+/// Le niveau de force (débutant → élite) sur les grands mouvements à la barre, d'après le 1RM estimé et le poids du corps.
+struct StrengthSection: View {
+    @State private var data = LiveQuery<(lifts: [(name: String, oneRepMax: Double)], bodyWeight: Double?)>(([], nil)) { db in
+        let lifts = try Strength.lifts.compactMap { lift -> (name: String, oneRepMax: Double)? in
+            guard let id = try Int64.fetchOne(db, sql: "SELECT id FROM exercise WHERE name = ?", arguments: [lift.exercise]) else { return nil }
+            let best = PersonalRecords(sets: try Queries.history(exerciseId: id, db)).e1rm
+            return best > 0 ? (lift.exercise, best) : nil
+        }
+        let weight = try Double.fetchOne(db, sql: "SELECT weightKg FROM bodyMetric WHERE weightKg IS NOT NULL ORDER BY date DESC LIMIT 1")
+        return (lifts, weight)
+    }
+
+    var body: some View {
+        let value = data.value
+        if !value.lifts.isEmpty {
+            let sex = ProfileStore.load().sex
+            Section {
+                if let bodyWeight = value.bodyWeight {
+                    ForEach(value.lifts, id: \.name) { item in
+                        if let lift = Strength.lifts.first(where: { $0.exercise == item.name }),
+                           let result = Strength.level(lift, oneRepMax: item.oneRepMax, bodyWeight: bodyWeight, sex: sex) {
+                            VStack(alignment: .leading, spacing: 6) {
+                                HStack {
+                                    Text(item.name)
+                                    Spacer()
+                                    Text(result.level.label).bold().foregroundStyle(.fonte)
+                                }
+                                ProgressView(value: result.progress)
+                                Text(detail(result, oneRepMax: item.oneRepMax)).font(.caption).foregroundStyle(.secondary)
+                            }
+                            .padding(.vertical, 2)
+                        }
+                    }
+                } else {
+                    Text("Note ton poids (onglet Corps) pour situer ta force.").foregroundStyle(.secondary)
+                }
+            } header: {
+                Label("Niveau de force", systemImage: "chart.bar.fill")
+            } footer: {
+                Text("1RM estimé divisé par ton poids, comparé à des standards publiés pour des adultes\(sex == .femme ? " (femmes)" : sex == .homme ? " (hommes)" : ", seuils des hommes faute de sexe précisé dans ton profil"). Un repère, pas une note.")
+            }
+        }
+    }
+
+    private func detail(_ result: Strength.Result, oneRepMax: Double) -> String {
+        let ratio = "1RM \(Format.kg(oneRepMax)), \(Format.number(result.ratio, maxDecimals: 2)) × ton poids"
+        guard let next = result.next else { return ratio }
+        return "\(ratio) · \(next.level.label) à \(Format.kg(next.oneRepMax))"
     }
 }

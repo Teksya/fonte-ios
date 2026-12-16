@@ -197,3 +197,48 @@ import Testing
         #expect(SpokenSet.parse("12 reps à 20 kilos RPE 7") == SpokenSet(weight: 20, reps: 12, rpe: 7))
     }
 }
+
+@Suite struct StrengthTests {
+    @Test func benchAt100KgFor80KgManIsNoviceHalfwayToIntermediate() {
+        let bench = Strength.lifts.first { $0.exercise == "Développé couché" }!
+        let result = Strength.level(bench, oneRepMax: 80, bodyWeight: 80, sex: .homme)!
+        #expect(result.level == .novice)
+        #expect(result.next?.level == .intermediaire)
+        #expect(result.next?.oneRepMax == 100)
+        #expect(abs(result.progress - 0.5) < 0.001)
+    }
+
+    @Test func eliteHasNoNextLevelAndWomenHaveTheirOwnThresholds() {
+        let squat = Strength.lifts.first { $0.exercise == "Squat" }!
+        #expect(Strength.level(squat, oneRepMax: 240, bodyWeight: 80, sex: .homme)?.next == nil)
+        #expect(Strength.level(squat, oneRepMax: 80, bodyWeight: 60, sex: .femme)?.level == .intermediaire)
+        #expect(Strength.level(squat, oneRepMax: 40, bodyWeight: 80, sex: .homme)?.level == .debutant)
+    }
+
+    @Test func everyLiftIsInTheCatalog() {
+        for lift in Strength.lifts { #expect(Catalog.exercise(named: lift.exercise) != nil) }
+    }
+}
+
+@Suite struct DeloadTests {
+    let calendar: Calendar = { var c = Calendar(identifier: .iso8601); c.timeZone = TimeZone(identifier: "Europe/Paris")!; return c }()
+    func date(_ text: String) -> Date { ISO8601DateFormatter().date(from: "\(text)T12:00:00+01:00")! }
+
+    @Test func fourWeeksThenADeloadWeekThenItStartsAgain() {
+        let start = date("2026-12-16") // un mercredi : le cycle part du lundi 14
+        #expect(Deload.week(of: date("2026-12-14"), start: start, weeks: 4, calendar: calendar) == 1)
+        #expect(Deload.week(of: date("2027-01-04"), start: start, weeks: 4, calendar: calendar) == 4)
+        #expect(Deload.isDeloadWeek(date("2027-01-11"), start: start, weeks: 4, calendar: calendar))
+        #expect(Deload.isDeloadWeek(date("2027-01-17"), start: start, weeks: 4, calendar: calendar))
+        #expect(Deload.week(of: date("2027-01-18"), start: start, weeks: 4, calendar: calendar) == 1)
+        #expect(!Deload.isDeloadWeek(date("2027-01-11"), start: start, weeks: 0, calendar: calendar))
+    }
+
+    @Test func deloadTakesTenPercentOffTheLoadAndOneSet() {
+        let s = Suggestion(weight: 100, reps: 6, text: "")
+        #expect(Deload.lighten(s, kind: .weight)?.weight == 90)
+        #expect(Deload.lighten(s, kind: .assisted)?.weight == 100)
+        #expect(Deload.sets(4) == 3)
+        #expect(Deload.sets(2) == 2)
+    }
+}

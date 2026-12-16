@@ -47,7 +47,7 @@
     <key>NSCalendarsFullAccessUsageDescription</key>
     <string>Pour recopier tes séances faites dans un calendrier « Fonte ».</string>
     <key>NSCameraUsageDescription</key>
-    <string>Pour scanner le code-barres des aliments.</string>
+    <string>Pour scanner le code-barres des aliments et photographier tes repas.</string>
     <key>NSSpeechRecognitionUsageDescription</key>
     <string>Pour noter tes séries à la voix.</string>
     <key>NSMicrophoneUsageDescription</key>

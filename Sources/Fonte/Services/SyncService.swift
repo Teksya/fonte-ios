@@ -347,7 +347,13 @@ struct BodyMetricDTO: Codable {
     var waistCm: Double?
     var bodyFat: Double?
     var notes: String?
+    /// Absent avec un serveur qui ne connaît pas les mensurations : on ne touche alors pas à celles du téléphone.
+    var measurements: Measurements?
     var updatedAt: Date?
+
+    struct Measurements: Codable {
+        var neckCm, shouldersCm, chestCm, armCm, forearmCm, hipsCm, thighCm, calfCm: Double?
+    }
 }
 
 struct FoodEntryDTO: Codable {
@@ -456,7 +462,10 @@ enum SyncMapper {
                               })
         }
         batch.bodyMetrics = try changed(BodyMetric.self, db, since: since).map { m, updatedAt in
-            BodyMetricDTO(uuid: m.uuid, date: Day.key(m.date), weightKg: m.weightKg, waistCm: m.waistCm, bodyFat: m.bodyFat, notes: m.notes, updatedAt: updatedAt)
+            BodyMetricDTO(uuid: m.uuid, date: Day.key(m.date), weightKg: m.weightKg, waistCm: m.waistCm, bodyFat: m.bodyFat, notes: m.notes,
+                          measurements: .init(neckCm: m.neckCm, shouldersCm: m.shouldersCm, chestCm: m.chestCm, armCm: m.armCm,
+                                              forearmCm: m.forearmCm, hipsCm: m.hipsCm, thighCm: m.thighCm, calfCm: m.calfCm),
+                          updatedAt: updatedAt)
         }
         batch.foodEntries = try changed(FoodEntry.self, db, since: since).map { f, updatedAt in
             FoodEntryDTO(uuid: f.uuid, date: f.day, meal: f.meal?.rawValue, label: f.label, kcal: f.kcal, protein: f.protein, carbs: f.carbs,
@@ -576,6 +585,10 @@ enum SyncMapper {
             metric.waistCm = m.waistCm
             metric.bodyFat = m.bodyFat
             metric.notes = m.notes
+            if let x = m.measurements {
+                metric.neckCm = x.neckCm; metric.shouldersCm = x.shouldersCm; metric.chestCm = x.chestCm; metric.armCm = x.armCm
+                metric.forearmCm = x.forearmCm; metric.hipsCm = x.hipsCm; metric.thighCm = x.thighCm; metric.calfCm = x.calfCm
+            }
             try metric.save(db)
             try stamp("bodyMetric", metric.id, m.updatedAt)
         }
