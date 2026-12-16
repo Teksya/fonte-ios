@@ -44,6 +44,8 @@
     <string>Fonte lit ton poids pour calculer tes besoins.</string>
     <key>NSHealthUpdateUsageDescription</key>
     <string>Fonte enregistre tes séances de musculation dans Santé.</string>
+    <key>NSCalendarsFullAccessUsageDescription</key>
+    <string>Pour recopier tes séances faites dans un calendrier « Fonte ».</string>
     <key>NSCameraUsageDescription</key>
     <string>Pour scanner le code-barres des aliments.</string>
     <key>NSSpeechRecognitionUsageDescription</key>

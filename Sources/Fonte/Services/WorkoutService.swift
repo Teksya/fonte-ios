@@ -170,18 +170,24 @@ struct WorkoutService {
 
     // MARK: Fin de séance
 
-    /// Les records battus pendant une séance, par exercice.
-    func recordsBeaten(in detail: WorkoutDetail) throws -> [(exercise: String, kinds: [RecordKind])] {
+    /// Les records battus pendant une séance, par exercice, en libellés (« 1RM estimé », « Record à 8 reps »).
+    func recordsBeaten(in detail: WorkoutDetail) throws -> [(exercise: String, labels: [String])] {
         try database.writer.read { db in
-            try detail.entries.compactMap { entry -> (exercise: String, kinds: [RecordKind])? in
+            try detail.entries.compactMap { entry -> (exercise: String, labels: [String])? in
                 guard entry.kind.hasOneRepMax else { return nil }
                 let before = try Queries.history(exerciseId: entry.exercise.id!, db).filter { $0.date < detail.workout.startedAt }
                 var records = PersonalRecords(sets: before)
                 var beaten = Set<RecordKind>()
+                var repCounts = Set<Int>()
                 for set in entry.doneSets {
-                    beaten.formUnion(records.absorb(DatedSet(date: .now, weight: set.weight, reps: set.reps, type: set.type)))
+                    let kinds = records.absorb(DatedSet(date: .now, weight: set.weight, reps: set.reps, type: set.type))
+                    beaten.formUnion(kinds)
+                    if kinds.contains(.reps), let reps = set.reps { repCounts.insert(reps) }
                 }
-                return beaten.isEmpty ? nil : (entry.exercise.name, RecordKind.allCases.filter(beaten.contains))
+                guard !beaten.isEmpty else { return nil }
+                let labels = RecordKind.allCases.filter { beaten.contains($0) && $0 != .reps }.map(\.label)
+                    + repCounts.sorted().map { "Record à \($0) rep\($0 > 1 ? "s" : "")" }
+                return (entry.exercise.name, labels)
             }
         }
     }

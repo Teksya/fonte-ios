@@ -179,7 +179,9 @@ struct WatchRootView: View {
     @Environment(WatchModel.self) private var model
 
     var body: some View {
-        // Deux pages, comme l'app Exercice : la séance, puis la musique (on fait défiler vers le bas).
+        // Deux pages, comme l'app Exercice : la séance, puis la musique (on balaie vers la gauche).
+        // Pages côte à côte et non empilées : en vertical, la couronne fait défiler les pages
+        // en même temps qu'elle règle le volume de la musique.
         TabView {
             NavigationStack {
                 if model.state.workout != nil {
@@ -192,7 +194,7 @@ struct WatchRootView: View {
             // lecture, pause, morceau suivant, volume avec la couronne. Commandes du système, aucune connexion à faire.
             NowPlayingView()
         }
-        .tabViewStyle(.verticalPage)
+        .tabViewStyle(.page)
         .task { await model.requestHealth() }
     }
 }

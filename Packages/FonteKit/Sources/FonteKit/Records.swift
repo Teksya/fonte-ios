@@ -13,12 +13,13 @@ public struct DatedSet: Sendable, Hashable {
 }
 
 public enum RecordKind: String, Sendable, Hashable, CaseIterable {
-    case e1rm, weight, setVolume
+    case e1rm, weight, setVolume, reps
     public var label: String {
         switch self {
         case .e1rm: "1RM estimé"
         case .weight: "Charge max"
         case .setVolume: "Meilleure série (volume)"
+        case .reps: "Record pour ce nombre de reps"
         }
     }
 }
@@ -49,6 +50,9 @@ public struct PersonalRecords: Sendable, Hashable {
         if weight > self.weight { self.weight = weight; beaten.append(.weight) }
         let volume = weight * Double(reps)
         if volume > setVolume { setVolume = volume; beaten.append(.setVolume) }
+        // Record pour ce nombre de reps : seulement s'il en existait un, et si la charge max n'est pas déjà battue
+        // (elle le contient), pour ne pas fêter une première série à 3 reps plus légère que les autres.
+        if let previous = byReps[reps], weight > previous, !beaten.contains(.weight) { beaten.append(.reps) }
         if weight > (byReps[reps] ?? 0) { byReps[reps] = weight }
         return first ? [] : beaten
     }

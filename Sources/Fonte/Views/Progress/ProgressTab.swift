@@ -94,6 +94,17 @@ struct ProgressTab: View {
                     }
                     .cardRow()
                 }
+                if !f.yearRecords.isEmpty {
+                    Section {
+                        NavigationLink { YearRecordsView(records: f.yearRecords) } label: {
+                            LabeledContent {
+                                Text("\(f.yearRecords.count)").monospacedDigit()
+                            } label: {
+                                Label("Records de \(Date.now.formatted(.dateTime.year()))", systemImage: "trophy")
+                            }
+                        }
+                    }
+                }
                 if !f.records.isEmpty {
                     Section("Records, 30 derniers jours") {
                         ForEach(f.records.prefix(8)) { record in
@@ -153,5 +164,39 @@ struct ProgressTab: View {
             .refreshable { await health.refreshToday() }
             .task { await health.refreshToday() }
         }
+    }
+}
+
+/// Les records de l'année : le meilleur de chaque exercice (1RM estimé), et combien de fois il a progressé.
+struct YearRecordsView: View {
+    let records: [RecentRecord]
+
+    var body: some View {
+        let byExercise = Dictionary(grouping: records, by: \.exercise.id)
+        let best = byExercise.values.compactMap { $0.max { $0.e1rm < $1.e1rm } }.sorted { $0.e1rm > $1.e1rm }
+        List {
+            Section {
+                ForEach(best) { record in
+                    let count = byExercise[record.exercise.id]?.count ?? 1
+                    NavigationLink { ExerciseDetailView(exercise: record.exercise) } label: {
+                        HStack {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(record.exercise.name)
+                                Text("\(Format.kg(record.weight)) × \(record.reps) · \(count) record\(count > 1 ? "s" : "") cette année")
+                                    .font(.caption).foregroundStyle(.secondary)
+                            }
+                            Spacer()
+                            VStack(alignment: .trailing, spacing: 2) {
+                                Text(Format.kg(record.e1rm)).monospacedDigit()
+                                Text(record.date.formatted(.dateTime.day().month(.abbreviated))).font(.caption).foregroundStyle(.secondary)
+                            }
+                        }
+                    }
+                }
+            } footer: {
+                Text("\(records.count) série\(records.count > 1 ? "s" : "") au-dessus de ton meilleur 1RM estimé depuis le 1er janvier. Pour chaque exercice, la meilleure.")
+            }
+        }
+        .navigationTitle("Records de \(Date.now.formatted(.dateTime.year()))")
     }
 }

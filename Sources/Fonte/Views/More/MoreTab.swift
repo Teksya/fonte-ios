@@ -55,6 +55,7 @@ struct MoreTab: View {
                     }
                     NavigationLink { WorkoutSettingsView() } label: { Label("Séance", systemImage: "figure.strengthtraining.traditional") }
                     NavigationLink { HealthSettingsView() } label: { Label("Apple Santé et Apple Watch", systemImage: "heart.fill") }
+                    NavigationLink { CalendarSettingsView() } label: { Label("Calendrier", systemImage: "calendar") }
                     NavigationLink { AISettingsView() } label: {
                         LabeledContent {
                             Text(aiFeatures ? "Activée" : "Coupée")
@@ -250,6 +251,33 @@ struct HealthSettingsView: View {
             }
         }
         .navigationTitle("Apple Santé")
+    }
+}
+
+/// Recopier les séances faites dans le Calendrier d'iOS.
+struct CalendarSettingsView: View {
+    @AppStorage(CalendarService.enabledKey) private var enabled = false
+    @State private var denied = false
+
+    var body: some View {
+        Form {
+            Section {
+                Toggle("Ajouter mes séances au Calendrier", isOn: Binding(get: { enabled }, set: { on in
+                    if on {
+                        Task { denied = !(await CalendarService.enable()) }
+                    } else {
+                        CalendarService.disable()
+                    }
+                }))
+                if denied {
+                    Label("Accès refusé. Autorise Fonte dans Réglages, Confidentialité, Calendriers.", systemImage: "exclamationmark.triangle.fill")
+                        .foregroundStyle(.red).font(.footnote)
+                }
+            } footer: {
+                Text("Chaque séance terminée arrive dans un calendrier « Fonte », avec ses séries et son volume, et suit tes modifications de l'historique. Couper retire ce calendrier. Tes prochaines séances prévues sont dans l'agenda abonné (Compte et planning).")
+            }
+        }
+        .navigationTitle("Calendrier")
     }
 }
 
