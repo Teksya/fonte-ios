@@ -292,6 +292,7 @@ struct AboutView: View {
         List {
             Section {
                 LabeledContent("Version", value: version)
+                NavigationLink { ChangelogView() } label: { Label("Nouveautés", systemImage: "sparkles") }
                 Link(destination: SyncService.server) {
                     Label("Fonte sur le web", systemImage: "globe")
                 }
