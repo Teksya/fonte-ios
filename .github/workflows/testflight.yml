@@ -3,6 +3,8 @@
 # (ou à la main avec `gh workflow run`, une fois ce fichier sur la branche par défaut).
 # Secrets du dépôt : ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8 (contenu du .p8, rôle Admin), APPLE_TEAM_ID.
 # Signature automatique : Xcode crée lui-même les identifiants (app, widgets, montre), le groupe d'apps et les profils.
+# Avant un envoi : monter la version (Support/Info.plist et project.yml) et écrire ses nouveautés dans
+# Resources/changelog.json. Un envoi réussi depuis un tag crée la release GitHub du tag avec ces nouveautés.
 name: TestFlight
 
 on:
@@ -13,6 +15,8 @@ on:
 jobs:
   upload:
     runs-on: macos-26
+    permissions:
+      contents: write
     timeout-minutes: 60
     env:
       ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
@@ -26,6 +30,10 @@ jobs:
           for name in ASC_KEY_ID ASC_ISSUER_ID TEAM_ID; do
             [ -n "${!name}" ] || { echo "Secret manquant : $name"; exit 1; }
           done
+
+      # Avant tout le reste : pas d'envoi sans ses nouveautés.
+      - name: Nouveautés de la version
+        run: bash Support/release-notes.sh | tee build-notes.txt
 
       - name: Xcode, icônes et projet
         run: bash Support/ci-prepare.sh
@@ -68,6 +76,15 @@ jobs:
             -exportOptionsPlist build/ExportOptions.plist -allowProvisioningUpdates \
             -authenticationKeyPath "$PWD/build/AuthKey.p8" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
             | tee build/export.log
+
+      - name: Release GitHub
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(sed -n 's/^VERSION=//p' build-notes.txt)
+          grep -v '^VERSION=' build-notes.txt > build/release-notes.md
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "Fonte $version (build ${{ github.run_number }})" --notes-file build/release-notes.md
 
       - name: Effacer la clé
         if: always()

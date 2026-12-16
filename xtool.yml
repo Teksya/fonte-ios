@@ -9,6 +9,7 @@ iconPath: Resources/AppIcon.png
 resources:
   - Resources/ciqual-2025.json
   - Resources/rest-end.wav
+  - Resources/changelog.json
   - Resources/MuscleMap
 extensions:
   - product: FonteWidgets

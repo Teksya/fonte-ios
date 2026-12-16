@@ -49,6 +49,7 @@ struct RootView: View {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(AppRouter.self) private var router
     @Environment(RestTimer.self) private var timer
+    @State private var whatsNew: ChangelogEntry?
 
     var body: some View {
         @Bindable var router = router
@@ -68,9 +69,11 @@ struct RootView: View {
                 .restAccessory(isEnabled: timer.isRunning && router.tab != .session)
                 .tint(.fonte)
             } else {
-                OnboardingView { onboarded = true }
+                OnboardingView { onboarded = true; Changelog.markSeen() }
             }
         }
+        .onAppear { whatsNew = Changelog.pending(onboarded: onboarded) }
+        .sheet(item: $whatsNew, onDismiss: Changelog.markSeen) { WhatsNewSheet(entry: $0) }
         .onChange(of: scenePhase) { _, phase in
             if phase != .inactive { Task { await ReminderService.refresh() } }
             if phase == .active { Task { await SyncService.shared.syncIfConnected() } }

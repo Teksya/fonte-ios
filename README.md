@@ -89,6 +89,16 @@ Plus › Compte Fonte ouvre la page de connexion de fonte.nullpoint.fr (`/ios/co
 
 Ces fonctions demandent le build Xcode (GitHub Actions) : xtool n'enregistre pas les App Intents et n'embarque pas d'app montre.
 
+## Branches et versions
+
+- `develop` (par défaut) : chaque fonction part de `develop` sur une branche `feature/…` et y revient par une PR.
+- `master` : ce qui part sur TestFlight. On y fusionne `develop` quand c'est stable.
+- Publier une version :
+  1. monter la version dans `Support/Info.plist` et `project.yml` (`MARKETING_VERSION`), les deux identiques ;
+  2. écrire ses nouveautés dans `Resources/changelog.json`, pour les utilisateurs : tutoiement, phrases courtes, sans jargon ;
+  3. fusionner dans `master`, puis `git tag testflight-<n>` et `git push origin testflight-<n>`.
+- Le workflow refuse un envoi sans nouveautés pour la version, puis crée la release GitHub du tag. L'app montre ces nouveautés une fois, au premier lancement après la mise à jour (et dans Plus > À propos > Nouveautés).
+
 ## Structure
 
 ```text

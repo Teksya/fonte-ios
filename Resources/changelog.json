@@ -1,0 +1,21 @@
+[
+  {
+    "version": "0.2.0",
+    "date": "2026-12-16",
+    "items": [
+      "Un pavé de saisie fait pour la salle : gros chiffres, un cran de charge ou une rep en plus ou en moins, Suivant et Valider la série.",
+      "À la fin de la séance, partage ton bilan en image : durée, volume, meilleures séries et records battus.",
+      "De nouveaux records : à chaque nombre de reps (« Record à 8 reps »), et tes records de l'année dans Progrès.",
+      "Tes séances peuvent s'ajouter au Calendrier de l'iPhone, dans un calendrier « Fonte » (Plus > Calendrier).",
+      "La fin du repos et les rappels passent à travers Ne pas déranger et les modes de concentration.",
+      "Sur l'Apple Watch, la musique est maintenant à droite de la séance : la couronne ne règle plus que le volume."
+    ]
+  },
+  {
+    "version": "0.1.0",
+    "date": "2026-12-15",
+    "items": [
+      "Première version de Fonte sur iPhone : séances, programmes, nutrition, coach IA, Apple Santé, Apple Watch et widgets."
+    ]
+  }
+]

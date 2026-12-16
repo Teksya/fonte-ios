@@ -15,7 +15,7 @@ packages:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "0.1.0"
+    MARKETING_VERSION: "0.2.0"
     CURRENT_PROJECT_VERSION: "1"
     # Compilé par Xcode : les App Intents sont enregistrés, on peut s'en servir.
     SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) APP_INTENTS
@@ -29,6 +29,9 @@ targets:
       - path: Resources/ciqual-2025.json
         buildPhase: resources
       - path: Resources/rest-end.wav
+        buildPhase: resources
+      # Les nouveautés de chaque version, montrées après une mise à jour.
+      - path: Resources/changelog.json
         buildPhase: resources
       # Le corps 3D (three.js et le modèle des muscles), servi à une vue web locale.
       - path: Resources/MuscleMap
