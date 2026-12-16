@@ -1,5 +1,17 @@
 [
   {
+    "version": "0.3.0",
+    "date": "2026-12-16",
+    "items": [
+      "Un nouvel accueil : connecte-toi ou crée ton compte Fonte, ou continue sans compte. Tu peux aussi choisir un autre serveur si tu héberges ton propre Fonte.",
+      "Tes mensurations complètes dans Corps : cou, épaules, poitrine, bras, avant-bras, taille, hanches, cuisse et mollet, avec leurs courbes.",
+      "Ton niveau de force dans Progrès, de débutant à élite, selon ton poids de corps, pour les grands mouvements.",
+      "Une semaine de décharge planifiée toutes les quelques semaines (Plus > Séance) : charges un peu plus légères et une série de moins, pour mieux repartir.",
+      "Prends ton repas en photo : le coach reconnaît les aliments et leurs quantités, et les valeurs viennent de la table Ciqual. Tu peux corriger chaque ligne.",
+      "Fonte est maintenant open source, sous licence GPL-3.0."
+    ]
+  },
+  {
     "version": "0.2.0",
     "date": "2026-12-16",
     "items": [

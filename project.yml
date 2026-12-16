@@ -15,7 +15,7 @@ packages:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "0.2.0"
+    MARKETING_VERSION: "0.3.0"
     CURRENT_PROJECT_VERSION: "1"
     # Compilé par Xcode : les App Intents sont enregistrés, on peut s'en servir.
     SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) APP_INTENTS
