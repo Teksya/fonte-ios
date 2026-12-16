@@ -227,6 +227,8 @@ enum ReminderService {
     private static func content(for reminder: Reminder, isToday: Bool, today: Today?, needs: Needs) -> UNMutableNotificationContent? {
         let content = UNMutableNotificationContent()
         content.sound = .default
+        // Urgente : passe à travers Ne pas déranger et les modes de concentration (pas le mode silence).
+        content.interruptionLevel = .timeSensitive
         content.title = reminder.displayTitle
         var body = ""
         switch reminder.kind {
