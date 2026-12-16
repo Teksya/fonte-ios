@@ -86,6 +86,13 @@ jobs:
           grep -v '^VERSION=' build-notes.txt > build/release-notes.md
           gh release create "$GITHUB_REF_NAME" --verify-tag --title "Fonte $version (build ${{ github.run_number }})" --notes-file build/release-notes.md
 
+      # Le certificat de développement créé pour l'archivage ne resservira pas (Mac vierge à chaque run) :
+      # on le révoque, sinon le compte atteint la limite d'Apple au bout de quelques envois.
+      - name: Révoquer le certificat de développement du run
+        if: always()
+        continue-on-error: true
+        run: node Support/revoke-ci-certificate.mjs build/AuthKey.p8
+
       - name: Effacer la clé
         if: always()
         run: rm -f build/AuthKey.p8
