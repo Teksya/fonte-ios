@@ -9,7 +9,7 @@ struct WorkoutCalendarView: View {
 
     private var calendar: Calendar {
         var calendar = Calendar(identifier: .gregorian)
-        calendar.locale = Locale(identifier: "fr_FR")
+        calendar.locale = .current
         calendar.firstWeekday = 2
         return calendar
     }
@@ -44,8 +44,10 @@ struct WorkoutCalendarView: View {
 
             let columns = Array(repeating: GridItem(.flexible(), spacing: 4), count: 7)
             LazyVGrid(columns: columns, spacing: 6) {
-                ForEach(["L", "M", "M", "J", "V", "S", "D"].indices, id: \.self) { index in
-                    Text(["L", "M", "M", "J", "V", "S", "D"][index]).font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
+                // Initiales des jours, lundi d'abord, dans la langue de l'app.
+                let initials = calendar.veryShortStandaloneWeekdaySymbols
+                ForEach(0..<7, id: \.self) { index in
+                    Text(verbatim: initials[(index + 1) % 7]).font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
                 }
                 ForEach(Array(cells.enumerated()), id: \.offset) { _, date in
                     if let date {

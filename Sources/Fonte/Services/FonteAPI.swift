@@ -10,9 +10,9 @@ enum FonteAPIError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .notConnected: "Connecte ton compte Fonte (Plus › Compte Fonte)."
+        case .notConnected: String(localized: "Connecte ton compte Fonte (Plus › Compte Fonte).")
         case .server(let message): message
-        case .status(let code): "Le site a répondu par une erreur (\(code)). Réessaie plus tard."
+        case .status(let code): String(localized: "Le site a répondu par une erreur (\(code)). Réessaie plus tard.")
         }
     }
 }
@@ -66,7 +66,7 @@ enum FonteAPI {
         let http = response as? HTTPURLResponse
         let status = http?.statusCode ?? 0
         guard (200..<300).contains(status) else {
-            if status == 401 { throw FonteAPIError.server("Le site ne reconnaît plus ce téléphone. Reconnecte ton compte (Plus › Compte Fonte).") }
+            if status == 401 { throw FonteAPIError.server(String(localized: "Le site ne reconnaît plus ce téléphone. Reconnecte ton compte (Plus › Compte Fonte).")) }
             if let message = try? JSONDecoder().decode(ErrorBody.self, from: data) { throw FonteAPIError.server(message.error) }
             throw FonteAPIError.status(status)
         }

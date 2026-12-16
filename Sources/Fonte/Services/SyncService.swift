@@ -81,7 +81,7 @@ final class SyncService {
             let url = Self.server.appending(path: "ios/connexion")
             let callback = try await session.authenticate(using: url, callbackURLScheme: "fonte", preferredBrowserSession: .shared)
             guard let token = URLComponents(url: callback, resolvingAgainstBaseURL: false)?.queryItems?.first(where: { $0.name == "token" })?.value else {
-                lastError = "Le site n'a pas renvoyé de jeton."
+                lastError = String(localized: "Le site n'a pas renvoyé de jeton.")
                 return
             }
             Keychain.token = token
@@ -206,7 +206,7 @@ final class SyncService {
             let status = (response as? HTTPURLResponse)?.statusCode ?? 0
             if status == 401 {
                 forget()
-                lastError = "Le site ne reconnaît plus ce téléphone. Reconnecte ton compte."
+                lastError = String(localized: "Le site ne reconnaît plus ce téléphone. Reconnecte ton compte.")
                 return
             }
             guard status == 200 else { throw SyncError.server(status) }
@@ -251,7 +251,7 @@ enum SyncError: LocalizedError {
     case server(Int)
     var errorDescription: String? {
         switch self {
-        case .server(let status): "Le site a répondu par une erreur (\(status)). Réessaie plus tard."
+        case .server(let status): String(localized: "Le site a répondu par une erreur (\(status)). Réessaie plus tard.")
         }
     }
 }

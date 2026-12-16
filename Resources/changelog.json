@@ -8,7 +8,17 @@
       "Ton niveau de force dans Progrès, de débutant à élite, selon ton poids de corps, pour les grands mouvements.",
       "Une semaine de décharge planifiée toutes les quelques semaines (Plus > Séance) : charges un peu plus légères et une série de moins, pour mieux repartir.",
       "Prends ton repas en photo : le coach reconnaît les aliments et leurs quantités, et les valeurs viennent de la table Ciqual. Tu peux corriger chaque ligne.",
-      "Fonte est maintenant open source, sous licence GPL-3.0."
+      "Fonte est maintenant open source, sous licence GPL-3.0.",
+      "Fonte est maintenant disponible en anglais."
+    ],
+    "en": [
+      "A new welcome screen: sign in or create your Fonte account, or continue without one. You can also pick another server if you host your own Fonte.",
+      "Your full body measurements in Body: neck, shoulders, chest, arms, forearms, waist, hips, thighs and calves, with their charts.",
+      "Your strength level in Progress, from beginner to elite, based on your bodyweight, for the main lifts.",
+      "A planned deload week every few weeks (More > Workout): slightly lighter weights and one set less, to come back stronger.",
+      "Take a photo of your meal: the coach recognizes the foods and their amounts, and the values come from the Ciqual table. You can fix each line.",
+      "Fonte is now open source, under the GPL-3.0 license.",
+      "Fonte is now available in English."
     ]
   },
   {
@@ -21,6 +31,14 @@
       "Tes séances peuvent s'ajouter au Calendrier de l'iPhone, dans un calendrier « Fonte » (Plus > Calendrier).",
       "La fin du repos et les rappels passent à travers Ne pas déranger et les modes de concentration.",
       "Sur l'Apple Watch, la musique est maintenant à droite de la séance : la couronne ne règle plus que le volume."
+    ],
+    "en": [
+      "A keypad made for the gym: big digits, one weight step or one rep up or down, Next and Log set.",
+      "At the end of a workout, share your summary as an image: duration, volume, best sets and PRs.",
+      "New records: for each rep count (“8-rep PR”), and your records of the year in Progress.",
+      "Your workouts can be added to the iPhone Calendar, in a “Fonte” calendar (More > Calendar).",
+      "Rest-end alerts and reminders now break through Do Not Disturb and Focus modes.",
+      "On Apple Watch, music is now to the right of the workout: the crown only changes the volume."
     ]
   },
   {
@@ -28,6 +46,9 @@
     "date": "2026-12-15",
     "items": [
       "Première version de Fonte sur iPhone : séances, programmes, nutrition, coach IA, Apple Santé, Apple Watch et widgets."
+    ],
+    "en": [
+      "First version of Fonte on iPhone: workouts, programs, nutrition, AI coach, Apple Health, Apple Watch and widgets."
     ]
   }
 ]

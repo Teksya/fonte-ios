@@ -1,0 +1,7128 @@
+{
+  "sourceLanguage": "fr",
+  "strings": {
+    "": {},
+    "%@ (%@ g)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ (%@ g)"
+          }
+        }
+      }
+    },
+    "%@ / %@ g": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ / %@ g"
+          }
+        }
+      }
+    },
+    "%@ L%@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ L%@"
+          }
+        }
+      }
+    },
+    "%@ cm": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ cm"
+          }
+        }
+      }
+    },
+    "%@ kg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ kg"
+          }
+        }
+      }
+    },
+    "%@ par côté": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ per side"
+          }
+        }
+      }
+    },
+    "%@ portion%@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ serving%@"
+          }
+        }
+      }
+    },
+    "%@ t": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ t"
+          }
+        }
+      }
+    },
+    "%@ · %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ · %2$@"
+          }
+        }
+      }
+    },
+    "%@ · %@ · %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ · %2$@ · %3$@"
+          }
+        }
+      }
+    },
+    "%@ × %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ × %2$@"
+          }
+        }
+      }
+    },
+    "%@ × %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ × %lld"
+          }
+        }
+      }
+    },
+    "%@ × %lld · %lld record%@ cette année": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ × %lld · %lld PR%@ this year"
+          }
+        }
+      }
+    },
+    "%@%@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@%2$@"
+          }
+        }
+      }
+    },
+    "%@%@ kg / semaine": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@%@ kg / week"
+          }
+        }
+      }
+    },
+    "%@%@%@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@%2$@%3$@"
+          }
+        }
+      }
+    },
+    "%@, %lld séance%@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, %lld workout%@"
+          }
+        }
+      }
+    },
+    "%lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld"
+          }
+        }
+      }
+    },
+    "%lld %% · %lld rép.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld %% · %lld reps"
+          }
+        }
+      }
+    },
+    "%lld / %lld kcal": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld / %lld kcal"
+          }
+        }
+      }
+    },
+    "%lld / 160": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld / 160"
+          }
+        }
+      }
+    },
+    "%lld bpm": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld bpm"
+          }
+        }
+      }
+    },
+    "%lld g": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld g"
+          }
+        }
+      }
+    },
+    "%lld g de protéines à prendre": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld g of protein to go"
+          }
+        }
+      }
+    },
+    "%lld ingrédient%@ · %@ portion%@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld ingredient%@ · %@ serving%@"
+          }
+        }
+      }
+    },
+    "%lld jour%@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld day%@"
+          }
+        }
+      }
+    },
+    "%lld jours d'écart. Fais glisser pour passer de l'une à l'autre.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld days apart. Swipe to switch between them."
+          }
+        }
+      }
+    },
+    "%lld kcal": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld kcal"
+          }
+        }
+      }
+    },
+    "%lld kcal / jour": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld kcal / day"
+          }
+        }
+      }
+    },
+    "%lld kcal · P %@ g": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld kcal · P %@ g"
+          }
+        }
+      }
+    },
+    "%lld kcal · P %@ g par portion": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld kcal · P %@ g per serving"
+          }
+        }
+      }
+    },
+    "%lld kcal · P %@ g pour 100 g": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld kcal · P %@ g per 100 g"
+          }
+        }
+      }
+    },
+    "%lld kcal · P %@ g · G %@ g · L %@ g": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld kcal · P %@ g · C %@ g · F %@ g"
+          }
+        }
+      }
+    },
+    "%lld kcal · P %@ g · G %@ g · L %@ g pour 100 g": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld kcal · P %@ g · C %@ g · F %@ g per 100 g"
+          }
+        }
+      }
+    },
+    "%lld kcal · P %@ · G %@ · L %@ pour 100 g": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld kcal · P %@ · C %@ · F %@ per 100 g"
+          }
+        }
+      }
+    },
+    "%lld ligne%@ · %lld kcal": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld item%@ · %lld kcal"
+          }
+        }
+      }
+    },
+    "%lld min": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld min"
+          }
+        }
+      }
+    },
+    "%lld record%@ battu%@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld PR%2$@"
+          }
+        }
+      }
+    },
+    "%lld rep%@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld rep%@"
+          }
+        }
+      }
+    },
+    "%lld séance%@ ce mois-ci, %@ d'entraînement.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld workout%@ this month, %@ of training."
+          }
+        }
+      }
+    },
+    "%lld séance%@ par semaine": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld workout%@ per week"
+          }
+        }
+      }
+    },
+    "%lld série%@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld set%@"
+          }
+        }
+      }
+    },
+    "%lld série%@ au-dessus de ton meilleur 1RM estimé depuis le 1er janvier. Pour chaque exercice, la meilleure.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld set%@ above your best estimated 1RM since January 1. For each exercise, the best one."
+          }
+        }
+      }
+    },
+    "%lld série%@ faite%@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld set%2$@ done"
+          }
+        }
+      }
+    },
+    "%lld série%@ non cochée%@ ne sera pas enregistrée.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld unchecked set%2$@ won't be saved."
+          }
+        }
+      }
+    },
+    "%lld séries": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld sets"
+          }
+        }
+      }
+    },
+    "%lld%@ g": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld%@ g"
+          }
+        }
+      }
+    },
+    "%lld.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld."
+          }
+        }
+      }
+    },
+    "%lld×": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld×"
+          }
+        }
+      }
+    },
+    "%lld–%lld %@ · repos %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld–%lld %@ · rest %@"
+          }
+        }
+      }
+    },
+    "+%lld g": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+%lld g"
+          }
+        }
+      }
+    },
+    "+15 s": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+15 s"
+          }
+        }
+      }
+    },
+    "+20 g de protéines": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+20 g of protein"
+          }
+        }
+      }
+    },
+    "+25 cl": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+25 cl"
+          }
+        }
+      }
+    },
+    "+50 cl": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+50 cl"
+          }
+        }
+      }
+    },
+    "/ %lld g": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "/ %lld g"
+          }
+        }
+      }
+    },
+    "0": {},
+    "100": {},
+    "14 jours": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "14 days"
+          }
+        }
+      }
+    },
+    "15 s": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "15 s"
+          }
+        }
+      }
+    },
+    "178": {},
+    "1995": {},
+    "1RM": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1RM"
+          }
+        }
+      }
+    },
+    "1RM %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1RM %@"
+          }
+        }
+      }
+    },
+    "1RM estimé": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estimated 1RM"
+          }
+        }
+      }
+    },
+    "1RM estimé : %@ sur les 3 dernières séances, record %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estimated 1RM: %@ over the last 3 workouts, PR %@"
+          }
+        }
+      }
+    },
+    "1RM estimé divisé par ton poids, comparé à des standards publiés pour des adultes%@. Un repère, pas une note.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estimated 1RM divided by your body weight, compared with published standards for adults%@. A reference point, not a grade."
+          }
+        }
+      }
+    },
+    "20": {},
+    "4 semaines": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "4 weeks"
+          }
+        }
+      }
+    },
+    "5": {},
+    "7 derniers jours": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last 7 days"
+          }
+        }
+      }
+    },
+    "7 jours": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7 days"
+          }
+        }
+      }
+    },
+    "@%@": {},
+    "Accès demandé%@. Tu seras prévenu quand il sera accordé.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Access requested%@. You'll be notified when it's granted."
+          }
+        }
+      }
+    },
+    "Accès refusé. Autorise Fonte dans Réglages, Confidentialité, Calendriers.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Access denied. Allow Fonte in Settings, Privacy, Calendars."
+          }
+        }
+      }
+    },
+    "Actifs": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Active"
+          }
+        }
+      }
+    },
+    "Activité": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activity"
+          }
+        }
+      }
+    },
+    "Activé": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On"
+          }
+        }
+      }
+    },
+    "Activée": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On"
+          }
+        }
+      }
+    },
+    "Adresse invalide : il faut un site en https.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invalid address: it needs to be an https site."
+          }
+        }
+      }
+    },
+    "Affichage": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Display"
+          }
+        }
+      }
+    },
+    "Agenda": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schedule"
+          }
+        }
+      }
+    },
+    "Ajout rapide": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quick add"
+          }
+        }
+      }
+    },
+    "Ajoute %@. En attendant, les repères moyens sont plus bas.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add %@. In the meantime, the average benchmarks are below."
+          }
+        }
+      }
+    },
+    "Ajoute de l'eau au journal du jour.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add water to today's log."
+          }
+        }
+      }
+    },
+    "Ajoute des favoris avec l'étoile.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add favorites with the star."
+          }
+        }
+      }
+    },
+    "Ajoute des protéines au journal du jour (shaker, barre…).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add protein to today's log (shake, bar…)."
+          }
+        }
+      }
+    },
+    "Ajoute ta première pesée ou tes mensurations.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add your first weigh-in or measurements."
+          }
+        }
+      }
+    },
+    "Ajoute une pesée.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add a weigh-in."
+          }
+        }
+      }
+    },
+    "Ajouter": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add"
+          }
+        }
+      }
+    },
+    "Ajouter 15 s au repos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add 15 s to rest"
+          }
+        }
+      }
+    },
+    "Ajouter : ses séances se placent à la fin de ta rotation. Remplacer : tes séances types actuelles sont archivées, tu pourras les restaurer. Ton historique ne bouge pas.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add: its workouts go at the end of your rotation. Replace: your current routines are archived, you can restore them. Your history stays put."
+          }
+        }
+      }
+    },
+    "Ajouter au journal": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add to log"
+          }
+        }
+      }
+    },
+    "Ajouter de l'eau": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add water"
+          }
+        }
+      }
+    },
+    "Ajouter des photos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add photos"
+          }
+        }
+      }
+    },
+    "Ajouter des protéines": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add protein"
+          }
+        }
+      }
+    },
+    "Ajouter mes séances au Calendrier": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add my workouts to Calendar"
+          }
+        }
+      }
+    },
+    "Ajouter un exercice": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add an exercise"
+          }
+        }
+      }
+    },
+    "Ajouter un ingrédient": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add an ingredient"
+          }
+        }
+      }
+    },
+    "Ajouter un rappel": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add a reminder"
+          }
+        }
+      }
+    },
+    "Ajouter une série": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add a set"
+          }
+        }
+      }
+    },
+    "Ajouter à mes séances types": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add to my routines"
+          }
+        }
+      }
+    },
+    "Ajouté": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Added"
+          }
+        }
+      }
+    },
+    "Ajouté au %@, %@.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Added to %@, %@."
+          }
+        }
+      }
+    },
+    "Aliment ou plat": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Food or dish"
+          }
+        }
+      }
+    },
+    "Alimentation": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diet"
+          }
+        }
+      }
+    },
+    "Aliments": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foods"
+          }
+        }
+      }
+    },
+    "Allergies": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allergies"
+          }
+        }
+      }
+    },
+    "Annuler": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel"
+          }
+        }
+      }
+    },
+    "Annuler la séance": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel workout"
+          }
+        }
+      }
+    },
+    "Annuler la séance ?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel workout?"
+          }
+        }
+      }
+    },
+    "Annuler la séance et ses séries": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel the workout and its sets"
+          }
+        }
+      }
+    },
+    "Annuler le dernier ajout": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Undo last add"
+          }
+        }
+      }
+    },
+    "Annuler le dernier ajout d'eau": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Undo last water add"
+          }
+        }
+      }
+    },
+    "Annuler le dernier ajout de protéines": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Undo last protein add"
+          }
+        }
+      }
+    },
+    "Année de naissance": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Birth year"
+          }
+        }
+      }
+    },
+    "Apple Santé": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Health"
+          }
+        }
+      }
+    },
+    "Apple Santé connecté": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Health connected"
+          }
+        }
+      }
+    },
+    "Apple Santé et Apple Watch": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Health and Apple Watch"
+          }
+        }
+      }
+    },
+    "Apple Santé n'est pas disponible sur cet appareil.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Health isn't available on this device."
+          }
+        }
+      }
+    },
+    "Après %lld semaines": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "After %lld weeks"
+          }
+        }
+      }
+    },
+    "Archiver": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archive"
+          }
+        }
+      }
+    },
+    "Archiver %@ ?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archive %@?"
+          }
+        }
+      }
+    },
+    "Archiver cette séance type": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archive this routine"
+          }
+        }
+      }
+    },
+    "Archivé": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archived"
+          }
+        }
+      }
+    },
+    "Archivé : il n'est plus proposé dans les séances. Son historique reste.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archived: it's no longer suggested in workouts. Its history stays."
+          }
+        }
+      }
+    },
+    "Archivé, il n'est plus proposé dans les séances et les séances types. Son historique reste.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archived, it's no longer suggested in workouts and routines. Its history stays."
+          }
+        }
+      }
+    },
+    "Archivées": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archived"
+          }
+        }
+      }
+    },
+    "Archivés": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archived"
+          }
+        }
+      }
+    },
+    "Au-dessus de": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Above"
+          }
+        }
+      }
+    },
+    "Aucun": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "None"
+          }
+        }
+      }
+    },
+    "Aucun exercice archivé.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No archived exercises."
+          }
+        }
+      }
+    },
+    "Aucun exercice ne correspond.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No exercise matches."
+          }
+        }
+      }
+    },
+    "Aucun repas coché : tous les repas.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No meal checked: all meals."
+          }
+        }
+      }
+    },
+    "Aucune (je choisis les exercices)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "None (I pick the exercises)"
+          }
+        }
+      }
+    },
+    "Aucune séance type archivée.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No archived routines."
+          }
+        }
+      }
+    },
+    "Aujourd'hui": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today"
+          }
+        }
+      }
+    },
+    "Aujourd'hui (Apple Santé)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today (Apple Health)"
+          }
+        }
+      }
+    },
+    "Automatique : 1,8 g par kg de ton dernier poids, selon ton objectif (120 g sans poids).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatic: 1.8 g per kg of your latest weight, based on your goal (120 g without a weight)."
+          }
+        }
+      }
+    },
+    "Autre quantité, avec un nom": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other amount, with a name"
+          }
+        }
+      }
+    },
+    "Autre serveur": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other server"
+          }
+        }
+      }
+    },
+    "Autres": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other"
+          }
+        }
+      }
+    },
+    "Avant / après": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Before / after"
+          }
+        }
+      }
+    },
+    "Avec un compte, tes données sont sauvegardées, les mêmes sur le site et sur l'iPhone, et tu as le coach IA. Sans compte, tout reste sur ce téléphone : tu pourras te connecter plus tard dans Plus › Compte Fonte.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "With an account, your data is backed up, the same on the website and on your iPhone, and you get the AI coach. Without an account, everything stays on this phone: you can sign in later in More › Fonte account."
+          }
+        }
+      }
+    },
+    "Avec une séance type, ses exercices sont ajoutés, préremplis avec ta dernière fois. Tu corriges ensuite les charges et les répétitions.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "With a routine, its exercises are added, prefilled with your last time. You then adjust the weights and reps."
+          }
+        }
+      }
+    },
+    "Balaye un exercice vers la gauche pour l'archiver : il n'est plus proposé, son historique reste. Un exercice à toi jamais fait peut aussi être supprimé.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Swipe an exercise left to archive it: it's no longer suggested, its history stays. An exercise of your own you've never done can also be deleted."
+          }
+        }
+      }
+    },
+    "Balaye un exercice vers la gauche pour le restaurer. Son historique est gardé.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Swipe an exercise left to restore it. Its history is kept."
+          }
+        }
+      }
+    },
+    "Balaye une séance type vers la gauche pour la restaurer (elle revient à la fin de la rotation) ou la supprimer.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Swipe a routine left to restore it (it goes back to the end of the rotation) or delete it."
+          }
+        }
+      }
+    },
+    "Barbell_Squat": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Barbell_Squat"
+          }
+        }
+      }
+    },
+    "Barre": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Barbell"
+          }
+        }
+      }
+    },
+    "Barre à vide.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empty bar."
+          }
+        }
+      }
+    },
+    "Bien manger la plupart du temps suffit. Commence par les protéines et la régularité des repas ; compter les calories est utile, pas obligatoire.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eating well most of the time is enough. Start with protein and regular meals; counting calories is useful, not required."
+          }
+        }
+      }
+    },
+    "Bienvenue sur Fonte": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Welcome to Fonte"
+          }
+        }
+      }
+    },
+    "Bilan de la semaine": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weekly review"
+          }
+        }
+      }
+    },
+    "Bilan du coach": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coach review"
+          }
+        }
+      }
+    },
+    "Bio, par exemple « Trois séances par semaine »": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bio, for example “Three workouts a week”"
+          }
+        }
+      }
+    },
+    "Bips de fin de repos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "End-of-rest beeps"
+          }
+        }
+      }
+    },
+    "Budget": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Budget"
+          }
+        }
+      }
+    },
+    "C'est immédiat et sans retour.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It's immediate and can't be undone."
+          }
+        }
+      }
+    },
+    "C'est parti": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Let's go"
+          }
+        }
+      }
+    },
+    "Calcul automatique": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatic calculation"
+          }
+        }
+      }
+    },
+    "Calculateur 1RM": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1RM calculator"
+          }
+        }
+      }
+    },
+    "Calendrier": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calendar"
+          }
+        }
+      }
+    },
+    "Calories": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calories"
+          }
+        }
+      }
+    },
+    "Calories (kcal)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calories (kcal)"
+          }
+        }
+      }
+    },
+    "Calories actives": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Active calories"
+          }
+        }
+      }
+    },
+    "Calories, 7 jours": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calories, 7 days"
+          }
+        }
+      }
+    },
+    "Ce guide donne des repères généraux, pas un avis médical.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This guide gives general guidelines, not medical advice."
+          }
+        }
+      }
+    },
+    "Ce poids ne semble pas juste, je ne l'ai pas noté.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That weight doesn't look right, I didn't log it."
+          }
+        }
+      }
+    },
+    "Ce qu'il sait de toi": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What it knows about you"
+          }
+        }
+      }
+    },
+    "Ce que dit la notification": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What the notification says"
+          }
+        }
+      }
+    },
+    "Ce que je n'aime pas": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What I don't like"
+          }
+        }
+      }
+    },
+    "Ce que l'IA a trouvé": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What the AI found"
+          }
+        }
+      }
+    },
+    "Ce que la page montre": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What the page shows"
+          }
+        }
+      }
+    },
+    "Ce qui est supprimé": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What gets deleted"
+          }
+        }
+      }
+    },
+    "Cette semaine": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This week"
+          }
+        }
+      }
+    },
+    "Changer la photo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Change photo"
+          }
+        }
+      }
+    },
+    "Chaque séance terminée arrive dans un calendrier « Fonte », avec ses séries et son volume, et suit tes modifications de l'historique. Couper retire ce calendrier. Tes prochaines séances prévues sont dans l'agenda abonné (Compte et planning).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Each finished workout goes to a “Fonte” calendar, with its sets and volume, and follows your history edits. Turning it off removes this calendar. Your upcoming planned workouts are in the subscribed calendar (Account and schedule)."
+          }
+        }
+      }
+    },
+    "Charge (kg)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weight (kg)"
+          }
+        }
+      }
+    },
+    "Charge : %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weight: %@"
+          }
+        }
+      }
+    },
+    "Charge max": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Max weight"
+          }
+        }
+      }
+    },
+    "Charge max par nombre de reps": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Max weight by rep count"
+          }
+        }
+      }
+    },
+    "Charges en livres (lb)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weights in pounds (lb)"
+          }
+        }
+      }
+    },
+    "Cherche un aliment": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search for a food"
+          }
+        }
+      }
+    },
+    "Choisir un fichier": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose a file"
+          }
+        }
+      }
+    },
+    "Choisir une photo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose a photo"
+          }
+        }
+      }
+    },
+    "Choisis un autre jour que celui affiché.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pick a day other than the one shown."
+          }
+        }
+      }
+    },
+    "Choisis un programme pour commencer. Tu pourras le modifier, ou en créer un à toi, quand tu veux.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pick a program to get started. You can edit it, or build your own, anytime."
+          }
+        }
+      }
+    },
+    "Coach IA": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI coach"
+          }
+        }
+      }
+    },
+    "Combien pèses-tu ?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How much do you weigh?"
+          }
+        }
+      }
+    },
+    "Comment faire : les 2 ou 3 points clés de la technique": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How to: the 2 or 3 key technique points"
+          }
+        }
+      }
+    },
+    "Comment ça s'est passé ?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How did it go?"
+          }
+        }
+      }
+    },
+    "Comparer avant / après": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compare before / after"
+          }
+        }
+      }
+    },
+    "Complète ton profil pour voir le détail du calcul.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Complete your profile to see the calculation details."
+          }
+        }
+      }
+    },
+    "Complète ton profil.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Complete your profile."
+          }
+        }
+      }
+    },
+    "Compte": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Account"
+          }
+        }
+      }
+    },
+    "Compte Fonte": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fonte account"
+          }
+        }
+      }
+    },
+    "Compte et planning": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Account and schedule"
+          }
+        }
+      }
+    },
+    "Compte supprimé": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Account deleted"
+          }
+        }
+      }
+    },
+    "Conditions d'utilisation": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terms of use"
+          }
+        }
+      }
+    },
+    "Confidentialité": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacy"
+          }
+        }
+      }
+    },
+    "Connecte ton compte": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connect your account"
+          }
+        }
+      }
+    },
+    "Connecte ton compte Fonte (Plus › Compte Fonte).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connect your Fonte account (More › Fonte account)."
+          }
+        }
+      }
+    },
+    "Connecter Apple Santé": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connect Apple Health"
+          }
+        }
+      }
+    },
+    "Connecter mon compte Fonte": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connect my Fonte account"
+          }
+        }
+      }
+    },
+    "Connecté": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connected"
+          }
+        }
+      }
+    },
+    "Connecté à %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connected to %@"
+          }
+        }
+      }
+    },
+    "Conseils": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tips"
+          }
+        }
+      }
+    },
+    "Consignes": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instructions"
+          }
+        }
+      }
+    },
+    "Continuer": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continue"
+          }
+        }
+      }
+    },
+    "Continuer sans compte": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continue without an account"
+          }
+        }
+      }
+    },
+    "Copier": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy"
+          }
+        }
+      }
+    },
+    "Copier le lien": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy link"
+          }
+        }
+      }
+    },
+    "Copier un jour": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy a day"
+          }
+        }
+      }
+    },
+    "Corps": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Body"
+          }
+        }
+      }
+    },
+    "Corrige les grammes si besoin : les valeurs suivent. Glisse une ligne pour la retirer.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adjust the grams if needed: the values update. Swipe a row to remove it."
+          }
+        }
+      }
+    },
+    "Coupée": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Off"
+          }
+        }
+      }
+    },
+    "Coupée, aucune donnée n'est envoyée à l'IA.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Off, no data is sent to the AI."
+          }
+        }
+      }
+    },
+    "Créer": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create"
+          }
+        }
+      }
+    },
+    "Créer un aliment (étiquette, plat maison)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create a food (label, homemade dish)"
+          }
+        }
+      }
+    },
+    "Créer un nouveau lien ?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create a new link?"
+          }
+        }
+      }
+    },
+    "Cuisiner moins souvent (restes)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cook less often (leftovers)"
+          }
+        }
+      }
+    },
+    "D": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "S"
+          }
+        }
+      }
+    },
+    "Date": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Date"
+          }
+        }
+      }
+    },
+    "De chaque côté": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per side"
+          }
+        }
+      }
+    },
+    "Demander l'accès à l'IA": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Request AI access"
+          }
+        }
+      }
+    },
+    "Dernière fois %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last time %@"
+          }
+        }
+      }
+    },
+    "Dernière mesure, et l'écart depuis la première.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Latest measurement, and the change since the first."
+          }
+        }
+      }
+    },
+    "Dernière synchro": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last sync"
+          }
+        }
+      }
+    },
+    "Dernières séances": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recent workouts"
+          }
+        }
+      }
+    },
+    "Des cycles de progression, puis une semaine plus légère pour récupérer : charges −10 % et une série de moins par exercice. Les charges suivantes repartent de celles d'avant la décharge. Fatigue, douleurs ou stagnation : fais-la plus tôt.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Progression cycles, then a lighter week to recover: weights −10 % and one less set per exercise. Weights then pick up from where they were before the deload. Fatigue, pain or a plateau: do it sooner."
+          }
+        }
+      }
+    },
+    "Des estimations, pas des mesures ni un avis médical : suis ton poids sur deux ou trois semaines et ajuste de 100 à 200 kcal si besoin.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estimates, not measurements or medical advice: track your weight over two or three weeks and adjust by 100 to 200 kcal if needed."
+          }
+        }
+      }
+    },
+    "Dicter la série": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dictate the set"
+          }
+        }
+      }
+    },
+    "Disques": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plates"
+          }
+        }
+      }
+    },
+    "Disques à charger": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plates to load"
+          }
+        }
+      }
+    },
+    "Dit quelle séance de ta rotation t'attend, et se tait si tu t'es déjà entraîné. « Démarrer » lance la séance.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tells you which workout in your rotation is next, and stays quiet if you've already trained. “Start” launches the workout."
+          }
+        }
+      }
+    },
+    "Durée": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Duration"
+          }
+        }
+      }
+    },
+    "Durée : %lld min": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Duration: %lld min"
+          }
+        }
+      }
+    },
+    "Durée d'une séance": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Workout length"
+          }
+        }
+      }
+    },
+    "Début": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start"
+          }
+        }
+      }
+    },
+    "Décrire le repas, l'IA estime": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Describe the meal, the AI estimates"
+          }
+        }
+      }
+    },
+    "Décris ton repas avec les quantités si tu les connais, ou prends-le en photo. Les valeurs viennent de la table Ciqual.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Describe your meal with amounts if you know them, or take a photo of it. Values come from the Ciqual table."
+          }
+        }
+      }
+    },
+    "Déjà ajouté au journal": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Already added to the log"
+          }
+        }
+      }
+    },
+    "Démarre la prochaine séance de ta rotation, ou rouvre celle en cours.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Starts the next workout in your rotation, or reopens the one in progress."
+          }
+        }
+      }
+    },
+    "Démarrer": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start"
+          }
+        }
+      }
+    },
+    "Démarrer la séance": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start workout"
+          }
+        }
+      }
+    },
+    "Dépense réelle (3 semaines)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actual expenditure (3 weeks)"
+          }
+        }
+      }
+    },
+    "E-mail": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Email"
+          }
+        }
+      }
+    },
+    "Eau": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Water"
+          }
+        }
+      }
+    },
+    "Efface ton compte et tout ce qu'il contient sur le site. Les données de ce téléphone restent.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erases your account and everything in it on the website. Data on this phone stays."
+          }
+        }
+      }
+    },
+    "Effacer le plan": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clear the plan"
+          }
+        }
+      }
+    },
+    "Effacer les filtres": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clear filters"
+          }
+        }
+      }
+    },
+    "Elle s'affiche à chaque fois que tu fais l'exercice.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It shows up every time you do the exercise."
+          }
+        }
+      }
+    },
+    "Elle sort de la rotation. Les séances déjà faites restent dans l'historique. Tu peux la restaurer depuis Séance › Séances types archivées.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It leaves the rotation. Workouts already done stay in your history. You can restore it from Workout › Archived routines."
+          }
+        }
+      }
+    },
+    "En attente": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pending"
+          }
+        }
+      }
+    },
+    "Enregistrer": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save"
+          }
+        }
+      }
+    },
+    "Enregistré": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saved"
+          }
+        }
+      }
+    },
+    "Entraînement": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Training"
+          }
+        }
+      }
+    },
+    "Envoi de « %@ »…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sending “%@”…"
+          }
+        }
+      }
+    },
+    "Envoyer": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send"
+          }
+        }
+      }
+    },
+    "Estimer": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estimate"
+          }
+        }
+      }
+    },
+    "Estimer un repas": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estimate a meal"
+          }
+        }
+      }
+    },
+    "Estimer un repas (IA)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estimate a meal (AI)"
+          }
+        }
+      }
+    },
+    "Ex. une assiette de pâtes bolognaise, un yaourt et une pomme": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "E.g. a plate of spaghetti bolognese, a yogurt and an apple"
+          }
+        }
+      }
+    },
+    "Exercices": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exercises"
+          }
+        }
+      }
+    },
+    "Exporter": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export"
+          }
+        }
+      }
+    },
+    "Exporter ma sauvegarde d'abord": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export my backup first"
+          }
+        }
+      }
+    },
+    "FONTE": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FONTE"
+          }
+        }
+      }
+    },
+    "Faire la décharge cette semaine": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deload this week"
+          }
+        }
+      }
+    },
+    "Fait le %@.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done on %@."
+          }
+        }
+      }
+    },
+    "Favoris": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Favorites"
+          }
+        }
+      }
+    },
+    "Fermer": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close"
+          }
+        }
+      }
+    },
+    "Fermer le pavé": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close keypad"
+          }
+        }
+      }
+    },
+    "Fonctions IA dans l'app": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI features in the app"
+          }
+        }
+      }
+    },
+    "Fonte": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fonte"
+          }
+        }
+      }
+    },
+    "Fonte sur le web": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fonte on the web"
+          }
+        }
+      }
+    },
+    "Format": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Format"
+          }
+        }
+      }
+    },
+    "Fourchette": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Range"
+          }
+        }
+      }
+    },
+    "Fréquence cardiaque": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heart rate"
+          }
+        }
+      }
+    },
+    "Fréquence cardiaque de ta montre, pas, poids, et tes séances enregistrées dans Santé.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heart rate from your watch, steps, weight, and your workouts saved to Health."
+          }
+        }
+      }
+    },
+    "Glucides": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carbs"
+          }
+        }
+      }
+    },
+    "Go": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Go"
+          }
+        }
+      }
+    },
+    "Grammes": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grams"
+          }
+        }
+      }
+    },
+    "Guide nutrition": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nutrition guide"
+          }
+        }
+      }
+    },
+    "Générer maintenant": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Generate now"
+          }
+        }
+      }
+    },
+    "Heure": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Time"
+          }
+        }
+      }
+    },
+    "Heure de Paris. Le site place tes prochaines séances de la rotation sur ces jours, dans l'agenda abonné.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paris time. The website puts your next rotation workouts on these days, in the subscribed calendar."
+          }
+        }
+      }
+    },
+    "Heure de début": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start time"
+          }
+        }
+      }
+    },
+    "Hevy (CSV)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hevy (CSV)"
+          }
+        }
+      }
+    },
+    "Historique": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "History"
+          }
+        }
+      }
+    },
+    "Historique Fonte (CSV)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fonte history (CSV)"
+          }
+        }
+      }
+    },
+    "Historique des séances": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Workout history"
+          }
+        }
+      }
+    },
+    "Hors ligne : %lld changement%@ partiront dès que tu captes.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Offline: %lld change%@ will go out as soon as you're back online."
+          }
+        }
+      }
+    },
+    "Hors ligne : rien en attente.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Offline: nothing pending."
+          }
+        }
+      }
+    },
+    "Hors salle": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Away from the gym"
+          }
+        }
+      }
+    },
+    "IA activée sur mon compte": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI enabled on my account"
+          }
+        }
+      }
+    },
+    "Identifiant d'un exercice de la base libre free-exercise-db, par exemple Barbell_Squat. Le même que sur le site.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ID of an exercise from the open free-exercise-db database, for example Barbell_Squat. Same as on the website."
+          }
+        }
+      }
+    },
+    "Il connaît tes séances, tes records et ta nutrition (compte Fonte connecté).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It knows your workouts, PRs and nutrition (Fonte account connected)."
+          }
+        }
+      }
+    },
+    "Il disparaît aussi des séances types où il est. Tu ne l'as jamais fait : aucun historique n'est perdu.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It's also removed from the routines it's in. You've never done it: no history is lost."
+          }
+        }
+      }
+    },
+    "Il manque des informations": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Some information is missing"
+          }
+        }
+      }
+    },
+    "Il reste": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remaining"
+          }
+        }
+      }
+    },
+    "Il te manque %lld g de protéines": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You're %lld g of protein short"
+          }
+        }
+      }
+    },
+    "Importer": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import"
+          }
+        }
+      }
+    },
+    "Importer mes pesées de Santé": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import my weigh-ins from Health"
+          }
+        }
+      }
+    },
+    "Impossible avec les disques standard.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not possible with standard plates."
+          }
+        }
+      }
+    },
+    "Informations légales": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Legal information"
+          }
+        }
+      }
+    },
+    "Ingrédient": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ingredient"
+          }
+        }
+      }
+    },
+    "Ingrédients": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ingredients"
+          }
+        }
+      }
+    },
+    "Installer": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Install"
+          }
+        }
+      }
+    },
+    "Installer %@ ?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Install %@?"
+          }
+        }
+      }
+    },
+    "Installer un programme tout fait": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Install a ready-made program"
+          }
+        }
+      }
+    },
+    "Intelligence artificielle": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Artificial intelligence"
+          }
+        }
+      }
+    },
+    "J": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "T"
+          }
+        }
+      }
+    },
+    "Jamais": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Never"
+          }
+        }
+      }
+    },
+    "Je pars de zéro": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I'm starting from scratch"
+          }
+        }
+      }
+    },
+    "Je t'écoute… (touche pour arrêter)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Listening… (tap to stop)"
+          }
+        }
+      }
+    },
+    "Jour": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Day"
+          }
+        }
+      }
+    },
+    "Jour précédent": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Previous day"
+          }
+        }
+      }
+    },
+    "Jour suivant": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next day"
+          }
+        }
+      }
+    },
+    "Jour à copier": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Day to copy"
+          }
+        }
+      }
+    },
+    "Jusqu'à %lld h": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Until %lld:00"
+          }
+        }
+      }
+    },
+    "Juste des protéines ? Remplis seulement cette ligne.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Just protein? Fill in only this row."
+          }
+        }
+      }
+    },
+    "L": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "M"
+          }
+        }
+      }
+    },
+    "L'IA est ouverte compte par compte. Ta demande part à l'administrateur.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI is enabled account by account. Your request goes to the admin."
+          }
+        }
+      }
+    },
+    "L'IA tourne sur le serveur Fonte, avec ton compte : aucune clé n'est rangée sur le téléphone.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The AI runs on the Fonte server, with your account: no key is stored on the phone."
+          }
+        }
+      }
+    },
+    "L'ancien lien cesse de marcher tout de suite : les agendas abonnés devront prendre le nouveau.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The old link stops working right away: subscribed calendars will need the new one."
+          }
+        }
+      }
+    },
+    "L'iPhone n'est pas joignable : la séance démarrera dès qu'il le sera.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Can't reach the iPhone: the workout will start as soon as it's reachable."
+          }
+        }
+      }
+    },
+    "La conversation est effacée. Ce qu'il sait de toi est gardé.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The conversation is cleared. What it knows about you is kept."
+          }
+        }
+      }
+    },
+    "La formule disait %lld kcal : tu dépenses %lld kcal de moins que prévu. Tu peux mettre tes calories à la main dans ton profil.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The formula said %lld kcal: you burn %lld kcal less than expected. You can set your calories manually in your profile."
+          }
+        }
+      }
+    },
+    "La formule disait %lld kcal : tu dépenses %lld kcal de plus que prévu. Tu peux mettre tes calories à la main dans ton profil.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The formula said %lld kcal: you burn %lld kcal more than expected. You can set your calories manually in your profile."
+          }
+        }
+      }
+    },
+    "La sauvegarde contient tout ton compte : exercices, séances types, historique, mesures, journal, aliments perso, recettes, coach, réglages. L'historique a une ligne par série, il s'ouvre dans Numbers ou Excel.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The backup contains your whole account: exercises, routines, history, measurements, log, custom foods, recipes, coach, settings. The history has one row per set and opens in Numbers or Excel."
+          }
+        }
+      }
+    },
+    "La séance sera aussi enregistrée dans Apple Santé.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The workout will also be saved to Apple Health."
+          }
+        }
+      }
+    },
+    "La séance à faire, et ta régularité de la semaine. Touche pour démarrer.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your next workout, and your consistency this week. Tap to start."
+          }
+        }
+      }
+    },
+    "Laisse vide ce que tu ne connais pas.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leave blank what you don't know."
+          }
+        }
+      }
+    },
+    "Laisse vide pour garder le texte de Fonte, souvent calculé (ce qu'il te manque, ta séance…).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leave blank to keep Fonte's text, often calculated (what you're missing, your workout…)."
+          }
+        }
+      }
+    },
+    "Laisse vide pour que Fonte les calcule (Mifflin-St Jeor, ton activité et ton objectif).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leave blank to let Fonte calculate them (Mifflin-St Jeor, your activity and your goal)."
+          }
+        }
+      }
+    },
+    "Le calcul de tes besoins": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How your targets are calculated"
+          }
+        }
+      }
+    },
+    "Le coach compose tes repas d'un à sept jours, selon tes besoins, tes goûts, ton budget et ton temps.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The coach plans your meals for one to seven days, based on your targets, tastes, budget and time."
+          }
+        }
+      }
+    },
+    "Le coach réfléchit…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The coach is thinking…"
+          }
+        }
+      }
+    },
+    "Le coach tourne sur le serveur Fonte et lit tes séances synchronisées.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The coach runs on the Fonte server and reads your synced workouts."
+          }
+        }
+      }
+    },
+    "Le lien ne montre rien tant que ton profil n'est pas public.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The link shows nothing until your profile is public."
+          }
+        }
+      }
+    },
+    "Le site a répondu par une erreur (%lld). Réessaie plus tard.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The website returned an error (%lld). Try again later."
+          }
+        }
+      }
+    },
+    "Le site n'a pas renvoyé de jeton.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The website didn't return a token."
+          }
+        }
+      }
+    },
+    "Le site n'est pas en HTTPS : ton agenda ne pourrait pas le joindre.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The website isn't on HTTPS: your calendar couldn't reach it."
+          }
+        }
+      }
+    },
+    "Le site ne reconnaît plus ce téléphone. Reconnecte ton compte (Plus › Compte Fonte).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The website no longer recognizes this phone. Reconnect your account (More › Fonte account)."
+          }
+        }
+      }
+    },
+    "Le site ne reconnaît plus ce téléphone. Reconnecte ton compte.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The website no longer recognizes this phone. Reconnect your account."
+          }
+        }
+      }
+    },
+    "Les bases": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The basics"
+          }
+        }
+      }
+    },
+    "Les notifications sont coupées pour Fonte. Active-les dans Réglages › Notifications › Fonte.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notifications are off for Fonte. Turn them on in Settings › Notifications › Fonte."
+          }
+        }
+      }
+    },
+    "Les séances déjà faites restent dans l'historique.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Workouts you already did stay in your history."
+          }
+        }
+      }
+    },
+    "Les séances tournent dans cet ordre. Pour le changer, va dans Séance, puis « Ordre de la rotation ».": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Workouts rotate in this order. To change it, go to Workout, then “Rotation order”."
+          }
+        }
+      }
+    },
+    "Les séances types tournent dans cet ordre : après celle-ci vient la suivante.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Routines rotate in this order: after this one comes the next."
+          }
+        }
+      }
+    },
+    "Les séances types tournent dans cet ordre : après la dernière faite vient la suivante de la liste. Fais glisser pour changer l'ordre.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Routines rotate in this order: after the last one you did comes the next one on the list. Drag to change the order."
+          }
+        }
+      }
+    },
+    "Les séries notées seront perdues.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The sets you logged will be lost."
+          }
+        }
+      }
+    },
+    "Lien copié": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Link copied"
+          }
+        }
+      }
+    },
+    "Lipides": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fat"
+          }
+        }
+      }
+    },
+    "Lire le guide nutrition": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Read the nutrition guide"
+          }
+        }
+      }
+    },
+    "Lire tout": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Read all"
+          }
+        }
+      }
+    },
+    "Liste": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "List"
+          }
+        }
+      }
+    },
+    "Liste de courses": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shopping list"
+          }
+        }
+      }
+    },
+    "M": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "T"
+          }
+        }
+      }
+    },
+    "Ma semaine": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "My week"
+          }
+        }
+      }
+    },
+    "Masse grasse (%)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Body fat (%)"
+          }
+        }
+      }
+    },
+    "Matériel": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Equipment"
+          }
+        }
+      }
+    },
+    "Maxi %lld %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Max %lld %@"
+          }
+        }
+      }
+    },
+    "Meilleure série": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Best set"
+          }
+        }
+      }
+    },
+    "Mensurations": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Measurements"
+          }
+        }
+      }
+    },
+    "Mensurations (cm)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Measurements (cm)"
+          }
+        }
+      }
+    },
+    "Mentions légales": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Legal notice"
+          }
+        }
+      }
+    },
+    "Mes aliments": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "My foods"
+          }
+        }
+      }
+    },
+    "Mes données": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "My data"
+          }
+        }
+      }
+    },
+    "Mes données (export, import)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "My data (export, import)"
+          }
+        }
+      }
+    },
+    "Mes préférences": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "My preferences"
+          }
+        }
+      }
+    },
+    "Mes recettes": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "My recipes"
+          }
+        }
+      }
+    },
+    "Mes repas": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "My meals"
+          }
+        }
+      }
+    },
+    "Mesure": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Measure"
+          }
+        }
+      }
+    },
+    "Mesures": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Measurements"
+          }
+        }
+      }
+    },
+    "Mini %lld %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Min %lld %@"
+          }
+        }
+      }
+    },
+    "Modifier": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit"
+          }
+        }
+      }
+    },
+    "Modifier la séance": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit workout"
+          }
+        }
+      }
+    },
+    "Modèle": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Template"
+          }
+        }
+      }
+    },
+    "Mon aliment": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "My food"
+          }
+        }
+      }
+    },
+    "Mon compte": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "My account"
+          }
+        }
+      }
+    },
+    "Mon profil et mon activité": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "My profile and activity"
+          }
+        }
+      }
+    },
+    "Montre ou cache le coach, l'estimation des repas, le plan de repas et les bilans. Les chiffres de référence (1RM, charges proposées, besoins) viennent toujours du calcul, jamais de l'IA.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shows or hides the coach, meal estimates, the meal plan and reviews. Reference numbers (1RM, suggested weights, needs) always come from the math, never from the AI."
+          }
+        }
+      }
+    },
+    "Moyenne (jours notés)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Average (logged days)"
+          }
+        }
+      }
+    },
+    "Moyenne mangée, corrigée de la tendance du poids (7 700 kcal par kg). Plus juste que les formules après quelques semaines.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Average eaten, adjusted for your weight trend (7,700 kcal per kg). More accurate than formulas after a few weeks."
+          }
+        }
+      }
+    },
+    "Muscle": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muscle"
+          }
+        }
+      }
+    },
+    "Muscles travaillés": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muscles worked"
+          }
+        }
+      }
+    },
+    "Ne pas préciser": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prefer not to say"
+          }
+        }
+      }
+    },
+    "Ne sonne pas si ce repas est déjà noté. « Noter » ouvre directement ce repas.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Doesn't ring if this meal is already logged. “Log” opens this meal directly."
+          }
+        }
+      }
+    },
+    "Ne sonne pas si tu t'es déjà pesé aujourd'hui.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Doesn't ring if you've already weighed in today."
+          }
+        }
+      }
+    },
+    "Ne sonne que s'il te manque au moins 20 g, et dit combien. « +20 g » depuis la notification.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only rings if you're at least 20 g short, and says how much. “+20 g” right from the notification."
+          }
+        }
+      }
+    },
+    "Niveau": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Level"
+          }
+        }
+      }
+    },
+    "Niveau de force": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Strength level"
+          }
+        }
+      }
+    },
+    "Nom": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name"
+          }
+        }
+      }
+    },
+    "Nom (ex. 1 barre, 1 pot)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name (e.g. 1 bar, 1 tub)"
+          }
+        }
+      }
+    },
+    "Nom (ex. Chili maison)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name (e.g. Homemade chili)"
+          }
+        }
+      }
+    },
+    "Nom (ex. Skyr nature Siggi's)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name (e.g. Siggi's plain skyr)"
+          }
+        }
+      }
+    },
+    "Nom affiché": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Display name"
+          }
+        }
+      }
+    },
+    "Non connecté": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not signed in"
+          }
+        }
+      }
+    },
+    "Note (facultatif)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Note (optional)"
+          }
+        }
+      }
+    },
+    "Note tes repas et pèse-toi pendant 2 à 3 semaines : Fonte calculera ta vraie dépense à partir de ce que tu manges et de l'évolution de ton poids. Pour l'instant : %lld jour noté sur les 21 derniers.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Log your meals and weigh in for 2 to 3 weeks: Fonte will work out your real expenditure from what you eat and how your weight changes. So far: %lld day logged in the last 21."
+          }
+        }
+      }
+    },
+    "Note tes repas et pèse-toi pendant 2 à 3 semaines : Fonte calculera ta vraie dépense à partir de ce que tu manges et de l'évolution de ton poids. Pour l'instant : %lld jours notés sur les 21 derniers.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Log your meals and weigh in for 2 to 3 weeks: Fonte will work out your real expenditure from what you eat and how your weight changes. So far: %lld days logged in the last 21."
+          }
+        }
+      }
+    },
+    "Note ton dîner pour boucler la journée.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Log your dinner to wrap up the day."
+          }
+        }
+      }
+    },
+    "Note ton petit-déj. Des protéines dès le matin aident à atteindre tes %lld g.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Log your breakfast. Protein in the morning helps you hit your %lld g."
+          }
+        }
+      }
+    },
+    "Note ton poids (onglet Corps) pour situer ta force.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Log your weight (Body tab) to see where your strength stands."
+          }
+        }
+      }
+    },
+    "Note épinglée (réglage du siège, prise…)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pinned note (seat setting, grip…)"
+          }
+        }
+      }
+    },
+    "Noter mon poids": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Log my weight"
+          }
+        }
+      }
+    },
+    "Noter un repas": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Log a meal"
+          }
+        }
+      }
+    },
+    "Noter une séance passée": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Log a past workout"
+          }
+        }
+      }
+    },
+    "Notes": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notes"
+          }
+        }
+      }
+    },
+    "Notes (facultatif)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notes (optional)"
+          }
+        }
+      }
+    },
+    "Notes (objectif, consignes…)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notes (goal, cues…)"
+          }
+        }
+      }
+    },
+    "Nouveau lien": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New link"
+          }
+        }
+      }
+    },
+    "Nouveautés": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What's new"
+          }
+        }
+      }
+    },
+    "Nouvel aliment": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New food"
+          }
+        }
+      }
+    },
+    "Nouvel exercice": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New exercise"
+          }
+        }
+      }
+    },
+    "Nouvelle conversation": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New conversation"
+          }
+        }
+      }
+    },
+    "Nouvelle mesure": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New measurement"
+          }
+        }
+      }
+    },
+    "Nouvelle recette": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New recipe"
+          }
+        }
+      }
+    },
+    "Nouvelle séance type": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New routine"
+          }
+        }
+      }
+    },
+    "Nutrition": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nutrition"
+          }
+        }
+      }
+    },
+    "OK": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done"
+          }
+        }
+      }
+    },
+    "Objectif": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Goal"
+          }
+        }
+      }
+    },
+    "Objectif : %@ L aujourd'hui.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Goal: %@ L today."
+          }
+        }
+      }
+    },
+    "Objectif atteint": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Goal reached"
+          }
+        }
+      }
+    },
+    "Objectif à calculer": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Goal to calculate"
+          }
+        }
+      }
+    },
+    "Objectifs à la main (facultatif)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manual targets (optional)"
+          }
+        }
+      }
+    },
+    "Options": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Options"
+          }
+        }
+      }
+    },
+    "Ordre de la rotation": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rotation order"
+          }
+        }
+      }
+    },
+    "Ordre des exercices": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exercise order"
+          }
+        }
+      }
+    },
+    "Ouvre Fonte pour voir ta journée.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Fonte to see your day."
+          }
+        }
+      }
+    },
+    "P": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "P"
+          }
+        }
+      }
+    },
+    "P %@ g": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "P %@ g"
+          }
+        }
+      }
+    },
+    "Palier : %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Step: %@"
+          }
+        }
+      }
+    },
+    "Par défaut": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Default"
+          }
+        }
+      }
+    },
+    "Par portion": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per serving"
+          }
+        }
+      }
+    },
+    "Par portion : %lld kcal · P %@ g · G %@ g · L %@ g": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per serving: %lld kcal · P %@ g · C %@ g · F %@ g"
+          }
+        }
+      }
+    },
+    "Partager le bilan en image": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share the summary as an image"
+          }
+        }
+      }
+    },
+    "Partager le lien": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share link"
+          }
+        }
+      }
+    },
+    "Pas besoin d'être parfait": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No need to be perfect"
+          }
+        }
+      }
+    },
+    "Pas de nouveau record sur les 3 dernières séances. Essaie une semaine de décharge (−10 % de charge), une autre fourchette de répétitions, ou une variante de l'exercice.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No new PR in the last 3 workouts. Try a deload week (−10% weight), a different rep range, or a variation of the exercise."
+          }
+        }
+      }
+    },
+    "Pas de photo pour cet identifiant.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No photo for this ID."
+          }
+        }
+      }
+    },
+    "Pas encore d'aliment à toi": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No foods of your own yet"
+          }
+        }
+      }
+    },
+    "Pas encore de bilan. Il se fait tout seul le dimanche soir.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No review yet. It's made automatically on Sunday evening."
+          }
+        }
+      }
+    },
+    "Pas encore de photo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No photos yet"
+          }
+        }
+      }
+    },
+    "Pas encore de plan": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No plan yet"
+          }
+        }
+      }
+    },
+    "Pas encore de recette": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No recipes yet"
+          }
+        }
+      }
+    },
+    "Pas encore de séance": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No workouts yet"
+          }
+        }
+      }
+    },
+    "Pas encore fait.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not done yet."
+          }
+        }
+      }
+    },
+    "Passer": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skip"
+          }
+        }
+      }
+    },
+    "Passer le repos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skip rest"
+          }
+        }
+      }
+    },
+    "Perso": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Custom"
+          }
+        }
+      }
+    },
+    "Pesée": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weigh-in"
+          }
+        }
+      }
+    },
+    "Pesée du matin": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Morning weigh-in"
+          }
+        }
+      }
+    },
+    "Photo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Photo"
+          }
+        }
+      }
+    },
+    "Photo de profil": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profile photo"
+          }
+        }
+      }
+    },
+    "Photo prise d'au-dessus, toute l'assiette visible, avec les couverts à côté : l'IA s'en sert pour juger les portions. Vérifie les grammes ensuite.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Photo taken from above, whole plate visible, with cutlery next to it: the AI uses it to judge portions. Check the grams afterward."
+          }
+        }
+      }
+    },
+    "Photos de progression": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Progress photos"
+          }
+        }
+      }
+    },
+    "Photos et consignes des exercices : free-exercise-db (domaine public).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exercise photos and instructions: free-exercise-db (public domain)."
+          }
+        }
+      }
+    },
+    "Photothèque": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Photo library"
+          }
+        }
+      }
+    },
+    "Place dans la rotation : %lld sur %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Place in rotation: %lld of %lld"
+          }
+        }
+      }
+    },
+    "Planning": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schedule"
+          }
+        }
+      }
+    },
+    "Plus": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "More"
+          }
+        }
+      }
+    },
+    "Plus grand, plus lourd, plus jeune ou plus actif : plus de besoins. L'inverse : moins.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taller, heavier, younger or more active: higher needs. The opposite: lower."
+          }
+        }
+      }
+    },
+    "Poids": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weight"
+          }
+        }
+      }
+    },
+    "Poids (kg)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weight (kg)"
+          }
+        }
+      }
+    },
+    "Portion : %@ (%@ g)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serving: %@ (%@ g)"
+          }
+        }
+      }
+    },
+    "Portion habituelle (facultatif)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usual serving (optional)"
+          }
+        }
+      }
+    },
+    "Pose ta question": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ask your question"
+          }
+        }
+      }
+    },
+    "Poulet, riz, skyr…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chicken, rice, skyr…"
+          }
+        }
+      }
+    },
+    "Pour 100 g": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per 100 g"
+          }
+        }
+      }
+    },
+    "Pour aller plus loin": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Going further"
+          }
+        }
+      }
+    },
+    "Pour calculer tes calories, il manque %@.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To calculate your calories, we still need %@."
+          }
+        }
+      }
+    },
+    "Pour confirmer, tape %@.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To confirm, type %@."
+          }
+        }
+      }
+    },
+    "Pour un adulte modérément actif. Utile pour se situer, pas pour remplacer ton calcul.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "For a moderately active adult. Useful as a reference, not a replacement for your own calculation."
+          }
+        }
+      }
+    },
+    "Prendre en photo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Take a photo"
+          }
+        }
+      }
+    },
+    "Prochaine": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next"
+          }
+        }
+      }
+    },
+    "Prochaine séance": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next workout"
+          }
+        }
+      }
+    },
+    "Produits scannés : Open Food Facts (ODbL).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scanned products: Open Food Facts (ODbL)."
+          }
+        }
+      }
+    },
+    "Profil": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profile"
+          }
+        }
+      }
+    },
+    "Profil et objectifs": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profile and goals"
+          }
+        }
+      }
+    },
+    "Profil indisponible": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profile unavailable"
+          }
+        }
+      }
+    },
+    "Profil public": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Public profile"
+          }
+        }
+      }
+    },
+    "Programmes": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Programs"
+          }
+        }
+      }
+    },
+    "Programmes tout faits": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ready-made programs"
+          }
+        }
+      }
+    },
+    "Progrès": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Progress"
+          }
+        }
+      }
+    },
+    "Proposée quand tu ajoutes cet aliment, pour ne pas avoir à peser.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suggested when you add this food, so you don't have to weigh it."
+          }
+        }
+      }
+    },
+    "Protéines": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Protein"
+          }
+        }
+      }
+    },
+    "Protéines %lld/%lld g": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Protein %lld/%lld g"
+          }
+        }
+      }
+    },
+    "Protéines (g)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Protein (g)"
+          }
+        }
+      }
+    },
+    "Protéines du soir": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Evening protein"
+          }
+        }
+      }
+    },
+    "Protéines rapides": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quick protein"
+          }
+        }
+      }
+    },
+    "Protéines, 7 jours": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Protein, 7 days"
+          }
+        }
+      }
+    },
+    "Protéines, calories et eau du jour.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today's protein, calories and water."
+          }
+        }
+      }
+    },
+    "Précision (ex. je mange au self le midi)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Details (e.g. I eat at the cafeteria at lunch)"
+          }
+        }
+      }
+    },
+    "Précision facultative : sans la sauce, 200 g de riz…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Optional details: no sauce, 200 g of rice…"
+          }
+        }
+      }
+    },
+    "Précédent": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Previous"
+          }
+        }
+      }
+    },
+    "Prénom": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "First name"
+          }
+        }
+      }
+    },
+    "Préparation": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preparation"
+          }
+        }
+      }
+    },
+    "Préparer": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prepare"
+          }
+        }
+      }
+    },
+    "Préparer de nouveaux repas": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plan new meals"
+          }
+        }
+      }
+    },
+    "Préparer mes repas": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plan my meals"
+          }
+        }
+      }
+    },
+    "Préparer mes repas (IA)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plan my meals (AI)"
+          }
+        }
+      }
+    },
+    "Pseudo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Username"
+          }
+        }
+      }
+    },
+    "Pseudo : 3 à 30 caractères, lettres minuscules, chiffres et tirets. Nom : 40 caractères au plus.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Username: 3 to 30 characters, lowercase letters, numbers and hyphens. Name: 40 characters max."
+          }
+        }
+      }
+    },
+    "Pèse les ingrédients crus, pour toute la recette.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weigh the raw ingredients, for the whole recipe."
+          }
+        }
+      }
+    },
+    "Pèse les ingrédients d'un plat une fois, puis ajoute-le au journal en portions.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weigh a dish's ingredients once, then add it to your log in servings."
+          }
+        }
+      }
+    },
+    "Période": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Period"
+          }
+        }
+      }
+    },
+    "Périodisation": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Periodization"
+          }
+        }
+      }
+    },
+    "Qu'est-ce que tu manges ? Ça prend 20 secondes à noter.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What are you eating? It takes 20 seconds to log."
+          }
+        }
+      }
+    },
+    "Quand": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When"
+          }
+        }
+      }
+    },
+    "Quand demander l'avis d'un professionnel": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When to ask a professional"
+          }
+        }
+      }
+    },
+    "Quand les bases sont en place depuis quelques mois : des réglages plus fins, qui comptent surtout après la première ou la deuxième année.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Once the basics have been in place for a few months: finer adjustments, which matter mostly after your first or second year."
+          }
+        }
+      }
+    },
+    "Quantité": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quantity"
+          }
+        }
+      }
+    },
+    "Quantité (ml)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quantity (ml)"
+          }
+        }
+      }
+    },
+    "Qui tu es": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "About you"
+          }
+        }
+      }
+    },
+    "Quoi": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What"
+          }
+        }
+      }
+    },
+    "Quoi ? (ex. shaker de whey)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What? (e.g. whey shake)"
+          }
+        }
+      }
+    },
+    "Quoi ? Shaker, poulet, skyr… (facultatif)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What? Shake, chicken, skyr… (optional)"
+          }
+        }
+      }
+    },
+    "Quoi de neuf": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What's new"
+          }
+        }
+      }
+    },
+    "RPE": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RPE"
+          }
+        }
+      }
+    },
+    "Rappel": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reminder"
+          }
+        }
+      }
+    },
+    "Rappels": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reminders"
+          }
+        }
+      }
+    },
+    "Recadrée en carré au centre, puis réduite à 500 × 500 px. Elle est enregistrée tout de suite.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cropped to a centered square, then scaled down to 500 × 500 px. It's saved right away."
+          }
+        }
+      }
+    },
+    "Recette": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recipe"
+          }
+        }
+      }
+    },
+    "Rechercher un exercice": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search exercises"
+          }
+        }
+      }
+    },
+    "Reconnaître tout seul (CSV)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detect automatically (CSV)"
+          }
+        }
+      }
+    },
+    "Recopie l'étiquette d'un produit pour le retrouver dans tes favoris.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy a product's label to find it in your favorites."
+          }
+        }
+      }
+    },
+    "Recopie le tableau de l'étiquette, colonne « pour 100 g ».": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy the label's table, “per 100 g” column."
+          }
+        }
+      }
+    },
+    "Recopier celui d'un autre jour": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy from another day"
+          }
+        }
+      }
+    },
+    "Recopier celui de la veille": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy from yesterday"
+          }
+        }
+      }
+    },
+    "Records": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PRs"
+          }
+        }
+      }
+    },
+    "Records battus": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PRs broken"
+          }
+        }
+      }
+    },
+    "Records de %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ PRs"
+          }
+        }
+      }
+    },
+    "Records, 30 derniers jours": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PRs, last 30 days"
+          }
+        }
+      }
+    },
+    "Refaire le bilan": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Redo the review"
+          }
+        }
+      }
+    },
+    "Remettre les rappels de départ": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore default reminders"
+          }
+        }
+      }
+    },
+    "Remplacer l'exercice": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Replace exercise"
+          }
+        }
+      }
+    },
+    "Remplacer mes données": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Replace my data"
+          }
+        }
+      }
+    },
+    "Remplacer mes données ?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Replace my data?"
+          }
+        }
+      }
+    },
+    "Remplacer mes séances types": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Replace my routines"
+          }
+        }
+      }
+    },
+    "Rendre mon profil public": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Make my profile public"
+          }
+        }
+      }
+    },
+    "Repartir de zéro ?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start over?"
+          }
+        }
+      }
+    },
+    "Repartir en semaine 1": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restart at week 1"
+          }
+        }
+      }
+    },
+    "Repas": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meals"
+          }
+        }
+      }
+    },
+    "Repos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rest"
+          }
+        }
+      }
+    },
+    "Repos %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rest %@"
+          }
+        }
+      }
+    },
+    "Repos : %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rest: %@"
+          }
+        }
+      }
+    },
+    "Repos terminé": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rest over"
+          }
+        }
+      }
+    },
+    "Repos · %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rest · %@"
+          }
+        }
+      }
+    },
+    "Reps maxi : %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Max reps: %lld"
+          }
+        }
+      }
+    },
+    "Reps mini : %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Min reps: %lld"
+          }
+        }
+      }
+    },
+    "Repère : 1,6 à 2,2 g par kg de poids de corps. L'objectif se règle dans ton profil.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guideline: 1.6 to 2.2 g per kg of body weight. Set your target in your profile."
+          }
+        }
+      }
+    },
+    "Repères : 85 % et plus pour la force, 65 à 80 % pour le volume, 50 à 60 % pour la technique et l'échauffement.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guidelines: 85% and up for strength, 65 to 80% for volume, 50 to 60% for technique and warm-up."
+          }
+        }
+      }
+    },
+    "Repères moyens": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Average guidelines"
+          }
+        }
+      }
+    },
+    "Restaurer": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore"
+          }
+        }
+      }
+    },
+    "Reste de la veille": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yesterday's leftovers"
+          }
+        }
+      }
+    },
+    "Retape ton adresse e-mail": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retype your email address"
+          }
+        }
+      }
+    },
+    "Retire « %@ » du journal.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Removes “%@” from the log."
+          }
+        }
+      }
+    },
+    "Retirer %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove %@"
+          }
+        }
+      }
+    },
+    "Retirer de la séance": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove from workout"
+          }
+        }
+      }
+    },
+    "Retirer du journal": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove from log"
+          }
+        }
+      }
+    },
+    "Retirer la photo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove photo"
+          }
+        }
+      }
+    },
+    "Rien de coché : toute la journée.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing checked: all day."
+          }
+        }
+      }
+    },
+    "Rien trouvé": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing found"
+          }
+        }
+      }
+    },
+    "Rien trouvé. Essaie un autre mot, ou scanne le code-barres.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing found. Try another word, or scan the barcode."
+          }
+        }
+      }
+    },
+    "Rien à copier ce jour-là.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing to copy that day."
+          }
+        }
+      }
+    },
+    "Riz, poulet, huile d'olive…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rice, chicken, olive oil…"
+          }
+        }
+      }
+    },
+    "Récents": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recent"
+          }
+        }
+      }
+    },
+    "Réessayer": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try again"
+          }
+        }
+      }
+    },
+    "Réglages": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Settings"
+          }
+        }
+      }
+    },
+    "Réglages de l'IA": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI settings"
+          }
+        }
+      }
+    },
+    "Réglages indisponibles": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Settings unavailable"
+          }
+        }
+      }
+    },
+    "Réordonner": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reorder"
+          }
+        }
+      }
+    },
+    "Répéter dans la journée": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repeat during the day"
+          }
+        }
+      }
+    },
+    "Répétitions": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reps"
+          }
+        }
+      }
+    },
+    "Résultat": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Result"
+          }
+        }
+      }
+    },
+    "S": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "S"
+          }
+        }
+      }
+    },
+    "S'abonner dans Calendrier": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Subscribe in Calendar"
+          }
+        }
+      }
+    },
+    "S'arrête quand ton objectif d'eau est atteint. +25 cl ou +50 cl sans ouvrir l'app.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stops once you hit your water goal. +25 cl or +50 cl without opening the app."
+          }
+        }
+      }
+    },
+    "Saisie libre": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Free entry"
+          }
+        }
+      }
+    },
+    "Sans repas": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No meal"
+          }
+        }
+      }
+    },
+    "Sans réglage, la fourchette de reps et le repos sont ceux de l'exercice. Même lettre de superset : enchaînés sans repos.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If left unset, the rep range and rest come from the exercise. Same superset letter: done back to back without rest."
+          }
+        }
+      }
+    },
+    "Sauvegarde Fonte (JSON)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fonte backup (JSON)"
+          }
+        }
+      }
+    },
+    "Se connecter": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign in"
+          }
+        }
+      }
+    },
+    "Se connecter ou créer un compte": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign in or create an account"
+          }
+        }
+      }
+    },
+    "Se déconnecter": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign out"
+          }
+        }
+      }
+    },
+    "Semaine %lld sur %lld, décharge ensuite": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Week %lld of %lld, deload next"
+          }
+        }
+      }
+    },
+    "Semaine de décharge": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deload week"
+          }
+        }
+      }
+    },
+    "Semaine de décharge : charges −10 % et une série de moins, loin de l'échec. Cette séance ne compte pas pour la progression.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deload week: weights −10% and one fewer set, far from failure. This workout doesn't count toward progression."
+          }
+        }
+      }
+    },
+    "Sert au calcul des disques et de l'échauffement automatique.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Used for the plate calculator and automatic warm-up."
+          }
+        }
+      }
+    },
+    "Serveur": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Server"
+          }
+        }
+      }
+    },
+    "Ses séances deviennent ta rotation.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Its workouts become your rotation."
+          }
+        }
+      }
+    },
+    "Ses séries disparaissent aussi des records et des courbes. Elle reste dans Apple Santé.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Its sets are also removed from PRs and charts. It stays in Apple Health."
+          }
+        }
+      }
+    },
+    "Sexe": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sex"
+          }
+        }
+      }
+    },
+    "Si tu héberges ton propre Fonte, mets son adresse avant de te connecter.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If you host your own Fonte, enter its address before signing in."
+          }
+        }
+      }
+    },
+    "Si tu héberges ton propre Fonte, mets son adresse avant de te connecter. Laisse vide pour %@.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If you host your own Fonte, enter its address before signing in. Leave empty for %@."
+          }
+        }
+      }
+    },
+    "Sources": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sources"
+          }
+        }
+      }
+    },
+    "Stagnation": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plateau"
+          }
+        }
+      }
+    },
+    "Strong (CSV)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Strong (CSV)"
+          }
+        }
+      }
+    },
+    "Suivant": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next"
+          }
+        }
+      }
+    },
+    "Superset": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Superset"
+          }
+        }
+      }
+    },
+    "Supprimer": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete"
+          }
+        }
+      }
+    },
+    "Supprimer %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete %@"
+          }
+        }
+      }
+    },
+    "Supprimer ce rappel": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete this reminder"
+          }
+        }
+      }
+    },
+    "Supprimer cet exercice ?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete this exercise?"
+          }
+        }
+      }
+    },
+    "Supprimer cette photo ?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete this photo?"
+          }
+        }
+      }
+    },
+    "Supprimer cette séance ?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete this workout?"
+          }
+        }
+      }
+    },
+    "Supprimer cette séance type ?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete this routine?"
+          }
+        }
+      }
+    },
+    "Supprimer la séance": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete workout"
+          }
+        }
+      }
+    },
+    "Supprimer mon compte": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete my account"
+          }
+        }
+      }
+    },
+    "Supprimer ton compte pour de bon ?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete your account for good?"
+          }
+        }
+      }
+    },
+    "Sur ce téléphone, tes données restent : tu peux continuer à te servir de l'app sans compte.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your data stays on this phone: you can keep using the app without an account."
+          }
+        }
+      }
+    },
+    "Synchro avec le téléphone…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Syncing with your phone…"
+          }
+        }
+      }
+    },
+    "Synchroniser maintenant": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sync now"
+          }
+        }
+      }
+    },
+    "Séance": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Workout"
+          }
+        }
+      }
+    },
+    "Séance du jour": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today's workout"
+          }
+        }
+      }
+    },
+    "Séance du jour : %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today's workout: %@"
+          }
+        }
+      }
+    },
+    "Séance introuvable": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Workout not found"
+          }
+        }
+      }
+    },
+    "Séance libre": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empty workout"
+          }
+        }
+      }
+    },
+    "Séance passée": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Past workout"
+          }
+        }
+      }
+    },
+    "Séance type": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Routine"
+          }
+        }
+      }
+    },
+    "Séance, exercice, note": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Workout, exercise, note"
+          }
+        }
+      }
+    },
+    "Séances types": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Routines"
+          }
+        }
+      }
+    },
+    "Séances types archivées": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archived routines"
+          }
+        }
+      }
+    },
+    "Série": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set"
+          }
+        }
+      }
+    },
+    "Série faite": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set done"
+          }
+        }
+      }
+    },
+    "Série suivante : %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next set: %@"
+          }
+        }
+      }
+    },
+    "Séries de travail par semaine, repère 10 à 20 par muscle. Fais glisser pour tourner, touche un muscle pour le voir. Modèle 3D : Z-Anatomy / BodyParts3D, adapté par Gymmetry (CC BY-SA 4.0).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Working sets per week, aim for 10 to 20 per muscle. Drag to rotate, tap a muscle to see it. 3D model: Z-Anatomy / BodyParts3D, adapted by Gymmetry (CC BY-SA 4.0)."
+          }
+        }
+      }
+    },
+    "Ta dépense réelle": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your actual expenditure"
+          }
+        }
+      }
+    },
+    "Ta montre envoie la fréquence cardiaque à Santé : Fonte la relit pour chaque série. Le repos s'affiche sur ta montre (Smart Stack) pendant la séance. Pour une fréquence cardiaque continue, lance aussi « Musculation traditionnelle » dans l'app Exercice de la montre : Fonte n'enregistrera pas la séance en double.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your watch sends heart rate to Health: Fonte reads it back for each set. Rest shows on your watch (Smart Stack) during the workout. For continuous heart rate, also start “Traditional Strength Training” in the watch's Workout app: Fonte won't save the workout twice."
+          }
+        }
+      }
+    },
+    "Ta série": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your set"
+          }
+        }
+      }
+    },
+    "Taille (cm)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Height (cm)"
+          }
+        }
+      }
+    },
+    "Tant que c'est coupé, la page ne montre rien. Jamais montrés : ton e-mail, ton poids, tes mensurations, tes photos de progression, ta nutrition, tes notes et le coach.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "While this is off, the page shows nothing. Never shown: your email, weight, measurements, progress photos, nutrition, notes, and coach."
+          }
+        }
+      }
+    },
+    "Temps de cuisine": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cooking time"
+          }
+        }
+      }
+    },
+    "Tendance": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trend"
+          }
+        }
+      }
+    },
+    "Tenir compte de ce que j'ai déjà mangé aujourd'hui": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Account for what I've already eaten today"
+          }
+        }
+      }
+    },
+    "Termine une séance pour voir tes courbes.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finish a workout to see your charts."
+          }
+        }
+      }
+    },
+    "Terminer": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finish"
+          }
+        }
+      }
+    },
+    "Terminer la séance": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finish workout"
+          }
+        }
+      }
+    },
+    "Tes besoins": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your targets"
+          }
+        }
+      }
+    },
+    "Tes données restent sur le téléphone et sur le site.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your data stays on the phone and on the website."
+          }
+        }
+      }
+    },
+    "Tes photos restent sur ce téléphone : elles ne partent jamais sur le site. Prends-les au même endroit, avec la même lumière, pour bien comparer.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your photos stay on this phone: they never go to the website. Take them in the same spot, with the same lighting, to compare properly."
+          }
+        }
+      }
+    },
+    "Tes programmes du site arrivent avec la synchro. Tu peux aussi ajouter un programme tout fait.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your programs from the website come in with sync. You can also add a ready-made program."
+          }
+        }
+      }
+    },
+    "Tes repas sont en préparation. Ça prend une à deux minutes.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your meals are being prepared. It takes a minute or two."
+          }
+        }
+      }
+    },
+    "Tes séances dans ton agenda, mises à jour toutes les heures. Le lien donne accès à tes séances sans mot de passe : garde-le pour toi.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your workouts in your calendar, updated every hour. The link gives access to your workouts without a password: keep it to yourself."
+          }
+        }
+      }
+    },
+    "Tes séances terminées apparaîtront ici. Une séance faite sans l'app ? Ajoute-la avec +.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your finished workouts will show up here. Did a workout without the app? Add it with +."
+          }
+        }
+      }
+    },
+    "Tes séances, programmes, exercices, mesures, repas et aliments perso sont les mêmes sur le site et sur l'iPhone. La synchro est automatique : à chaque changement, au retour du réseau, et régulièrement. Sans réseau, l'app marche quand même. L'eau et les réglages restent sur le téléphone.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your workouts, programs, exercises, measurements, meals, and custom foods are the same on the website and the iPhone. Sync is automatic: on every change, when the network comes back, and regularly. The app still works offline. Water and settings stay on the phone."
+          }
+        }
+      }
+    },
+    "Texte (ex. 5 g avec le petit-déj)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Text (e.g. 5 g with breakfast)"
+          }
+        }
+      }
+    },
+    "Texte (vide : celui de Fonte)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Text (empty: Fonte's default)"
+          }
+        }
+      }
+    },
+    "Titre (ex. Créatine)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Title (e.g. Creatine)"
+          }
+        }
+      }
+    },
+    "Titre (vide : %@)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Title (empty: %@)"
+          }
+        }
+      }
+    },
+    "Toi": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You"
+          }
+        }
+      }
+    },
+    "Ton carnet de muscu : tes séances série par série, le repos qui se compte tout seul (aussi sur ta montre), tes progrès, ta nutrition.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your lifting log: your workouts set by set, rest that counts itself (on your watch too), your progress, your nutrition."
+          }
+        }
+      }
+    },
+    "Ton compte et tout ce qu'il contenait sont effacés du site, et ce téléphone n'est plus connecté. Tes séances, mesures et repas restent dans l'app, sur ce téléphone.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your account and everything in it are erased from the website, and this phone is signed out. Your workouts, measurements, and meals stay in the app, on this phone."
+          }
+        }
+      }
+    },
+    "Ton lien": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your link"
+          }
+        }
+      }
+    },
+    "Ton poids bouge de": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your weight changes by"
+          }
+        }
+      }
+    },
+    "Ton poids vient de ta dernière pesée (onglet Corps ou Apple Santé).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your weight comes from your last weigh-in (Body tab or Apple Health)."
+          }
+        }
+      }
+    },
+    "Ton poids vient de ta dernière pesée. Tu peux aussi fixer toi-même tes calories et tes protéines dans ton profil.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your weight comes from your last weigh-in. You can also set your own calories and protein in your profile."
+          }
+        }
+      }
+    },
+    "Ton programme": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your program"
+          }
+        }
+      }
+    },
+    "Ton programme t'attend, et le repos se compte tout seul.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your program is waiting, and rest counts itself."
+          }
+        }
+      }
+    },
+    "Ton programme, une douleur, une stagnation, ce que tu manges : le coach connaît tes séances, tes records et ta nutrition. Il peut aussi adapter tes séances types, avec ta confirmation.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your program, some pain, a plateau, what you eat: the coach knows your workouts, PRs, and nutrition. It can also adjust your routines, with your confirmation."
+          }
+        }
+      }
+    },
+    "Ton prénom": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your first name"
+          }
+        }
+      }
+    },
+    "Total": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Total"
+          }
+        }
+      }
+    },
+    "Touche un rappel pour le modifier, glisse vers la gauche pour le supprimer.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap a reminder to edit it, swipe left to delete it."
+          }
+        }
+      }
+    },
+    "Tous": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All"
+          }
+        }
+      }
+    },
+    "Tout est effacé tout de suite et pour de bon : séances, programmes, records, mesures, photos, journal, coach, profil public et sa photo. Les autres appareils connectés à ce compte sont déconnectés.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Everything is erased right away and for good: workouts, programs, PRs, measurements, photos, log, coach, public profile and its photo. Other devices signed in to this account are signed out."
+          }
+        }
+      }
+    },
+    "Tout est enregistré sur ton téléphone, et marche sans réseau.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Everything is saved on your phone and works offline."
+          }
+        }
+      }
+    },
+    "Tout le monde peut ouvrir cette page, sans compte.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anyone can open this page, no account needed."
+          }
+        }
+      }
+    },
+    "Toute la recette": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Whole recipe"
+          }
+        }
+      }
+    },
+    "Toutes facultatives. Mesure à jeun, au même endroit et du même côté à chaque fois : bras et avant-bras contractés, cuisse et mollet au plus large, taille au nombril.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All optional. Measure on an empty stomach, in the same spot and on the same side each time: arm and forearm flexed, thigh and calf at the widest point, waist at the navel."
+          }
+        }
+      }
+    },
+    "Toutes les %lld h": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every %lld h"
+          }
+        }
+      }
+    },
+    "Toutes les données de ton compte (séances, programmes, exercices, mesures, journal, réglages) seront remplacées par celles de « %@ ». Le site garde une copie de ce qui est remplacé.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All your account data (workouts, programs, exercises, measurements, log, settings) will be replaced by the data in “%@”. The website keeps a copy of what gets replaced."
+          }
+        }
+      }
+    },
+    "Toutes les séries sont faites. Termine la séance sur l'iPhone.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All sets done. Finish the workout on your iPhone."
+          }
+        }
+      }
+    },
+    "Trois bips puis un long, pile à la fin du repos. App ouverte, ils passent par-dessus ta musique et même en mode silencieux. App fermée, c'est la notification qui sonne (pas en mode silencieux).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Three beeps then a long one, right at the end of rest. With the app open, they play over your music, even in silent mode. With the app closed, the notification sounds instead (not in silent mode)."
+          }
+        }
+      }
+    },
+    "Tu ajoutes les exercices au fur et à mesure. Appui long sur une séance type pour la modifier.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You add exercises as you go. Long-press a routine to edit it."
+          }
+        }
+      }
+    },
+    "Tu en es à %@ L sur %@ L.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You're at %1$@ L of %2$@ L."
+          }
+        }
+      }
+    },
+    "Tu manges en moyenne": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You eat on average"
+          }
+        }
+      }
+    },
+    "Type": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type"
+          }
+        }
+      }
+    },
+    "Un fichier avec tout ton compte, à garder. Tu pourras le restaurer sur un nouveau compte (Mes données › Importer).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A file with your whole account, to keep. You can restore it to a new account (My data › Import)."
+          }
+        }
+      }
+    },
+    "Un skyr, un shaker ou des œufs avant la fin de la journée ? Objectif : %lld g.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Some skyr, a shake, or eggs before the day ends? Target: %lld g."
+          }
+        }
+      }
+    },
+    "Un verre d'eau ?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A glass of water?"
+          }
+        }
+      }
+    },
+    "Une collation ? Note-la, même petite : c'est souvent là que les calories se cachent.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Had a snack? Log it, even a small one: that's often where calories hide."
+          }
+        }
+      }
+    },
+    "Une photo par mois suffit pour voir ce que la balance ne montre pas.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One photo a month is enough to see what the scale doesn't show."
+          }
+        }
+      }
+    },
+    "Unité": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unit"
+          }
+        }
+      }
+    },
+    "Utilisé aujourd'hui": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Used today"
+          }
+        }
+      }
+    },
+    "V": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "F"
+          }
+        }
+      }
+    },
+    "Valeurs : %@ Produits scannés : Open Food Facts (ODbL).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Values: %@ Scanned products: Open Food Facts (ODbL)."
+          }
+        }
+      }
+    },
+    "Valider la série": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Log set"
+          }
+        }
+      }
+    },
+    "Version": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Version"
+          }
+        }
+      }
+    },
+    "Version %@ · %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Version %1$@ · %2$@"
+          }
+        }
+      }
+    },
+    "Voir ma page": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "View my page"
+          }
+        }
+      }
+    },
+    "Volume": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volume"
+          }
+        }
+      }
+    },
+    "Vérifie ton total : objectif %lld g.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check your total: target %lld g."
+          }
+        }
+      }
+    },
+    "calculées": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "calculated"
+          }
+        }
+      }
+    },
+    "cm": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "cm"
+          }
+        }
+      }
+    },
+    "en semaine": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "on weekdays"
+          }
+        }
+      }
+    },
+    "et %lld autre%@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "and %lld other%@"
+          }
+        }
+      }
+    },
+    "facultatif": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "optional"
+          }
+        }
+      }
+    },
+    "g": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "g"
+          }
+        }
+      }
+    },
+    "kcal": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "kcal"
+          }
+        }
+      }
+    },
+    "le week-end": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "on weekends"
+          }
+        }
+      }
+    },
+    "sur %lld kcal": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "of %lld kcal"
+          }
+        }
+      }
+    },
+    "tous les jours": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "every day"
+          }
+        }
+      }
+    },
+    "« %@ »": {},
+    "· %@ %%": {},
+    "· %@ cm": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "· %@ cm"
+          }
+        }
+      }
+    },
+    "À choisir": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pick one"
+          }
+        }
+      }
+    },
+    "À jeun, après les toilettes : c'est la mesure la plus fiable pour suivre ta tendance.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On an empty stomach, after the bathroom: it's the most reliable way to track your trend."
+          }
+        }
+      }
+    },
+    "À partir de": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "From"
+          }
+        }
+      }
+    },
+    "À partir du": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Starting"
+          }
+        }
+      }
+    },
+    "À propos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "About"
+          }
+        }
+      }
+    },
+    "À toi.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your turn."
+          }
+        }
+      }
+    },
+    "Ça fait": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That's"
+          }
+        }
+      }
+    },
+    "Échauffement automatique": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatic warm-up"
+          }
+        }
+      }
+    },
+    "Écouter": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Listen"
+          }
+        }
+      }
+    },
+    "Écris au coach": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Message the coach"
+          }
+        }
+      }
+    },
+    "à vérifier": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "to check"
+          }
+        }
+      }
+    },
+    "—": {},
+    "•": {},
+    "−15 s": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "−15 s"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

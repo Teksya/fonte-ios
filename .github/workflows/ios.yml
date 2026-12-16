@@ -25,6 +25,22 @@ jobs:
             build | tee build/xcodebuild.log | grep -E "error:|BUILD (SUCCEEDED|FAILED)" || true
           test -d build/DerivedData/Build/Products/Release-iphoneos/Fonte.app
 
+      # Tous les textes à traduire, tels qu'Xcode les voit (XLIFF) : de quoi compléter Resources/*.xcstrings.
+      - name: Extraire les textes à traduire
+        continue-on-error: true
+        run: |
+          xcodebuild -exportLocalizations -project Fonte.xcodeproj -localizationPath build/l10n -exportLanguage en \
+            CODE_SIGNING_ALLOWED=NO > build/l10n.log 2>&1 || { tail -30 build/l10n.log; exit 1; }
+          find build/l10n -name '*.xliff'
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        continue-on-error: true
+        with:
+          name: textes-a-traduire
+          path: build/l10n
+          retention-days: 14
+
       - name: Fabriquer l'IPA
         run: |
           mkdir -p build/ipa/Payload

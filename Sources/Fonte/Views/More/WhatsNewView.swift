@@ -6,7 +6,11 @@ struct ChangelogEntry: Decodable, Identifiable, Hashable {
     let version: String
     let date: String
     let items: [String]
+    /// Les mêmes nouveautés en anglais.
+    let en: [String]?
     var id: String { version }
+    /// Dans la langue de l'app.
+    var localizedItems: [String] { Bundle.main.preferredLocalizations.first == "en" ? en ?? items : items }
 }
 
 enum Changelog {
@@ -45,7 +49,7 @@ struct WhatsNewSheet: View {
         NavigationStack {
             List {
                 Section {
-                    ForEach(entry.items, id: \.self) { item in
+                    ForEach(entry.localizedItems, id: \.self) { item in
                         Label { Text(item) } icon: { Image(systemName: "sparkle").foregroundStyle(.fonte) }
                     }
                 } header: {
@@ -66,7 +70,7 @@ struct ChangelogView: View {
         List {
             ForEach(Changelog.all) { entry in
                 Section("\(entry.version) · \(Changelog.label(entry.date))") {
-                    ForEach(entry.items, id: \.self) { Text($0) }
+                    ForEach(entry.localizedItems, id: \.self) { Text($0) }
                 }
             }
         }

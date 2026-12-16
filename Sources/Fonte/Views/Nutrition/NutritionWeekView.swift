@@ -63,17 +63,29 @@ struct NutritionWeekView: View {
                 }
                 Section {
                     if let estimate {
-                        LabeledContent("Ta dépense réelle", value: "\(Int(estimate.maintenance)) kcal / jour")
+                        LabeledContent("Ta dépense réelle", value: String(localized: "\(Int(estimate.maintenance)) kcal / jour"))
                         LabeledContent("Tu manges en moyenne", value: "\(Int(estimate.averageIntake)) kcal")
-                        LabeledContent("Ton poids bouge de", value: "\(estimate.weeklyChange >= 0 ? "+" : "")\(Format.number(estimate.weeklyChange)) kg / semaine")
+                        LabeledContent("Ton poids bouge de", value: String(localized: "\(estimate.weeklyChange >= 0 ? "+" : "")\(Format.number(estimate.weeklyChange)) kg / semaine"))
                         if let formula = needs.maintenance {
                             let gap = estimate.maintenance - formula
-                            Text("La formule disait \(Int(formula)) kcal : \(gap >= 0 ? "tu dépenses \(Int(gap)) kcal de plus" : "tu dépenses \(Int(-gap)) kcal de moins") que prévu. Tu peux mettre tes calories à la main dans ton profil.")
-                                .font(.footnote).foregroundStyle(.secondary)
+                            Group {
+                                if gap >= 0 {
+                                    Text("La formule disait \(Int(formula)) kcal : tu dépenses \(Int(gap)) kcal de plus que prévu. Tu peux mettre tes calories à la main dans ton profil.")
+                                } else {
+                                    Text("La formule disait \(Int(formula)) kcal : tu dépenses \(Int(-gap)) kcal de moins que prévu. Tu peux mettre tes calories à la main dans ton profil.")
+                                }
+                            }
+                            .font(.footnote).foregroundStyle(.secondary)
                         }
                     } else {
-                        Text("Note tes repas et pèse-toi pendant 2 à 3 semaines : Fonte calculera ta vraie dépense à partir de ce que tu manges et de l'évolution de ton poids. Pour l'instant : \(loggedDays) jour\(loggedDays > 1 ? "s" : "") noté\(loggedDays > 1 ? "s" : "") sur les 21 derniers.")
-                            .foregroundStyle(.secondary)
+                        Group {
+                            if loggedDays > 1 {
+                                Text("Note tes repas et pèse-toi pendant 2 à 3 semaines : Fonte calculera ta vraie dépense à partir de ce que tu manges et de l'évolution de ton poids. Pour l'instant : \(loggedDays) jours notés sur les 21 derniers.")
+                            } else {
+                                Text("Note tes repas et pèse-toi pendant 2 à 3 semaines : Fonte calculera ta vraie dépense à partir de ce que tu manges et de l'évolution de ton poids. Pour l'instant : \(loggedDays) jour noté sur les 21 derniers.")
+                            }
+                        }
+                        .foregroundStyle(.secondary)
                     }
                 } header: {
                     Text("Dépense réelle (3 semaines)")

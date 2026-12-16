@@ -114,8 +114,8 @@ final class RestTimer {
         if let next { lastNext = next }
         guard let endsAt else { return }
         let content = UNMutableNotificationContent()
-        content.title = "Repos terminé"
-        content.body = lastNext.isEmpty ? "À toi." : "Série suivante : \(lastNext)"
+        content.title = String(localized: "Repos terminé")
+        content.body = lastNext.isEmpty ? String(localized: "À toi.") : String(localized: "Série suivante : \(lastNext)")
         // Urgente : passe à travers Ne pas déranger et les modes de concentration (pas le mode silence).
         content.interruptionLevel = .timeSensitive
         // Avec les bips, la notification part 3 s avant la fin pour que le bip long tombe à la fin.
@@ -174,8 +174,8 @@ final class RestTimer {
     /// (le fichier des bips commence 3 s avant la fin, il serait en retard).
     private func restoreNotificationSound() {
         let content = UNMutableNotificationContent()
-        content.title = "Repos terminé"
-        content.body = lastNext.isEmpty ? "À toi." : "Série suivante : \(lastNext)"
+        content.title = String(localized: "Repos terminé")
+        content.body = lastNext.isEmpty ? String(localized: "À toi.") : String(localized: "Série suivante : \(lastNext)")
         content.interruptionLevel = .timeSensitive
         content.sound = .default
         let trigger = UNTimeIntervalNotificationTrigger(timeInterval: max(1, (endsAt ?? .now).timeIntervalSinceNow), repeats: false)
@@ -188,8 +188,8 @@ final class RestTimer {
     private func silenceNotification() {
         guard let endsAt else { return }
         let content = UNMutableNotificationContent()
-        content.title = "Repos terminé"
-        content.body = lastNext.isEmpty ? "À toi." : "Série suivante : \(lastNext)"
+        content.title = String(localized: "Repos terminé")
+        content.body = lastNext.isEmpty ? String(localized: "À toi.") : String(localized: "Série suivante : \(lastNext)")
         content.interruptionLevel = .timeSensitive
         let trigger = UNTimeIntervalNotificationTrigger(timeInterval: max(1, endsAt.timeIntervalSinceNow), repeats: false)
         let center = UNUserNotificationCenter.current()

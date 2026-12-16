@@ -163,6 +163,19 @@ Pour les tests de FonteKit, qui tournent sous Linux :
 cd Packages/FonteKit && swift test
 ```
 
+## Langues
+
+L'app est écrite en français ; l'anglais est dans des catalogues de traductions :
+
+- `Resources/Localizable.xcstrings` : les textes de l'interface (app, widgets, montre) ;
+- `Resources/InfoPlist.xcstrings` et `Resources/Watch/InfoPlist.xcstrings` : les demandes d'autorisation ;
+- `Resources/AppShortcuts.xcstrings` : les phrases Siri et Raccourcis ;
+- `Resources/changelog.json` : les nouveautés, en français (`items`) et en anglais (`en`).
+
+Un texte dans `Text("…")`, `Button("…")`, `Label("…")`… est traduit tout seul. Hors d'une vue (notification, erreur, libellé calculé), écris `String(localized: "…")`. Chaque build GitHub dépose dans ses artefacts `textes-a-traduire` : le catalogue tel qu'Xcode le voit, avec les nouvelles clés à traduire.
+
+Restent en français pour l'instant : les noms d'exercices, de programmes et d'aliments (FonteKit, Ciqual), les réponses du coach IA et les messages du serveur.
+
 ## Licence
 
 Le code est sous licence [GPL-3.0](LICENSE) : tu peux le lire, le compiler, le modifier et le redistribuer, à condition de garder la même licence et de publier tes modifications.

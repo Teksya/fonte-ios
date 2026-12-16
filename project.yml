@@ -19,6 +19,9 @@ settings:
     CURRENT_PROJECT_VERSION: "1"
     # Compilé par Xcode : les App Intents sont enregistrés, on peut s'en servir.
     SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) APP_INTENTS
+    # Textes de l'interface : français à la source, traductions dans Resources/Localizable.xcstrings.
+    SWIFT_EMIT_LOC_STRINGS: YES
+    LOCALIZATION_PREFERS_STRING_CATALOGS: YES
 targets:
   Fonte:
     type: application
@@ -29,6 +32,14 @@ targets:
       - path: Resources/ciqual-2025.json
         buildPhase: resources
       - path: Resources/rest-end.wav
+        buildPhase: resources
+      - path: Resources/Localizable.xcstrings
+        buildPhase: resources
+      # Les textes des demandes d'autorisation (Info.plist).
+      - path: Resources/InfoPlist.xcstrings
+        buildPhase: resources
+      # Les phrases Siri et Raccourcis.
+      - path: Resources/AppShortcuts.xcstrings
         buildPhase: resources
       # Les nouveautés de chaque version, montrées après une mise à jour.
       - path: Resources/changelog.json
@@ -61,6 +72,8 @@ targets:
     sources:
       - Sources/FonteWidgets
       - Sources/Shared
+      - path: Resources/Localizable.xcstrings
+        buildPhase: resources
     dependencies:
       - package: FonteKit
       - sdk: WidgetKit.framework
@@ -81,6 +94,10 @@ targets:
     deploymentTarget: "11.0"
     sources:
       - Sources/FonteWatch
+      - path: Resources/Localizable.xcstrings
+        buildPhase: resources
+      - path: Resources/Watch/InfoPlist.xcstrings
+        buildPhase: resources
       - path: build/WatchAssets.xcassets
         buildPhase: resources
         optional: true

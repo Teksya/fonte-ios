@@ -4,6 +4,7 @@
 
 ## Mise à jour (16 décembre 2026) — la plus récente
 
+- Anglais : catalogues `Resources/*.xcstrings` (voir « Langues » du README). Textes hors vues : `String(localized:)`.
 - Dépôt public, licence GPL-3.0 (`LICENSE`) ; le nom et l'icône restent réservés.
 - Accueil : premier écran « Compte Fonte » (se connecter ou créer un compte, autre serveur, ou continuer sans compte). Le serveur se règle sans compte connecté (`SyncService.setServer`, `ServerField`), aussi dans Plus › Compte Fonte.
 - **Branches** : `master` (stable) et `develop` (intégration). Chaque fonction part de `develop` sur une branche `feature/…` et y revient ; `develop` est fusionnée dans `master` quand c'est stable. Les anciennes `feat/*` sont toutes contenues dans `develop`.

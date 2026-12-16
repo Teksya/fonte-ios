@@ -53,11 +53,11 @@ enum DataImportFormat: String, CaseIterable, Identifiable {
 
     var label: String {
         switch self {
-        case .auto: "Reconnaître tout seul (CSV)"
-        case .muscu: "Historique Fonte (CSV)"
-        case .strong: "Strong (CSV)"
-        case .hevy: "Hevy (CSV)"
-        case .backup: "Sauvegarde Fonte (JSON)"
+        case .auto: String(localized: "Reconnaître tout seul (CSV)")
+        case .muscu: String(localized: "Historique Fonte (CSV)")
+        case .strong: String(localized: "Strong (CSV)")
+        case .hevy: String(localized: "Hevy (CSV)")
+        case .backup: String(localized: "Sauvegarde Fonte (JSON)")
         }
     }
 

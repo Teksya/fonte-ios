@@ -35,7 +35,7 @@ final class HealthService {
 
     func requestAuthorization() async {
         guard isAvailable else {
-            lastError = "Apple Santé n'est pas disponible sur cet appareil."
+            lastError = String(localized: "Apple Santé n'est pas disponible sur cet appareil.")
             return
         }
         lastError = nil

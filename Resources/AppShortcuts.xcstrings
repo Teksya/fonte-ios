@@ -1,0 +1,100 @@
+{
+  "sourceLanguage": "fr",
+  "strings": {
+    "Ajoute de l'eau dans ${applicationName}": {
+      "extractionState": "extracted_with_value",
+      "localizations": {
+        "fr": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Ajoute de l'eau dans ${applicationName}",
+              "J'ai bu de l'eau ${applicationName}"
+            ]
+          }
+        },
+        "en": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Add water in ${applicationName}",
+              "I drank water ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "Ajoute des protéines dans ${applicationName}": {
+      "extractionState": "extracted_with_value",
+      "localizations": {
+        "fr": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Ajoute des protéines dans ${applicationName}",
+              "J'ai pris un shaker ${applicationName}"
+            ]
+          }
+        },
+        "en": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Add protein in ${applicationName}",
+              "I had a shake ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "Démarre ma séance ${applicationName}": {
+      "extractionState": "extracted_with_value",
+      "localizations": {
+        "fr": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Démarre ma séance ${applicationName}",
+              "Lance ma séance avec ${applicationName}",
+              "Séance ${applicationName}"
+            ]
+          }
+        },
+        "en": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Start my workout in ${applicationName}",
+              "Start my ${applicationName} workout",
+              "${applicationName} workout"
+            ]
+          }
+        }
+      }
+    },
+    "Note mon poids dans ${applicationName}": {
+      "extractionState": "extracted_with_value",
+      "localizations": {
+        "fr": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Note mon poids dans ${applicationName}",
+              "Pesée ${applicationName}"
+            ]
+          }
+        },
+        "en": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Log my weight in ${applicationName}",
+              "${applicationName} weigh-in"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "version": "1.2"
+}

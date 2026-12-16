@@ -23,12 +23,12 @@ struct Reminder: Codable, Equatable, Identifiable {
         var id: String { rawValue }
         var label: String {
             switch self {
-            case .meal: "Repas"
-            case .protein: "Protéines"
-            case .water: "Eau"
-            case .weighIn: "Pesée"
-            case .training: "Séance"
-            case .custom: "Perso"
+            case .meal: String(localized: "Repas")
+            case .protein: String(localized: "Protéines")
+            case .water: String(localized: "Eau")
+            case .weighIn: String(localized: "Pesée")
+            case .training: String(localized: "Séance")
+            case .custom: String(localized: "Perso")
             }
         }
         var symbol: String {
@@ -44,11 +44,11 @@ struct Reminder: Codable, Equatable, Identifiable {
         /// Quand ce type se tait tout seul.
         var smartRule: String? {
             switch self {
-            case .meal: "Ne sonne pas si ce repas est déjà noté. « Noter » ouvre directement ce repas."
-            case .protein: "Ne sonne que s'il te manque au moins 20 g, et dit combien. « +20 g » depuis la notification."
-            case .water: "S'arrête quand ton objectif d'eau est atteint. +25 cl ou +50 cl sans ouvrir l'app."
-            case .weighIn: "Ne sonne pas si tu t'es déjà pesé aujourd'hui."
-            case .training: "Dit quelle séance de ta rotation t'attend, et se tait si tu t'es déjà entraîné. « Démarrer » lance la séance."
+            case .meal: String(localized: "Ne sonne pas si ce repas est déjà noté. « Noter » ouvre directement ce repas.")
+            case .protein: String(localized: "Ne sonne que s'il te manque au moins 20 g, et dit combien. « +20 g » depuis la notification.")
+            case .water: String(localized: "S'arrête quand ton objectif d'eau est atteint. +25 cl ou +50 cl sans ouvrir l'app.")
+            case .weighIn: String(localized: "Ne sonne pas si tu t'es déjà pesé aujourd'hui.")
+            case .training: String(localized: "Dit quelle séance de ta rotation t'attend, et se tait si tu t'es déjà entraîné. « Démarrer » lance la séance.")
             case .custom: nil
             }
         }
@@ -73,20 +73,21 @@ struct Reminder: Codable, Equatable, Identifiable {
         if !title.isEmpty { return title }
         if kind == .meal, let meal { return meal.label }
         switch kind {
-        case .protein: return "Protéines du soir"
-        case .water: return "Un verre d'eau ?"
-        case .weighIn: return "Pesée du matin"
-        case .training: return "Séance du jour"
-        default: return "Rappel"
+        case .protein: return String(localized: "Protéines du soir")
+        case .water: return String(localized: "Un verre d'eau ?")
+        case .weighIn: return String(localized: "Pesée du matin")
+        case .training: return String(localized: "Séance du jour")
+        default: return String(localized: "Rappel")
         }
     }
 
     var daysLabel: String {
-        if days.isEmpty || days.count == 7 { return "tous les jours" }
-        if days == [2, 3, 4, 5, 6] { return "en semaine" }
-        if days == [1, 7] { return "le week-end" }
-        let names = [2: "lun", 3: "mar", 4: "mer", 5: "jeu", 6: "ven", 7: "sam", 1: "dim"]
-        return [2, 3, 4, 5, 6, 7, 1].filter(days.contains).compactMap { names[$0] }.joined(separator: " ")
+        if days.isEmpty || days.count == 7 { return String(localized: "tous les jours") }
+        if days == [2, 3, 4, 5, 6] { return String(localized: "en semaine") }
+        if days == [1, 7] { return String(localized: "le week-end") }
+        // Jours abrégés dans la langue de l'app (lun, mar… ou Mon, Tue…) ; 1 = dimanche, comme Calendar.
+        let names = Calendar.current.shortStandaloneWeekdaySymbols
+        return [2, 3, 4, 5, 6, 7, 1].filter(days.contains).map { names[$0 - 1].lowercased() }.joined(separator: " ")
     }
 
     var summary: String {
@@ -147,18 +148,18 @@ enum ReminderService {
                 UNNotificationAction(identifier: ReminderAction.logMeal, title: "Noter", options: [.foreground]),
             ], intentIdentifiers: []),
             UNNotificationCategory(identifier: "WATER", actions: [
-                UNNotificationAction(identifier: ReminderAction.water250, title: "+25 cl", options: []),
-                UNNotificationAction(identifier: ReminderAction.water500, title: "+50 cl", options: []),
+                UNNotificationAction(identifier: ReminderAction.water250, title: String(localized: "+25 cl"), options: []),
+                UNNotificationAction(identifier: ReminderAction.water500, title: String(localized: "+50 cl"), options: []),
             ], intentIdentifiers: []),
             UNNotificationCategory(identifier: "PROTEIN", actions: [
-                UNNotificationAction(identifier: ReminderAction.protein20, title: "+20 g de protéines", options: []),
-                UNNotificationAction(identifier: ReminderAction.logMeal, title: "Noter un repas", options: [.foreground]),
+                UNNotificationAction(identifier: ReminderAction.protein20, title: String(localized: "+20 g de protéines"), options: []),
+                UNNotificationAction(identifier: ReminderAction.logMeal, title: String(localized: "Noter un repas"), options: [.foreground]),
             ], intentIdentifiers: []),
             UNNotificationCategory(identifier: "WEIGH", actions: [
-                UNNotificationAction(identifier: ReminderAction.weigh, title: "Noter mon poids", options: [.foreground]),
+                UNNotificationAction(identifier: ReminderAction.weigh, title: String(localized: "Noter mon poids"), options: [.foreground]),
             ], intentIdentifiers: []),
             UNNotificationCategory(identifier: "TRAINING", actions: [
-                UNNotificationAction(identifier: ReminderAction.startWorkout, title: "Démarrer la séance", options: [.foreground]),
+                UNNotificationAction(identifier: ReminderAction.startWorkout, title: String(localized: "Démarrer la séance"), options: [.foreground]),
             ], intentIdentifiers: []),
             UNNotificationCategory(identifier: "CUSTOM", actions: [], intentIdentifiers: []),
         ])
@@ -237,20 +238,20 @@ enum ReminderService {
             content.categoryIdentifier = "MEAL"
             content.userInfo["meal"] = (reminder.meal ?? .dejeuner).rawValue
             body = switch reminder.meal ?? .dejeuner {
-            case .petit_dejeuner: "Note ton petit-déj. Des protéines dès le matin aident à atteindre tes \(Int(needs.protein)) g."
-            case .collation: "Une collation ? Note-la, même petite : c'est souvent là que les calories se cachent."
-            case .diner: "Note ton dîner pour boucler la journée."
-            default: "Qu'est-ce que tu manges ? Ça prend 20 secondes à noter."
+            case .petit_dejeuner: String(localized: "Note ton petit-déj. Des protéines dès le matin aident à atteindre tes \(Int(needs.protein)) g.")
+            case .collation: String(localized: "Une collation ? Note-la, même petite : c'est souvent là que les calories se cachent.")
+            case .diner: String(localized: "Note ton dîner pour boucler la journée.")
+            default: String(localized: "Qu'est-ce que tu manges ? Ça prend 20 secondes à noter.")
             }
         case .protein:
             content.categoryIdentifier = "PROTEIN"
             if isToday {
                 let missing = needs.protein - (today?.day.totals.protein ?? 0)
                 guard missing >= 20 else { return nil }
-                if reminder.title.isEmpty { content.title = "Il te manque \(Int(missing)) g de protéines" }
-                body = "Un skyr, un shaker ou des œufs avant la fin de la journée ? Objectif : \(Int(needs.protein)) g."
+                if reminder.title.isEmpty { content.title = String(localized: "Il te manque \(Int(missing)) g de protéines") }
+                body = String(localized: "Un skyr, un shaker ou des œufs avant la fin de la journée ? Objectif : \(Int(needs.protein)) g.")
             } else {
-                body = "Vérifie ton total : objectif \(Int(needs.protein)) g."
+                body = String(localized: "Vérifie ton total : objectif \(Int(needs.protein)) g.")
             }
         case .water:
             content.categoryIdentifier = "WATER"
@@ -258,19 +259,19 @@ enum ReminderService {
             if isToday {
                 let drunk = Double(today?.day.waterMl ?? 0) / 1000
                 guard drunk < goal else { return nil }
-                body = "Tu en es à \(Format.number(drunk)) L sur \(Format.number(goal)) L."
+                body = String(localized: "Tu en es à \(Format.number(drunk)) L sur \(Format.number(goal)) L.")
             } else {
-                body = "Objectif : \(Format.number(goal)) L aujourd'hui."
+                body = String(localized: "Objectif : \(Format.number(goal)) L aujourd'hui.")
             }
         case .weighIn:
             if isToday, today?.weighed == true { return nil }
             content.categoryIdentifier = "WEIGH"
-            body = "À jeun, après les toilettes : c'est la mesure la plus fiable pour suivre ta tendance."
+            body = String(localized: "À jeun, après les toilettes : c'est la mesure la plus fiable pour suivre ta tendance.")
         case .training:
             if isToday, today?.trained == true { return nil }
             content.categoryIdentifier = "TRAINING"
-            if reminder.title.isEmpty, let next = today?.next { content.title = "Séance du jour : \(next)" }
-            body = "Ton programme t'attend, et le repos se compte tout seul."
+            if reminder.title.isEmpty, let next = today?.next { content.title = String(localized: "Séance du jour : \(next)") }
+            body = String(localized: "Ton programme t'attend, et le repos se compte tout seul.")
         case .custom:
             content.categoryIdentifier = "CUSTOM"
         }
