@@ -93,6 +93,11 @@ Ces fonctions demandent le build Xcode (GitHub Actions) : xtool n'enregistre pas
 
 - `develop` (par défaut) : chaque fonction part de `develop` sur une branche `feature/…` et y revient par une PR.
 - `master` : ce qui part sur TestFlight. On y fusionne `develop` quand c'est stable.
+- Numéros de version (majeure.mineure.correctif), comme Pelican :
+  - **correctif** (`0.2.1`) : corrections de bugs et de sécurité seulement ;
+  - **mineure** (`0.3.0`) : nouvelles fonctions, et ce qu'on annonce comme bientôt retiré ;
+  - **majeure** (`1.0.0`, `2.0.0`) : peut retirer ce qui était annoncé, ou casser quelque chose (données, synchro avec une ancienne version du site).
+- Les versions partent toujours de `master`.
 - Publier une version :
   1. monter la version dans `Support/Info.plist` et `project.yml` (`MARKETING_VERSION`), les deux identiques ;
   2. écrire ses nouveautés dans `Resources/changelog.json`, pour les utilisateurs : tutoiement, phrases courtes, sans jargon ;
