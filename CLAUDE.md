@@ -2,7 +2,15 @@
 
 À lire en premier. Ce fichier résume une longue session de travail (15 décembre 2026) faite sous Linux : l'état exact du projet, les décisions prises et pourquoi, et la suite.
 
-## Mise à jour (15 décembre 2026, nuit) — la plus récente
+## Mise à jour (16 décembre 2026) — la plus récente
+
+- **Branches** : `master` (stable) et `develop` (intégration). Chaque fonction part de `develop` sur une branche `feature/…` et y revient ; `develop` est fusionnée dans `master` quand c'est stable. Les anciennes `feat/*` sont toutes contenues dans `develop`.
+- Fin de séance : bilan partageable en image (`WorkoutShareCard` dans `FinishSheet.swift`), records « à N reps » (`RecordKind.reps`).
+- Progrès : records de l'année (`DashboardFigures.yearRecords`, `YearRecordsView`).
+- Calendrier d'iOS : séances faites recopiées dans un calendrier « Fonte » (`CalendarService.swift`, Plus > Calendrier). Les séances prévues restent dans l'agenda abonné du site.
+- Montre : pages côte à côte (`.page`) au lieu de verticales, pour que la couronne règle le volume sans faire défiler.
+
+## Mise à jour (15 décembre 2026, nuit)
 
 - **Branche de travail : `feat/parite-site`** (partie de `feat/sync`). Builds TestFlight 6 à 8 envoyés depuis elle (tags `testflight-6`…`8`).
 - **Parité avec le site** : recettes (tables `recipe`, `recipeItem`, migration `v4-recettes`), aliments à soi modifiables avec portion, guide nutrition, historique cherchable et modifiable (séance passée, séries), masse grasse et notes, stagnation, barre « OK » sur tous les claviers (`KeyboardDoneBar.swift`), bips de repos tenus toute la séance (`RestSound.hold`).

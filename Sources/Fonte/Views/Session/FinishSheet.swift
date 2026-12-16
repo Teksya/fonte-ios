@@ -9,6 +9,7 @@ struct FinishSheet: View {
     @Environment(HealthService.self) private var health
     let detail: WorkoutDetail
     @State private var notes = ""
+    @State private var shareImage: Image?
 
     private var service: WorkoutService { WorkoutService() }
 
@@ -32,11 +33,18 @@ struct FinishSheet: View {
                             Label {
                                 VStack(alignment: .leading) {
                                     Text(record.exercise).font(.headline)
-                                    Text(record.kinds.map(\.label).joined(separator: " · ")).font(.caption).foregroundStyle(.secondary)
+                                    Text(record.labels.joined(separator: " · ")).font(.caption).foregroundStyle(.secondary)
                                 }
                             } icon: {
                                 Image(systemName: "trophy.fill").foregroundStyle(.yellow)
                             }
+                        }
+                    }
+                }
+                if let shareImage {
+                    Section {
+                        ShareLink(item: shareImage, preview: SharePreview(detail.workout.name, image: shareImage)) {
+                            Label("Partager le bilan en image", systemImage: "square.and.arrow.up")
                         }
                     }
                 }
@@ -49,6 +57,7 @@ struct FinishSheet: View {
                     }
                 }
             }
+            .task { shareImage = renderShareImage(records: records) }
             .navigationTitle("Terminer la séance")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -60,6 +69,13 @@ struct FinishSheet: View {
         }
     }
 
+    /// L'image à partager (Messages, Instagram…), rendue une fois à l'ouverture.
+    private func renderShareImage(records: [(exercise: String, labels: [String])]) -> Image? {
+        let renderer = ImageRenderer(content: WorkoutShareCard(detail: detail, records: records))
+        renderer.scale = 3
+        return renderer.uiImage.map { Image(uiImage: $0) }
+    }
+
     private func save() {
         timer.endAll()
         health.stopLiveHeartRate()
@@ -68,5 +84,71 @@ struct FinishSheet: View {
         guard let workout = try? service.finish(detail.workout.id!, notes: notes) else { dismiss(); return }
         dismiss()
         Task { await health.record(workout: workout, sets: doneSets, volume: volume) }
+    }
+}
+
+/// Le bilan d'une séance en carte, pour l'image partagée : séance, chiffres, exercices et records battus.
+struct WorkoutShareCard: View {
+    let detail: WorkoutDetail
+    let records: [(exercise: String, labels: [String])]
+
+    var body: some View {
+        let entries = detail.entries.filter { !$0.doneSets.isEmpty }
+        VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text("FONTE").font(.caption.weight(.heavy)).tracking(2).foregroundStyle(.white.opacity(0.7))
+                Text(detail.workout.name).font(.title.bold())
+                Text(detail.workout.startedAt.formatted(.dateTime.weekday(.wide).day().month(.wide)))
+                    .font(.subheadline).foregroundStyle(.white.opacity(0.8))
+            }
+            HStack(spacing: 0) {
+                figure(Format.duration(detail.workout.duration), "durée")
+                figure("\(detail.workingSetCount)", "séries")
+                figure("\(Format.number(detail.volume, maxDecimals: 0)) kg", "volume")
+            }
+            VStack(alignment: .leading, spacing: 6) {
+                ForEach(entries.prefix(8)) { entry in
+                    HStack {
+                        Text(entry.exercise.name).lineLimit(1)
+                        Spacer()
+                        Text(best(entry)).monospacedDigit().foregroundStyle(.white.opacity(0.8))
+                    }
+                    .font(.subheadline)
+                }
+                if entries.count > 8 {
+                    Text("et \(entries.count - 8) autre\(entries.count - 8 > 1 ? "s" : "")").font(.caption).foregroundStyle(.white.opacity(0.7))
+                }
+            }
+            if !records.isEmpty {
+                VStack(alignment: .leading, spacing: 6) {
+                    Label("\(records.count) record\(records.count > 1 ? "s" : "") battu\(records.count > 1 ? "s" : "")", systemImage: "trophy.fill")
+                        .font(.headline).foregroundStyle(.yellow)
+                    ForEach(records.prefix(4), id: \.exercise) { record in
+                        Text("\(record.exercise) · \(record.labels.joined(separator: ", "))").font(.caption).lineLimit(1)
+                    }
+                }
+            }
+        }
+        .foregroundStyle(.white)
+        .padding(24)
+        .frame(width: 360, alignment: .leading)
+        .background(LinearGradient(colors: [.fonte, .fonte.opacity(0.7)], startPoint: .topLeading, endPoint: .bottomTrailing))
+    }
+
+    private func figure(_ value: String, _ label: String) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(value).font(.title3.bold()).monospacedDigit()
+            Text(label).font(.caption).foregroundStyle(.white.opacity(0.7))
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// La meilleure série de travail (« 80 kg × 8 »), ou le nombre de séries quand il n'y a pas de charge.
+    private func best(_ entry: EntryDetail) -> String {
+        let working = entry.doneSets.filter { $0.type.isWorking }
+        if entry.kind.hasOneRepMax, let top = working.max(by: { ($0.weight ?? 0) < ($1.weight ?? 0) }), let weight = top.weight, weight > 0 {
+            return "\(Format.kg(weight)) × \(top.reps ?? 0)"
+        }
+        return "\(working.count) série\(working.count > 1 ? "s" : "")"
     }
 }

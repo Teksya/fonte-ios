@@ -72,6 +72,16 @@ import Testing
         #expect(records.absorb(.init(date: .now, weight: 60, reps: 5, type: .warmup)).isEmpty)
         #expect(records.byReps[8] == 85)
     }
+
+    @Test func repRecordOnlyWhenOneExistedAndMaxWeightIsNotBeaten() {
+        var records = PersonalRecords()
+        records.absorb(.init(date: .now, weight: 100, reps: 5))
+        #expect(!records.absorb(.init(date: .now, weight: 70, reps: 10)).contains(.reps))
+        let beaten = records.absorb(.init(date: .now, weight: 72.5, reps: 10))
+        #expect(beaten.contains(.reps))
+        #expect(!beaten.contains(.weight))
+        #expect(!records.absorb(.init(date: .now, weight: 105, reps: 5)).contains(.reps))
+    }
 }
 
 @Suite struct CatalogTests {
