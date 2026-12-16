@@ -69,6 +69,13 @@ jobs:
             -authenticationKeyPath "$PWD/build/AuthKey.p8" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
             | tee build/export.log
 
+      # Le certificat de développement créé pour l'archivage ne resservira pas (Mac vierge à chaque run) :
+      # on le révoque, sinon le compte atteint la limite d'Apple au bout de quelques envois.
+      - name: Révoquer le certificat de développement du run
+        if: always()
+        continue-on-error: true
+        run: node Support/revoke-ci-certificate.mjs build/AuthKey.p8
+
       - name: Effacer la clé
         if: always()
         run: rm -f build/AuthKey.p8
