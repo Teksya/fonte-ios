@@ -162,3 +162,11 @@ Pour les tests de FonteKit, qui tournent sous Linux :
 ```bash
 cd Packages/FonteKit && swift test
 ```
+
+## Licence
+
+Le code est sous licence [GPL-3.0](LICENSE) : tu peux le lire, le compiler, le modifier et le redistribuer, à condition de garder la même licence et de publier tes modifications.
+
+Le nom « Fonte » et l'icône ne sont pas couverts par la licence : une version modifiée publiée ailleurs doit changer de nom et d'icône.
+
+Pour héberger ton propre serveur, voir le dépôt du site, puis mets son adresse dans l'app (accueil, ou Plus › Compte Fonte › Serveur, sans compte connecté).

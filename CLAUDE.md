@@ -4,6 +4,8 @@
 
 ## Mise à jour (16 décembre 2026) — la plus récente
 
+- Dépôt public, licence GPL-3.0 (`LICENSE`) ; le nom et l'icône restent réservés.
+- Accueil : premier écran « Compte Fonte » (se connecter ou créer un compte, autre serveur, ou continuer sans compte). Le serveur se règle sans compte connecté (`SyncService.setServer`, `ServerField`), aussi dans Plus › Compte Fonte.
 - **Branches** : `master` (stable) et `develop` (intégration). Chaque fonction part de `develop` sur une branche `feature/…` et y revient ; `develop` est fusionnée dans `master` quand c'est stable. Les anciennes `feat/*` sont toutes contenues dans `develop`.
 - Fin de séance : bilan partageable en image (`WorkoutShareCard` dans `FinishSheet.swift`), records « à N reps » (`RecordKind.reps`).
 - Progrès : records de l'année (`DashboardFigures.yearRecords`, `YearRecordsView`).

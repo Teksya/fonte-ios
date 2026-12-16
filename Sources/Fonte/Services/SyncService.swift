@@ -17,7 +17,14 @@ import FonteKit
 @Observable
 final class SyncService {
     static let shared = SyncService()
-    static let server = URL(string: "https://fonte.nullpoint.fr")!
+    /// Le site par défaut. Qui héberge son propre Fonte règle le sien, sans compte connecté (`setServer`).
+    nonisolated static let defaultServer = URL(string: "https://fonte.nullpoint.fr")!
+    nonisolated static var server: URL {
+        UserDefaults.standard.string(forKey: Keys.server).flatMap(URL.init(string:)) ?? defaultServer
+    }
+    /// Copie observée de `server`, pour les vues.
+    private(set) var serverURL = SyncService.server
+    var serverLabel: String { (serverURL.host() ?? "") + (serverURL.port.map { ":\($0)" } ?? "") }
 
     private(set) var isConnected = Keychain.token != nil
     private(set) var isSyncing = false
@@ -41,6 +48,28 @@ final class SyncService {
         static let cursor = "sync.cursor"
         static let lastPush = "sync.lastPush"
         static let lastSync = "sync.lastSync"
+        static let server = "sync.server"
+    }
+
+    /// « mon-fonte.fr » ou une adresse complète ; vide pour revenir au site par défaut. Faux si ce n'est pas
+    /// une adresse https, ou si un compte est connecté (son jeton ne vaut que pour son serveur).
+    func setServer(_ text: String) -> Bool {
+        guard !isConnected else { return false }
+        let text = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        if text.isEmpty {
+            UserDefaults.standard.removeObject(forKey: Keys.server)
+        } else {
+            guard let parsed = URLComponents(string: text.contains("://") ? text : "https://" + text),
+                  parsed.scheme?.lowercased() == "https", let host = parsed.host, !host.isEmpty else { return false }
+            var clean = URLComponents()
+            clean.scheme = "https"
+            clean.host = host.lowercased()
+            clean.port = parsed.port
+            guard let url = clean.url else { return false }
+            UserDefaults.standard.set(url == Self.defaultServer ? nil : url.absoluteString, forKey: Keys.server)
+        }
+        serverURL = Self.server
+        return true
     }
 
     // MARK: - Compte

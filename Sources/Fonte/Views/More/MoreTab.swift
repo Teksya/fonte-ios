@@ -359,9 +359,18 @@ struct AccountView: View {
                     Text(error).font(.footnote).foregroundStyle(.red)
                 }
             } header: {
-                Text(SyncService.server.host() ?? "")
+                Text(sync.serverLabel)
             } footer: {
                 Text("Tes séances, programmes, exercices, mesures, repas et aliments perso sont les mêmes sur le site et sur l'iPhone. La synchro est automatique : à chaque changement, au retour du réseau, et régulièrement. Sans réseau, l'app marche quand même. L'eau et les réglages restent sur le téléphone.")
+            }
+            if !sync.isConnected {
+                Section {
+                    ServerField()
+                } header: {
+                    Text("Serveur")
+                } footer: {
+                    Text("Si tu héberges ton propre Fonte, mets son adresse avant de te connecter. Laisse vide pour \(SyncService.defaultServer.host() ?? "").")
+                }
             }
             if sync.isConnected {
                 Section {
@@ -375,5 +384,33 @@ struct AccountView: View {
         }
         .navigationTitle("Compte Fonte")
         .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+/// L'adresse du serveur, pour qui héberge son propre Fonte. Réglable seulement sans compte connecté.
+struct ServerField: View {
+    private var sync = SyncService.shared
+    @State private var text = SyncService.shared.serverURL == SyncService.defaultServer ? "" : SyncService.shared.serverLabel
+    @State private var invalid = false
+    @FocusState private var focused: Bool
+
+    var body: some View {
+        TextField(SyncService.defaultServer.host() ?? "", text: $text)
+            .keyboardType(.URL)
+            .textContentType(.URL)
+            .textInputAutocapitalization(.never)
+            .autocorrectionDisabled()
+            .focused($focused)
+            .onSubmit(apply)
+            .onChange(of: focused) { _, now in if !now { apply() } }
+            .disabled(sync.isConnected)
+        if invalid {
+            Text("Adresse invalide : il faut un site en https.").font(.footnote).foregroundStyle(.red)
+        }
+    }
+
+    private func apply() {
+        invalid = !sync.setServer(text)
+        if !invalid { text = sync.serverURL == SyncService.defaultServer ? "" : sync.serverLabel }
     }
 }
