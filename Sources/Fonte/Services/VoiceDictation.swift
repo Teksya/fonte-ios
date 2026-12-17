@@ -17,13 +17,18 @@ final class VoiceDictation {
     @ObservationIgnored private var task: SFSpeechRecognitionTask?
     @ObservationIgnored private var done: ((String) -> Void)?
     @ObservationIgnored private var delivered = false
+    /// Le dernier mot entendu : après un silence, l'écoute s'arrête d'elle-même (voir `stopAfterSilence`).
+    @ObservationIgnored private var lastHeard = Date.now
+    /// Arrêter l'écoute après ce silence (en secondes) une fois qu'on a parlé ; nil : seulement au bout du temps prévu.
+    var stopAfterSilence: Double?
 
-    func toggle(_ onText: @escaping (String) -> Void) {
+    /// Une écoute : elle s'arrête seule après `maxSeconds`, ou quand on touche à nouveau.
+    func toggle(maxSeconds: Double = 8, _ onText: @escaping (String) -> Void) {
         if isListening { finish(); return }
-        Task { await start(onText) }
+        Task { await start(maxSeconds: maxSeconds, onText) }
     }
 
-    private func start(_ onText: @escaping (String) -> Void) async {
+    private func start(maxSeconds: Double, _ onText: @escaping (String) -> Void) async {
         error = nil
         heard = ""
         let speech = await withCheckedContinuation { continuation in
@@ -64,13 +69,25 @@ final class VoiceDictation {
         self.done = onText
         delivered = false
         isListening = true
+        lastHeard = .now
+        if let silence = stopAfterSilence {
+            Task { [weak self] in
+                while let self, self.isListening {
+                    try? await Task.sleep(for: .milliseconds(300))
+                    if !self.heard.isEmpty, Date.now.timeIntervalSince(self.lastHeard) > silence { self.finish() }
+                }
+            }
+        }
 
         task = recognizer.recognitionTask(with: request) { [weak self] result, failure in
             let text = result?.bestTranscription.formattedString
             let isFinal = result?.isFinal ?? false
             Task { @MainActor in
                 guard let self else { return }
-                if let text { self.heard = text }
+                if let text, text != self.heard {
+                    self.heard = text
+                    self.lastHeard = .now
+                }
                 if isFinal { self.deliver() }
                 else if failure != nil {
                     if self.heard.isEmpty { self.error = "Rien entendu, recommence." }
@@ -78,9 +95,9 @@ final class VoiceDictation {
                 }
             }
         }
-        // Une phrase courte : on s'arrête seul après 8 secondes.
+        // On s'arrête seul au bout du temps prévu.
         Task { [weak self] in
-            try? await Task.sleep(for: .seconds(8))
+            try? await Task.sleep(for: .seconds(maxSeconds))
             if self?.isListening == true { self?.finish() }
         }
     }
@@ -114,7 +131,7 @@ final class VoiceDictation {
         engine = nil
         restoreAudio()
         let text = heard.trimmingCharacters(in: .whitespacesAndNewlines)
-        if !text.isEmpty, error == nil { done?(String(text.prefix(300))) }
+        if !text.isEmpty, error == nil { done?(String(text.prefix(4000))) }
         done = nil
     }
 
