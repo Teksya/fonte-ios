@@ -14,7 +14,8 @@ struct KeypadTarget: Identifiable, Equatable {
 }
 
 /// Le pavé de la séance : gros chiffres, ±charge, ±1 rep, « Suivant » et « Valider la série ».
-/// Il reste en bas de l'écran, la séance visible au-dessus ; chaque touche enregistre tout de suite.
+/// Il est posé en bas de la séance (pas dans une feuille), la séance visible au-dessus ; chaque touche enregistre
+/// tout de suite.
 struct SetKeypad: View {
     let entry: EntryDetail
     @Binding var target: KeypadTarget?
@@ -68,9 +69,6 @@ struct SetKeypad: View {
         }
         .padding(.horizontal)
         .padding(.top, 14)
-        .presentationDetents([.height(500)])
-        .presentationBackgroundInteraction(.enabled(upThrough: .height(500)))
-        .presentationDragIndicator(.visible)
         .onChange(of: target) { _, _ in buffer = ""; fresh = true }
         .sensoryFeedback(.selection, trigger: buffer)
     }

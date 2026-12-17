@@ -27,6 +27,17 @@ struct ActiveWorkoutView: View {
     private var service: WorkoutService { WorkoutService() }
 
     var body: some View {
+        ScrollViewReader { proxy in
+            list
+                // La série ouverte dans le pavé reste visible au-dessus de lui.
+                .onChange(of: keypad?.setId) { _, id in
+                    guard let id else { return }
+                    withAnimation { proxy.scrollTo(Optional(id), anchor: .center) }
+                }
+        }
+    }
+
+    private var list: some View {
         List {
             Section { WorkoutHeader(detail: detail, heartRate: health.liveHeartRate).cardRow() }
             if detail.workout.isDeload {
@@ -70,10 +81,32 @@ struct ActiveWorkoutView: View {
                 Button("Terminer") { finishing = true }.bold().glassButton(prominent: true).tint(.fonte)
             }
         }
-        .safeAreaInset(edge: .bottom) {
-            if timer.isRunning {
-                RestBar().padding(.horizontal).padding(.bottom, 6).transition(.move(edge: .bottom).combined(with: .opacity))
+        // Le pavé de saisie n'est pas une feuille : il est posé en bas de la séance, qui se raccourcit au-dessus.
+        // Une feuille demandait parfois deux touches pour s'ouvrir (présentation refusée juste après une fermeture)
+        // et pouvait passer en plein écran, pavé bloqué au milieu.
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            VStack(spacing: 0) {
+                if timer.isRunning {
+                    RestBar().padding(.horizontal).padding(.bottom, 6).transition(.move(edge: .bottom).combined(with: .opacity))
+                }
+                if let target = keypad, !editMode.isEditing {
+                    if let entry = detail.entries.first(where: { $0.sets.contains { $0.id == target.setId } }) {
+                        SetKeypad(entry: entry, target: $keypad, onCheck: { set in checked(set, in: entry) })
+                            .padding(.bottom, 8)
+                            .background {
+                                UnevenRoundedRectangle(topLeadingRadius: 24, topTrailingRadius: 24, style: .continuous)
+                                    .fill(.bar)
+                                    .shadow(color: .black.opacity(0.12), radius: 12, y: -2)
+                                    .ignoresSafeArea(edges: .bottom)
+                            }
+                            .transition(.move(edge: .bottom))
+                    } else {
+                        // La série a été supprimée pendant que le pavé était ouvert.
+                        Color.clear.frame(height: 0).onAppear { keypad = nil }
+                    }
+                }
             }
+            .animation(.snappy(duration: 0.25), value: keypad == nil)
         }
         .sheet(item: $picker) { mode in
             ExercisePicker { exercise in
@@ -84,17 +117,8 @@ struct ActiveWorkoutView: View {
                 }
             }
         }
-        // Le pavé reste ouvert quand on change de case ou de série : il n'est présenté qu'une fois (une feuille
-        // liée à l'identité de la case se fermait et se rouvrait, en grand, à chaque changement).
-        .sheet(isPresented: Binding(get: { keypad != nil }, set: { if !$0 { keypad = nil } })) {
-            if let entry = detail.entries.first(where: { $0.sets.contains { $0.id == keypad?.setId } }) {
-                SetKeypad(entry: entry, target: $keypad, onCheck: { set in checked(set, in: entry) })
-            } else {
-                // La série a été supprimée pendant que le pavé était ouvert.
-                Color.clear.onAppear { keypad = nil }
-            }
-        }
         .sheet(isPresented: $finishing) { FinishSheet(detail: detail) }
+        .onChange(of: finishing) { _, open in if open { keypad = nil } }
         .confirmationDialog("Annuler la séance ?", isPresented: $confirmCancel, titleVisibility: .visible) {
             Button("Annuler la séance et ses séries", role: .destructive) {
                 timer.endAll()
