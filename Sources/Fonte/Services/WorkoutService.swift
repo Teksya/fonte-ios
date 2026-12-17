@@ -65,18 +65,35 @@ struct WorkoutService {
         }
     }
 
-    /// Les échauffements calculés (barre, 40, 60, 80 %), placés avant les séries de travail.
-    func addWarmups(to entryId: Int64) throws {
-        try writer.write { db in
+    enum WarmupResult { case added(Int), noTarget, tooLight }
+
+    /// Les échauffements calculés (40, 60, 80 %, barre à vide d'abord à la barre), placés avant les séries de travail.
+    /// La charge visée : la première série de travail, sinon la charge proposée. Relancé, il remplace les échauffements
+    /// pas encore faits (pas de doublons).
+    @discardableResult
+    func addWarmups(to entryId: Int64, equipment: Equipment, step: Double, suggested: Double? = nil) throws -> WarmupResult {
+        let bar = UserDefaults.standard.object(forKey: "barWeight") as? Double ?? 20
+        return try writer.write { db in
             let sets = try WorkoutSet.filter(sql: "entryId = ?", arguments: [entryId]).order(sql: "position").fetchAll(db)
-            guard let target = sets.first(where: { $0.type.isWorking })?.weight else { return }
-            let warmups = Training.warmup(target: target)
-            guard !warmups.isEmpty else { return }
-            try db.execute(sql: "UPDATE workoutSet SET position = position + ? WHERE entryId = ?", arguments: [warmups.count, entryId])
-            for (index, warmup) in warmups.enumerated() {
-                var set = WorkoutSet(entryId: entryId, position: index, weight: warmup.weight, reps: warmup.reps, type: .warmup)
+            let working = sets.filter { $0.type.isWorking }
+            guard let target = working.compactMap(\.weight).first(where: { $0 > 0 }) ?? suggested, target > 0 else { return .noTarget }
+            let warmups = Training.warmup(target: target, bar: equipment == .barre ? bar : nil, step: step)
+            guard !warmups.isEmpty else { return .tooLight }
+            // Les échauffements pas encore faits sont recalculés ; ceux déjà faits restent.
+            for old in sets where old.type == .warmup && !old.isDone { _ = try old.delete(db) }
+            // Nouvel ordre : échauffements déjà faits, nouveaux échauffements, puis le reste dans son ordre.
+            let kept = try WorkoutSet.filter(sql: "entryId = ?", arguments: [entryId]).order(sql: "position").fetchAll(db)
+            let doneWarmups = kept.filter { $0.type == .warmup }
+            let others = kept.filter { $0.type != .warmup }
+            var position = 0
+            for var set in doneWarmups { set.position = position; try set.update(db); position += 1 }
+            for warmup in warmups {
+                var set = WorkoutSet(entryId: entryId, position: position, weight: warmup.weight, reps: warmup.reps, type: .warmup)
                 try set.insert(db)
+                position += 1
             }
+            for var set in others { set.position = position; try set.update(db); position += 1 }
+            return .added(warmups.count)
         }
     }
 

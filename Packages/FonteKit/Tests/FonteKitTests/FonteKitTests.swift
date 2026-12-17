@@ -21,7 +21,13 @@ import Testing
         let sets = Training.warmup(target: 100)
         #expect(sets.first?.weight == 20)
         #expect(sets.allSatisfy { $0.weight < 100 })
-        #expect(Training.warmup(target: 25).isEmpty)
+        #expect(Training.warmup(target: 20).isEmpty)
+        // Juste au-dessus de la barre : la barre à vide seule ne compte pas, un palier reste.
+        #expect(!Training.warmup(target: 25).isEmpty)
+        // Haltères de 16 kg : pas de barre à vide, des paliers au pas de 2 kg.
+        let dumbbells = Training.warmup(target: 16, bar: nil, step: 2)
+        #expect(dumbbells.map(\.weight) == [6, 10, 12])
+        #expect(Training.warmup(target: 2, bar: nil, step: 2).isEmpty)
     }
 
     @Test func frenchFormat() {

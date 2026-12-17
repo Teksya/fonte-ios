@@ -97,7 +97,7 @@ struct EntrySection: View {
                 Spacer()
                 Menu {
                     if entry.kind == .weight {
-                        Button { attempt { try service.addWarmups(to: entry.entry.id!) } } label: { Label("Échauffement automatique", systemImage: "flame") }
+                        Button { addWarmups() } label: { Label("Échauffement automatique", systemImage: "flame") }
                         Button { showPlates = true } label: { Label("Disques à charger", systemImage: "circle.grid.2x1") }
                     }
                     Button { onReplace() } label: { Label("Remplacer l'exercice", systemImage: "arrow.triangle.2.circlepath") }
@@ -130,6 +130,21 @@ struct EntrySection: View {
 
 extension EntrySection {
     /// Une série dite à voix haute : remplit et coche la prochaine série pas faite (comme « Dicter la série » du site).
+    /// Échauffement automatique : si rien n'est ajouté, on dit pourquoi au lieu de ne rien faire.
+    private func addWarmups() {
+        do {
+            let result = try service.addWarmups(to: entry.entry.id!, equipment: entry.exercise.equipment,
+                                                step: entry.exercise.incrementKg, suggested: entry.suggestion?.weight)
+            switch result {
+            case .added(let count): voiceMessage = count == 1 ? "1 série d'échauffement ajoutée." : "\(count) séries d'échauffement ajoutées."
+            case .noTarget: voiceMessage = "Indique d'abord la charge de ta première série : l'échauffement se calcule à partir d'elle."
+            case .tooLight: voiceMessage = "Charge trop légère pour un échauffement : commence directement."
+            }
+        } catch {
+            voiceMessage = "Échauffement non ajouté : \(error.localizedDescription)"
+        }
+    }
+
     fileprivate func logSpoken(_ text: String) {
         let spoken = SpokenSet.parse(text)
         guard let reps = spoken.reps else {

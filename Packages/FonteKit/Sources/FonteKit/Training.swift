@@ -32,13 +32,18 @@ public enum Training {
         return side > 0.01 ? nil : out
     }
 
-    /// Séries d'échauffement vers une charge de travail : barre à vide, puis 40 %, 60 %, 80 %.
-    public static func warmup(target: Double, bar: Double = 20) -> [(weight: Double, reps: Int)] {
-        guard target > bar + 10 else { return [] }
-        var sets: [(Double, Int)] = [(bar, 10)]
+    /// Séries d'échauffement vers une charge de travail : 40 %, 60 %, 80 %, arrondis au pas de l'exercice.
+    /// À la barre (`bar` donné), on commence par la barre à vide et rien ne descend sous elle. Aux haltères, à la machine
+    /// ou à la poulie (`bar` nil), pas de barre à vide. Une charge trop légère pour trois paliers en garde un ou deux.
+    public static func warmup(target: Double, bar: Double? = 20, step: Double = 2.5) -> [(weight: Double, reps: Int)] {
+        let step = step > 0 ? step : 2.5
+        let floor = bar ?? 0
+        guard target > floor + step / 2 else { return [] }
+        var sets: [(Double, Int)] = []
+        if let bar, target > bar + step { sets.append((bar, 10)) }
         for (percent, reps) in [(0.4, 8), (0.6, 5), (0.8, 3)] {
-            let weight = max(bar, round(target * percent, step: 2.5))
-            if weight > (sets.last?.0 ?? 0), weight < target { sets.append((weight, reps)) }
+            let weight = max(floor, round(target * percent, step: step))
+            if weight > 0, weight > (sets.last?.0 ?? 0), weight < target { sets.append((weight, reps)) }
         }
         return sets
     }
