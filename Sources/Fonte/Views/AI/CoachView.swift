@@ -45,7 +45,11 @@ struct CoachView: View {
             .disabled(!sync.isConnected)
         }
         .onDisappear { dictation.finish() }
-        .sheet(item: $reporting) { message in ReportCoachMessageView(message: message) }
+        .sheet(item: $reporting) { message in
+            ReportCoachMessageView(message: message) {
+                if let index = messages.firstIndex(where: { $0.id == message.id }) { messages[index].reported = true }
+            }
+        }
         .sheet(isPresented: $showProfile) {
             NavigationStack {
                 ScrollView {
@@ -92,7 +96,7 @@ struct CoachView: View {
                             Task { await decide(action, confirm: confirm) }
                         }
                         .contextMenu {
-                            if !message.isUser {
+                            if !message.isUser, message.reported != true {
                                 Button { reporting = message } label: { Label("Signaler cette réponse", systemImage: "flag") }
                             }
                         }
@@ -260,6 +264,9 @@ private struct MessageBubble: View {
                 .foregroundStyle(message.isUser ? Color.white : Color.primary)
                 .background(message.isUser ? Color.fonte : Color(.secondarySystemGroupedBackground),
                             in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            if message.reported == true {
+                Label("Signalée", systemImage: "flag.fill").font(.caption).foregroundStyle(.secondary)
+            }
             if let did = message.did, !did.isEmpty {
                 ForEach(did, id: \.self) { item in
                     Label(item, systemImage: "checkmark.circle.fill").font(.caption).foregroundStyle(.green)
@@ -298,6 +305,7 @@ private struct MessageBubble: View {
 private struct ReportCoachMessageView: View {
     @Environment(\.dismiss) private var dismiss
     let message: CoachMessage
+    var onSent: () -> Void = {}
     @State private var reason = "dangereux"
     @State private var text = ""
     @State private var sending = false
@@ -305,8 +313,7 @@ private struct ReportCoachMessageView: View {
     @State private var error: String?
 
     private static let reasons = [
-        ("dangereux", "Conseil dangereux pour la santé"),
-        ("faux", "Information fausse"),
+        ("dangereux", "Conseil dangereux ou faux"),
         ("choquant", "Propos choquants ou déplacés"),
         ("autre", "Autre"),
     ]
@@ -362,6 +369,7 @@ private struct ReportCoachMessageView: View {
                                                    body: Body(reason: reason, text: trimmed.isEmpty ? nil : String(trimmed.prefix(500))))
             sent = true
             error = nil
+            onSent()
         } catch {
             self.error = error.localizedDescription
         }

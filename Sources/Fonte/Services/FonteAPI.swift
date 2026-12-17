@@ -148,6 +148,8 @@ struct CoachMessage: Decodable, Identifiable, Equatable {
     var createdAt: String?
     var actions: [CoachAction]?
     var did: [String]?
+    /// Réponse déjà signalée par toi.
+    var reported: Bool?
 
     var isUser: Bool { role == "user" }
 }
