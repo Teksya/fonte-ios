@@ -14,9 +14,6 @@ struct CoachView: View {
     @State private var confirmReset = false
     @State private var reporting: CoachMessage?
     @State private var dictation = VoiceDictation()
-    @State private var speaker = CoachSpeaker()
-    /// La dernière question a été dite à voix haute : on lit la réponse.
-    @State private var spoken = false
     @FocusState private var focused: Bool
 
     private var sync: SyncService { SyncService.shared }
@@ -47,16 +44,7 @@ struct CoachView: View {
             }
             .disabled(!sync.isConnected)
         }
-        .onDisappear {
-            dictation.finish()
-            speaker.stop()
-        }
-        .onChange(of: messages) { old, new in
-            // Réponse arrivée après une question dite à voix haute : on la lit.
-            guard spoken, new.count > old.count, let last = new.last, !last.isUser else { return }
-            spoken = false
-            speaker.speak(last.text)
-        }
+        .onDisappear { dictation.finish() }
         .sheet(item: $reporting) { message in ReportCoachMessageView(message: message) }
         .sheet(isPresented: $showProfile) {
             NavigationStack {
@@ -105,7 +93,6 @@ struct CoachView: View {
                         }
                         .contextMenu {
                             if !message.isUser {
-                                Button { speaker.speak(message.text) } label: { Label("Lire à voix haute", systemImage: "speaker.wave.2") }
                                 Button { reporting = message } label: { Label("Signaler cette réponse", systemImage: "flag") }
                             }
                         }
@@ -141,7 +128,7 @@ struct CoachView: View {
                 .padding(.vertical, 10)
                 .glassBackground(in: RoundedRectangle(cornerRadius: 20, style: .continuous))
             Button { talk() } label: {
-                Image(systemName: dictation.isListening ? "stop.fill" : speaker.isSpeaking ? "speaker.slash.fill" : "mic.fill")
+                Image(systemName: dictation.isListening ? "stop.fill" : "mic.fill")
                     .font(.headline).padding(10)
                     .symbolEffect(.pulse, isActive: dictation.isListening)
             }
@@ -149,7 +136,7 @@ struct CoachView: View {
             .tint(dictation.isListening ? .red : .fonte)
             .buttonBorderShape(.circle)
             .disabled(thinking)
-            .accessibilityLabel(dictation.isListening ? "Arrêter" : speaker.isSpeaking ? "Couper la lecture" : "Parler au coach")
+            .accessibilityLabel(dictation.isListening ? "Arrêter" : "Parler au coach")
             Button {
                 Task { await send() }
             } label: {
@@ -172,14 +159,12 @@ struct CoachView: View {
         }
     }
 
-    /// Le micro : parler envoie la question dès qu'on se tait ; la réponse est lue à voix haute.
+    /// Le micro : ce que tu dis s'écrit dans le champ et part au coach dès que tu te tais.
     private func talk() {
-        if speaker.isSpeaking { speaker.stop(); return }
         focused = false
         dictation.stopAfterSilence = 1.8
         dictation.toggle(maxSeconds: 60) { text in
             draft = text
-            spoken = true
             Task { await send() }
         }
     }
