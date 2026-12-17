@@ -121,6 +121,10 @@ final class VoiceDictation {
     /// Remet le son de la séance (bips de repos) comme avant.
     private func restoreAudio() {
         try? AVAudioSession.sharedInstance().setCategory(.playback, options: [.mixWithOthers])
-        RestSound.hold()
+        if RestTimer.shared.isRunning {
+            RestSound.hold()
+        } else {
+            try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+        }
     }
 }

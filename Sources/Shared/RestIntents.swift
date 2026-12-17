@@ -15,7 +15,9 @@ enum RestIntentHandler {
     }
 }
 
-struct RestAddTimeIntent: LiveActivityIntent {
+// « +15 s » et « Série faite » relancent le repos, donc son son : `AudioPlaybackIntent` permet à l'app de l'ouvrir
+// depuis l'écran verrouillé.
+struct RestAddTimeIntent: LiveActivityIntent, AudioPlaybackIntent {
     static let title: LocalizedStringResource = "Ajouter 15 s au repos"
     static let isDiscoverable = false
 
@@ -35,7 +37,7 @@ struct RestSkipIntent: LiveActivityIntent {
     }
 }
 
-struct RestSetDoneIntent: LiveActivityIntent {
+struct RestSetDoneIntent: LiveActivityIntent, AudioPlaybackIntent {
     static let title: LocalizedStringResource = "Série faite"
     static let isDiscoverable = false
 

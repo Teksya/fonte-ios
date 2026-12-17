@@ -77,10 +77,9 @@ struct RootView: View {
         .onChange(of: scenePhase) { _, phase in
             if phase != .inactive { Task { await ReminderService.refresh() } }
             if phase == .active { Task { await SyncService.shared.syncIfConnected() } }
-            // Séance en cours : l'app reste éveillée pour les bips (voir RestSound). Sans séance, elle rend le son.
-            let workoutActive = ((try? AppDatabase.shared.writer.read { db in try Queries.activeWorkout(db) }) ?? nil) != nil
-            if phase == .active, workoutActive { RestSound.hold() }
-            if phase == .background, !workoutActive { RestSound.stop() }
+            // Le son ne tourne que pendant un repos (voir RestSound) : un repos en cours le garde, sinon on le rend.
+            if phase == .active, RestTimer.shared.isRunning { RestSound.hold() }
+            if phase == .background, !RestTimer.shared.isRunning { RestSound.stop() }
             if phase == .background {
                 SyncService.scheduleBackgroundRefresh()
                 Task { await WidgetService.refresh() }

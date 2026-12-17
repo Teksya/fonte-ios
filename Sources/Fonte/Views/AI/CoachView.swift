@@ -12,6 +12,7 @@ struct CoachView: View {
     @State private var error: String?
     @State private var showProfile = false
     @State private var confirmReset = false
+    @State private var reporting: CoachMessage?
     @FocusState private var focused: Bool
 
     private var sync: SyncService { SyncService.shared }
@@ -42,6 +43,7 @@ struct CoachView: View {
             }
             .disabled(!sync.isConnected)
         }
+        .sheet(item: $reporting) { message in ReportCoachMessageView(message: message) }
         .sheet(isPresented: $showProfile) {
             NavigationStack {
                 ScrollView {
@@ -86,6 +88,11 @@ struct CoachView: View {
                     ForEach(messages) { message in
                         MessageBubble(message: message) { action, confirm in
                             Task { await decide(action, confirm: confirm) }
+                        }
+                        .contextMenu {
+                            if !message.isUser {
+                                Button { reporting = message } label: { Label("Signaler cette réponse", systemImage: "flag") }
+                            }
                         }
                         .id(message.id)
                     }
@@ -253,5 +260,80 @@ private struct MessageBubble: View {
         }
         .frame(maxWidth: .infinity, alignment: message.isUser ? .trailing : .leading)
         .padding(message.isUser ? .leading : .trailing, 40)
+    }
+}
+
+
+/// Signaler une réponse du coach (contenu choquant, faux, dangereux) : l'équipe de Fonte la relit.
+private struct ReportCoachMessageView: View {
+    @Environment(\.dismiss) private var dismiss
+    let message: CoachMessage
+    @State private var reason = "dangereux"
+    @State private var text = ""
+    @State private var sending = false
+    @State private var sent = false
+    @State private var error: String?
+
+    private static let reasons = [
+        ("dangereux", "Conseil dangereux pour la santé"),
+        ("faux", "Information fausse"),
+        ("choquant", "Propos choquants ou déplacés"),
+        ("autre", "Autre"),
+    ]
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                if sent {
+                    Section {
+                        Label("Merci, la réponse est signalée. L'équipe la relit sous 24 heures.", systemImage: "checkmark.circle.fill")
+                            .foregroundStyle(.green)
+                    }
+                } else {
+                    Section {
+                        Text(LocalizedStringKey(message.text)).font(.footnote).foregroundStyle(.secondary).lineLimit(6)
+                    } header: {
+                        Text("La réponse")
+                    }
+                    Section("Pourquoi") {
+                        Picker("Raison", selection: $reason) {
+                            ForEach(Self.reasons, id: \.0) { Text($0.1).tag($0.0) }
+                        }
+                        .pickerStyle(.inline)
+                        .labelsHidden()
+                        TextField("Précise si tu veux (facultatif)", text: $text, axis: .vertical)
+                            .lineLimit(2...6)
+                    }
+                    if let error { Section { Text(error).foregroundStyle(.red).font(.footnote) } }
+                }
+            }
+            .navigationTitle("Signaler")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button(sent ? "Fermer" : "Annuler") { dismiss() } }
+                if !sent {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button("Envoyer") { Task { await send() } }.disabled(sending)
+                    }
+                }
+            }
+        }
+        .presentationDetents([.medium, .large])
+    }
+
+    private func send() async {
+        sending = true
+        defer { sending = false }
+        struct Body: Encodable { let reason: String; let text: String? }
+        struct Reply: Decodable { let ok: Bool? }
+        do {
+            let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+            let _: Reply = try await FonteAPI.send("POST", "coach/messages/\(message.id.value)/report",
+                                                   body: Body(reason: reason, text: trimmed.isEmpty ? nil : String(trimmed.prefix(500))))
+            sent = true
+            error = nil
+        } catch {
+            self.error = error.localizedDescription
+        }
     }
 }

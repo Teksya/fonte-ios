@@ -61,7 +61,7 @@ final class RestTimer {
     func skip() {
         endsAt = nil
         tickTask?.cancel()
-        RestSound.stopBeeps()
+        RestSound.release()
         UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [Self.notificationID])
         if let activity {
             var state = activity.content.state
@@ -90,7 +90,7 @@ final class RestTimer {
     func stop() {
         endsAt = nil
         tickTask?.cancel()
-        RestSound.stopBeeps()
+        RestSound.release()
         UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [Self.notificationID])
         endActivity()
     }
@@ -130,8 +130,9 @@ final class RestTimer {
     }
 
     /// Le déroulé du repos : bips 3 s avant la fin, puis fin du repos (la Live Activity reste pour « Série faite »).
-    /// Pendant le repos, un son muet garde l'app éveillée écran verrouillé (`RestSound.hold`) : les bips sonnent
-    /// donc à l'heure, même en mode silencieux. Si l'app a quand même été endormie, c'est la notification qui sonne.
+    /// Pendant le repos seulement, le son du repos garde l'app éveillée écran verrouillé (`RestSound.hold`) : les bips
+    /// sonnent donc à l'heure, même en mode silencieux. Si l'app n'a pas pu le lancer (série cochée depuis la montre,
+    /// app endormie), c'est la notification qui sonne, avec les mêmes bips.
     private func scheduleTick() {
         tickTask?.cancel()
         guard let endsAt else { return }
@@ -160,8 +161,9 @@ final class RestTimer {
             if let activity = self.activity {
                 Task { await activity.update(ActivityContent(state: activity.content.state, staleDate: nil)) }
             }
+            // Le repos est fini : on rend le son (la musique reprend, l'app peut s'endormir jusqu'au prochain repos).
             try? await Task.sleep(for: .seconds(1))
-            if self.endsAt == nil { RestSound.stopBeeps() }
+            if self.endsAt == nil { RestSound.release() }
         }
     }
 
@@ -219,10 +221,12 @@ final class RestTimer {
 
 /// Le son de fin de repos. Il se mélange à la musique, et sonne même en mode silencieux.
 ///
-/// Pour que les bips partent à l'heure écran verrouillé, l'app doit rester éveillée : un son muet tourne en boucle
-/// (mode audio d'arrière-plan) du premier repos à la fin de la séance. Il ne s'arrête plus entre deux repos :
-/// sinon iOS endort l'app, et une série cochée depuis la montre ou la Live Activity (app en arrière-plan) ne peut plus
-/// relancer le son. Un appel, Siri ou une alarme coupent ce son : il repart tout seul après.
+/// Pour que les bips partent à l'heure écran verrouillé, l'app doit rester éveillée pendant le repos : la session audio
+/// est ouverte du début du repos jusqu'aux bips de la fin (mode audio d'arrière-plan), et rendue juste après. Entre deux
+/// repos, rien ne tourne : l'app ne garde pas le son pour rien (règle 2.5.4 d'Apple).
+/// « Série faite » et « +15 s » de la Live Activity sont des `AudioPlaybackIntent` : iOS laisse l'app relancer le son
+/// du repos depuis l'écran verrouillé. Depuis la montre, si l'app dort, c'est la notification qui sonne.
+/// Un appel, Siri ou une alarme coupent le son pendant un repos : il repart tout seul après.
 @MainActor
 enum RestSound {
     private static var player: AVAudioPlayer?
@@ -280,10 +284,23 @@ enum RestSound {
         return started
     }
 
-    /// Coupe les bips, mais garde l'app éveillée pour la suite de la séance.
+    /// Coupe les bips, mais garde le son du repos ouvert.
     static func stopBeeps() {
         player?.stop()
         player = nil
+    }
+
+    /// Fin du repos : on attend la fin des bips, puis on rend le son (l'app peut s'endormir jusqu'au prochain repos).
+    static func release() {
+        if player?.isPlaying == true {
+            Task {
+                try? await Task.sleep(for: .seconds(0.5))
+                if RestTimer.shared.isRunning { return }
+                release()
+            }
+            return
+        }
+        stop()
     }
 
     /// Fin de séance : tout s'arrête, la musique reprend son volume normal.

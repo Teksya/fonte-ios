@@ -9,9 +9,6 @@ struct SessionTab: View {
         NavigationStack {
             if let detail = active.value {
                 ActiveWorkoutView(detail: detail)
-                    // Dès le début de la séance : l'app reste éveillée pour que les bips du repos sonnent à l'heure,
-                    // même quand la série est cochée depuis la montre, téléphone verrouillé.
-                    .onAppear { RestSound.hold() }
             } else {
                 StartWorkoutView()
             }
