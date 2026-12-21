@@ -1,198 +1,96 @@
 import Foundation
 import CryptoKit
 
-/// Client pour l'API privée Fitness Park — usage personnel, un seul compte.
-/// Credentials stockés dans UserDefaults (pas dans le Keychain Fonte pour ne pas mélanger).
+/// QR code Fitness Park via le serveur Fonte (proxy).
+/// Le serveur parle à l'API Fitness Park (contourne le WAF), stocke les credentials chiffrés.
+/// L'app ne garde que number + externalId pour générer le QR localement (HMAC-SHA256).
 @MainActor
 @Observable
 final class FitnessParkService {
     static let shared = FitnessParkService()
 
-    // MARK: - État publié
+    // MARK: - État
 
-    var isConnected: Bool { !token.isEmpty }
+    var isConnected: Bool { !number.isEmpty && !externalId.isEmpty }
     var qrJSON: String?
     var error: String?
     var loading = false
+    var email = ""
 
-    // MARK: - Stockage
-
-    private static let emailKey = "fp_email"
-    private static let passwordKey = "fp_password"
-    private static let tokenKey = "fp_token"
-    private static let refreshTokenKey = "fp_refreshToken"
-    private static let tokenExpiresKey = "fp_tokenExpires"
-    private static let numberKey = "fp_number"
-    private static let externalIdKey = "fp_externalId"
-
-    var email: String {
-        get { UserDefaults.standard.string(forKey: Self.emailKey) ?? "" }
-        set { UserDefaults.standard.set(newValue, forKey: Self.emailKey) }
-    }
-
-    var password: String {
-        get { UserDefaults.standard.string(forKey: Self.passwordKey) ?? "" }
-        set { UserDefaults.standard.set(newValue, forKey: Self.passwordKey) }
-    }
-
-    private var token: String {
-        get { UserDefaults.standard.string(forKey: Self.tokenKey) ?? "" }
-        set { UserDefaults.standard.set(newValue, forKey: Self.tokenKey) }
-    }
-
-    private var refreshToken: String {
-        get { UserDefaults.standard.string(forKey: Self.refreshTokenKey) ?? "" }
-        set { UserDefaults.standard.set(newValue, forKey: Self.refreshTokenKey) }
-    }
-
-    private var tokenExpires: Date {
-        get { Date(timeIntervalSince1970: UserDefaults.standard.double(forKey: Self.tokenExpiresKey)) }
-        set { UserDefaults.standard.set(newValue.timeIntervalSince1970, forKey: Self.tokenExpiresKey) }
-    }
+    // MARK: - Stockage local (QR credentials seulement)
 
     private var number: String {
-        get { UserDefaults.standard.string(forKey: Self.numberKey) ?? "" }
-        set { UserDefaults.standard.set(newValue, forKey: Self.numberKey) }
+        get { UserDefaults.standard.string(forKey: "fp_number") ?? "" }
+        set { UserDefaults.standard.set(newValue, forKey: "fp_number") }
     }
 
     private var externalId: String {
-        get { UserDefaults.standard.string(forKey: Self.externalIdKey) ?? "" }
-        set { UserDefaults.standard.set(newValue, forKey: Self.externalIdKey) }
+        get { UserDefaults.standard.string(forKey: "fp_externalId") ?? "" }
+        set { UserDefaults.standard.set(newValue, forKey: "fp_externalId") }
     }
 
-    // MARK: - API
+    // MARK: - Serveur Fonte
 
-    private static let base = URL(string: "https://api-bom.fitnesspark.fr")!
-
-    private var headers: [String: String] {
-        var h = [
-            "X-App-Version": "13.8.0",
-            "X-App-OS": "Android",
-            "X-App-OS-Version": "13",
-            "Accept-Language": "fr-FR",
-            "Accept": "application/json",
-        ]
-        if !token.isEmpty {
-            h["Authorization"] = "Bearer \(token)"
-        }
-        return h
+    private struct ConnectBody: Encodable {
+        let email: String
+        let password: String
+    }
+    private struct ConnectResponse: Decodable {
+        let connected: Bool
+        let externalId: String?
+    }
+    private struct QRResponse: Decodable {
+        let number: String
+        let externalId: String
+    }
+    private struct StatusResponse: Decodable {
+        let connected: Bool
+        let email: String?
+    }
+    private struct DisconnectResponse: Decodable {
+        let connected: Bool
     }
 
-    private let session: URLSession = {
-        let config = URLSessionConfiguration.default
-        config.httpAdditionalHeaders = ["User-Agent": "okhttp/4.12.0"]
-        return URLSession(configuration: config)
-    }()
-
-    // MARK: - Auth
-
-    func login() async {
+    func login(email: String, password: String) async {
         loading = true
         defer { loading = false }
         error = nil
         do {
-            struct LoginBody: Encodable {
-                let email: String
-                let password: String
-                let firebase_token: String? = nil
-            }
-            struct LoginResponse: Decodable {
-                let token: String
-                let refresh_token: String?
-                let expires_in: Int?
-            }
-            let url = Self.base.appending(path: "login/contact")
-            var request = URLRequest(url: url)
-            request.httpMethod = "POST"
-            for (k, v) in headers { request.setValue(v, forHTTPHeaderField: k) }
-            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-            request.httpBody = try JSONEncoder().encode(LoginBody(email: email, password: password))
-
-            let (data, response) = try await session.data(for: request)
-            let status = (response as? HTTPURLResponse)?.statusCode ?? 0
-            guard (200..<300).contains(status) else {
-                let body = String(data: data, encoding: .utf8) ?? ""
-                throw FPError.server(status, body)
-            }
-            let login = try JSONDecoder().decode(LoginResponse.self, from: data)
-            token = login.token
-            refreshToken = login.refresh_token ?? ""
-            tokenExpires = Date.now.addingTimeInterval(TimeInterval(login.expires_in ?? 3600) - 60)
-
-            await fetchIdentificator()
+            let result: ConnectResponse = try await FonteAPI.send("POST", "fitnesspark/connect", body: ConnectBody(email: email, password: password))
+            guard result.connected else { throw FPError.server(0, "Connexion refusée."); }
+            self.email = email
+            await fetchQRCredentials()
+        } catch let e as FonteAPIError {
+            self.error = e.localizedDescription
         } catch {
             self.error = error.localizedDescription
         }
     }
 
-    func refresh() async throws {
-        struct RefreshResponse: Decodable {
-            let token: String
-            let refresh_token: String?
-            let expires_in: Int?
-        }
-        let url = Self.base.appending(path: "token/refresh").appending(queryItems: [.init(name: "refresh_token", value: refreshToken)])
-        var request = URLRequest(url: url)
-        request.httpMethod = "POST"
-        for (k, v) in headers { request.setValue(v, forHTTPHeaderField: k) }
-        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-
-        let (data, response) = try await session.data(for: request)
-        let status = (response as? HTTPURLResponse)?.statusCode ?? 0
-        guard (200..<300).contains(status) else {
-            throw FPError.server(status, String(data: data, encoding: .utf8) ?? "")
-        }
-        let r = try JSONDecoder().decode(RefreshResponse.self, from: data)
-        token = r.token
-        if let rt = r.refresh_token { refreshToken = rt }
-        tokenExpires = Date.now.addingTimeInterval(TimeInterval(r.expires_in ?? 3600) - 60)
-    }
-
-    private func ensureAuth() async throws {
-        guard !token.isEmpty else { throw FPError.notConnected }
-        if Date.now >= tokenExpires {
-            do { try await refresh() } catch { try await relogin() }
-        }
-    }
-
-    private func relogin() async throws {
-        await login()
-        if !error.isNilOrEmpty { throw FPError.notConnected }
-    }
-
-    // MARK: - Identificateur
-
-    private func fetchIdentificator() async {
+    func fetchQRCredentials() async {
         do {
-            try await ensureAuth()
-            let me: FPMe = try await get("api/me")
-            guard let first = me.identificators?.first else {
-                error = "Aucun identificateur sur ce compte"
-                return
-            }
-            let ident: FPIdentificator = try await get("api/identificator/\(first.id)")
-            number = ident.number
-            let parts = ident.externalId.split(separator: "/")
-            externalId = String(parts.last ?? "")
+            let qr: QRResponse = try await FonteAPI.get("fitnesspark/qr")
+            number = qr.number
+            externalId = qr.externalId
             generateQR()
         } catch {
             self.error = error.localizedDescription
         }
     }
 
-    private func get<T: Decodable>(_ path: String) async throws -> T {
-        let url = Self.base.appending(path: path)
-        var request = URLRequest(url: url)
-        for (k, v) in headers { request.setValue(v, forHTTPHeaderField: k) }
-        let (data, response) = try await session.data(for: request)
-        let status = (response as? HTTPURLResponse)?.statusCode ?? 0
-        guard (200..<300).contains(status) else {
-            throw FPError.server(status, String(data: data, encoding: .utf8) ?? "")
+    func checkStatus() async {
+        do {
+            let status: StatusResponse = try await FonteAPI.get("fitnesspark/status")
+            if status.connected, let e = status.email {
+                email = e
+                if number.isEmpty { await fetchQRCredentials() }
+            }
+        } catch {
+            // Silencieux : pas grave si le check échoue.
         }
-        return try JSONDecoder().decode(T.self, from: data)
     }
 
-    // MARK: - QR code
+    // MARK: - QR code (100% local)
 
     func generateQR() {
         guard !number.isEmpty, !externalId.isEmpty else { return }
@@ -215,53 +113,32 @@ final class FitnessParkService {
         }
     }
 
-    /// Import manuel depuis le client Python (si le WAF bloque URLSession iOS).
+    /// Import manuel si le serveur Fonte n'est pas encore déployé.
     func importCredentials(number: String, externalId: String) {
         self.number = number
         self.externalId = externalId
-        self.token = "manual"
         generateQR()
     }
 
-    func disconnect() {
-        token = ""
-        refreshToken = ""
+    func disconnect() async {
+        do {
+            let _: DisconnectResponse = try await FonteAPI.send("DELETE", "fitnesspark")
+        } catch {
+            // On déconnecte localement quand même.
+        }
         number = ""
         externalId = ""
+        email = ""
         qrJSON = nil
-        tokenExpires = .distantPast
-    }
-
-    // MARK: - Modèles
-
-    private struct FPMe: Decodable {
-        struct Ident: Decodable { let id: Int }
-        let identificators: [Ident]?
-    }
-
-    private struct FPIdentificator: Decodable {
-        let number: String
-        let externalId: String
     }
 
     enum FPError: LocalizedError {
-        case notConnected
         case server(Int, String)
 
         var errorDescription: String? {
             switch self {
-            case .notConnected: "Non connecté à Fitness Park."
             case .server(let code, let body): "Fitness Park \(code) : \(body.prefix(200))"
             }
-        }
-    }
-}
-
-private extension Optional where Wrapped == String {
-    var isNilOrEmpty: Bool {
-        switch self {
-        case .none: true
-        case .some(let s): s.isEmpty
         }
     }
 }

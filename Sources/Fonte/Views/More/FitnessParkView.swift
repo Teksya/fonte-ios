@@ -3,8 +3,8 @@ import CoreImage.CIFilterBuiltins
 
 struct FitnessParkView: View {
     private var fp = FitnessParkService.shared
-    @State private var emailField = FitnessParkService.shared.email
-    @State private var passwordField = FitnessParkService.shared.password
+    @State private var emailField = ""
+    @State private var passwordField = ""
     @State private var showQR = false
 
     var body: some View {
@@ -32,13 +32,11 @@ struct FitnessParkView: View {
                 SecureField("Mot de passe", text: $passwordField)
                     .textContentType(.password)
             } footer: {
-                Text("Tes identifiants restent sur ce téléphone. Aucune donnée n'est envoyée ailleurs qu'aux serveurs de Fitness Park.")
+                Text("Tes identifiants sont envoyés au serveur Fonte, qui les transmet à Fitness Park. Rien n'est stocké en clair.")
             }
             Section {
                 Button {
-                    fp.email = emailField
-                    fp.password = passwordField
-                    Task { await fp.login() }
+                    Task { await fp.login(email: emailField, password: passwordField) }
                 } label: {
                     HStack {
                         Text("Se connecter")
@@ -85,7 +83,7 @@ struct FitnessParkView: View {
 
             Section {
                 Button("Se déconnecter", role: .destructive) {
-                    fp.disconnect()
+                    Task { await fp.disconnect() }
                 }
             }
 
