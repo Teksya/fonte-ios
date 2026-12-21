@@ -9,7 +9,8 @@
       "Une semaine de décharge planifiée toutes les quelques semaines (Plus > Séance) : charges un peu plus légères et une série de moins, pour mieux repartir.",
       "Prends ton repas en photo : le coach reconnaît les aliments et leurs quantités, et les valeurs viennent de la table Ciqual. Tu peux corriger chaque ligne.",
       "Fonte est maintenant open source, sous licence GPL-3.0.",
-      "Fonte est maintenant disponible en anglais."
+      "Fonte est maintenant disponible en anglais.",
+      "QR code Fitness Park intégré : connecte-toi dans Plus > Fitness Park, puis affiche ton QR en grand pour scanner au tourniquet."
     ],
     "en": [
       "A new welcome screen: sign in or create your Fonte account, or continue without one. You can also pick another server if you host your own Fonte.",
@@ -18,7 +19,8 @@
       "A planned deload week every few weeks (More > Workout): slightly lighter weights and one set less, to come back stronger.",
       "Take a photo of your meal: the coach recognizes the foods and their amounts, and the values come from the Ciqual table. You can fix each line.",
       "Fonte is now open source, under the GPL-3.0 license.",
-      "Fonte is now available in English."
+      "Fonte is now available in English.",
+      "Fitness Park QR code built in: sign in under More > Fitness Park, then show your full-screen QR at the gate."
     ]
   },
   {

@@ -36,6 +36,15 @@ struct MoreTab: View {
                     }
                     NavigationLink { RemindersView() } label: { Label("Rappels", systemImage: "bell.badge") }
                 }
+                Section("Salle") {
+                    NavigationLink { FitnessParkView() } label: {
+                        LabeledContent {
+                            Text(FitnessParkService.shared.isConnected ? "Connecté" : "Non connecté")
+                        } label: {
+                            Label("Fitness Park", systemImage: "qrcode")
+                        }
+                    }
+                }
                 Section("Réglages") {
                     NavigationLink { AccountView() } label: {
                         LabeledContent {
