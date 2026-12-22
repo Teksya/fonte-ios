@@ -3,11 +3,8 @@ import AuthenticationServices
 import GRDB
 import FonteKit
 
-/// Plus : ce que le site range dans Bibliothèque, Nutrition et Réglages.
+/// Plus : la bibliothèque (entraînement, nutrition), le compte, et une page de réglages.
 struct MoreTab: View {
-    @State private var profile = ProfileStore.load()
-    /// Le profil peut changer ailleurs (onglet Corps, sauvegarde restaurée) : on ne garde pas une vieille copie.
-    @AppStorage("bodyProfile") private var profileData: Data?
     @AppStorage("aiFeatures") private var aiFeatures = true
 
     var body: some View {
@@ -23,7 +20,6 @@ struct MoreTab: View {
                     }
                 }
                 Section("Entraînement") {
-                    NavigationLink { HistoryView() } label: { Label("Historique des séances", systemImage: "clock.arrow.circlepath") }
                     NavigationLink { RoutinesView() } label: { Label("Programmes", systemImage: "list.bullet.rectangle") }
                     NavigationLink { ExerciseList() } label: { Label("Exercices", systemImage: "dumbbell") }
                     NavigationLink { OneRepMaxView() } label: { Label("Calculateur 1RM", systemImage: "function") }
@@ -36,9 +32,9 @@ struct MoreTab: View {
                     if aiFeatures {
                         NavigationLink { MealPlanView() } label: { Label("Préparer mes repas (IA)", systemImage: "fork.knife.circle") }
                     }
-                    NavigationLink { RemindersView() } label: { Label("Rappels", systemImage: "bell.badge") }
                 }
-                Section("Réglages") {
+                Section {
+                    NavigationLink { RemindersView() } label: { Label("Rappels", systemImage: "bell.badge") }
                     NavigationLink { AccountView() } label: {
                         LabeledContent {
                             Text(SyncService.shared.isConnected ? "Connecté" : "Non connecté")
@@ -46,34 +42,55 @@ struct MoreTab: View {
                             Label("Compte Fonte", systemImage: "arrow.triangle.2.circlepath")
                         }
                     }
-                    NavigationLink {
-                        ProfileForm(profile: $profile).onDisappear { ProfileStore.save(profile) }
-                    } label: {
-                        LabeledContent {
-                            Text(profile.goal?.label ?? "À choisir")
-                        } label: {
-                            Label("Profil et objectifs", systemImage: "person.crop.circle")
-                        }
-                    }
-                    NavigationLink { WorkoutSettingsView() } label: { Label("Séance", systemImage: "figure.strengthtraining.traditional") }
-                    NavigationLink { HealthSettingsView() } label: { Label("Apple Santé et Apple Watch", systemImage: "heart.fill") }
-                    NavigationLink { CalendarSettingsView() } label: { Label("Calendrier", systemImage: "calendar") }
-                    NavigationLink { AISettingsView() } label: {
-                        LabeledContent {
-                            Text(aiFeatures ? "Activée" : "Coupée")
-                        } label: {
-                            Label("Intelligence artificielle", systemImage: "sparkles")
-                        }
-                    }
-                    NavigationLink { AccountSettingsView() } label: { Label("Compte et planning", systemImage: "calendar.badge.clock") }
-                    NavigationLink { DataView() } label: { Label("Mes données (export, import)", systemImage: "externaldrive") }
-                    NavigationLink { PublicProfileView() } label: { Label("Profil public", systemImage: "person.2") }
+                    NavigationLink { SettingsView() } label: { Label("Réglages", systemImage: "gearshape") }
                     NavigationLink { AboutView() } label: { Label("À propos", systemImage: "info.circle") }
                 }
             }
             .navigationTitle("Plus")
-            .onChange(of: profileData) { profile = ProfileStore.load() }
         }
+    }
+}
+
+/// Tous les réglages, dans une seule page.
+struct SettingsView: View {
+    @State private var profile = ProfileStore.load()
+    /// Le profil peut changer ailleurs (onglet Nutrition, sauvegarde restaurée) : on ne garde pas une vieille copie.
+    @AppStorage("bodyProfile") private var profileData: Data?
+    @AppStorage("aiFeatures") private var aiFeatures = true
+
+    var body: some View {
+        List {
+            Section("Toi") {
+                NavigationLink {
+                    ProfileForm(profile: $profile).onDisappear { ProfileStore.save(profile) }
+                } label: {
+                    LabeledContent {
+                        Text(profile.goal?.label ?? "À choisir")
+                    } label: {
+                        Label("Profil et objectifs", systemImage: "person.crop.circle")
+                    }
+                }
+                NavigationLink { AccountSettingsView() } label: { Label("Compte et planning", systemImage: "calendar.badge.clock") }
+                NavigationLink { PublicProfileView() } label: { Label("Profil public", systemImage: "person.2") }
+            }
+            Section("Entraînement") {
+                NavigationLink { WorkoutSettingsView() } label: { Label("Séance", systemImage: "figure.strengthtraining.traditional") }
+                NavigationLink { HealthSettingsView() } label: { Label("Apple Santé et Apple Watch", systemImage: "heart.fill") }
+                NavigationLink { CalendarSettingsView() } label: { Label("Calendrier", systemImage: "calendar") }
+            }
+            Section("Application") {
+                NavigationLink { AISettingsView() } label: {
+                    LabeledContent {
+                        Text(aiFeatures ? "Activée" : "Coupée")
+                    } label: {
+                        Label("Intelligence artificielle", systemImage: "sparkles")
+                    }
+                }
+                NavigationLink { DataView() } label: { Label("Mes données (export, import)", systemImage: "externaldrive") }
+            }
+        }
+        .navigationTitle("Réglages")
+        .onChange(of: profileData) { profile = ProfileStore.load() }
     }
 }
 
@@ -223,7 +240,7 @@ struct WorkoutSettingsView: View {
                 }
                 if deloadEvery > 0 {
                     let _ = cycleChanged
-                    LabeledContent("Cette semaine", value: DeloadPlan.isDeloadWeek() ? "Décharge" : "Semaine \(DeloadPlan.week()) sur \(deloadEvery)")
+                    LabeledContent("Cette semaine", value: DeloadPlan.isDeloadWeek() ? String(localized: "Décharge") : String(localized: "Semaine \(DeloadPlan.week()) sur \(deloadEvery)"))
                     if !DeloadPlan.isDeloadWeek() {
                         Button("Faire la décharge cette semaine") { DeloadPlan.deloadThisWeek(); cycleChanged += 1 }
                     }

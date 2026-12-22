@@ -1,9 +1,8 @@
 import SwiftUI
-import Charts
 import GRDB
 import FonteKit
 
-/// Un exercice : photo, niveau, consignes, records, courbe du 1RM estimé, dernières séances.
+/// Un exercice : photo, niveau, consignes, records, courbes, dernières séances.
 struct ExerciseDetailView: View {
     @State private var data: LiveQuery<(exercise: Exercise, history: [DatedSet])>
     @State private var editing = false
@@ -19,11 +18,6 @@ struct ExerciseDetailView: View {
         let exercise = data.value.exercise
         let history = data.value.history
         let records = PersonalRecords(sets: history)
-        // Meilleur 1RM estimé de chaque jour.
-        let points = Dictionary(grouping: history.filter { $0.type.isWorking }) { Calendar.current.startOfDay(for: $0.date) }
-            .map { day, sets in DayValue(day: day, value: sets.map { Training.e1rm(weight: $0.weight ?? 0, reps: $0.reps ?? 0) }.max() ?? 0) }
-            .filter { $0.value > 0 }
-            .sorted { $0.day < $1.day }
         let days = Dictionary(grouping: history) { Calendar.current.startOfDay(for: $0.date) }.sorted { $0.key > $1.key }.prefix(10)
 
         List {
@@ -59,17 +53,7 @@ struct ExerciseDetailView: View {
                     }
                 }
             }
-            if points.count >= 2 {
-                Section("1RM estimé") {
-                    Chart(points) { point in
-                        LineMark(x: .value("Jour", point.day), y: .value("1RM", point.value)).interpolationMethod(.monotone)
-                        PointMark(x: .value("Jour", point.day), y: .value("1RM", point.value)).symbolSize(20)
-                    }
-                    .chartYScale(domain: .automatic(includesZero: false))
-                    .foregroundStyle(.fonte)
-                    .frame(height: 200)
-                }
-            }
+            ExerciseTrendSection(kind: exercise.kind, history: history)
             Section("Dernières séances") {
                 if days.isEmpty { Text("Pas encore fait.").foregroundStyle(.secondary) }
                 ForEach(Array(days), id: \.key) { item in

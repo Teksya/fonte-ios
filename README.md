@@ -44,7 +44,7 @@ L'app iPhone native de [Fonte](https://github.com/Teksya/fonte), en SwiftUI. Ell
 - **Objectifs** (Progrès) : une charge sur un exercice (comparée au 1RM estimé) ou un poids de corps, avec la progression et la date estimée d'après la tendance des 12 dernières semaines (`FonteKit/Goals.swift`). Ils restent sur le téléphone.
 - **Séries manquantes** (Séance) : pour les grands muscles, les séries faites depuis lundi plus celles des séances prévues, face au repère de 10 par semaine (`FonteKit/WeeklyVolume.swift`), avec des exercices et une séance de rattrapage.
 - **Partager une séance type** : par QR code (`fonte://partage?s=…`) ou par lien (`/partage#…` sur le site, qui ne reçoit pas le contenu). Format : `FonteKit/SharedRoutine.swift`, relu par `src/sharedRoutine.ts` du dépôt web.
-- **Sauvegarde sans compte** (Plus › Mes données) : une copie de la base et des réglages, à restaurer sur un autre iPhone (`LocalBackup.swift`). Une nouvelle table ou un nouveau réglage doit y être ajouté. Les photos de progression n'y sont pas.
+- **Sauvegarde sans compte** (Plus › Réglages › Mes données) : une copie de la base et des réglages, à restaurer sur un autre iPhone (`LocalBackup.swift`). Une nouvelle table ou un nouveau réglage doit y être ajouté. Les photos de progression n'y sont pas.
 - **Photos des exercices** : livrées avec l'app (`Resources/ExercisePhotos`, de free-exercise-db, domaine public), deux par exercice pour montrer le mouvement.
 
 ## Rappels et nutrition complète
@@ -71,9 +71,9 @@ Les mêmes rubriques que le site, en couleur bleue (#2563eb) :
 
 - **Séance** : la prochaine séance, les séances types, la séance en cours.
 - **Nutrition** : le journal du jour, l'eau, la semaine.
-- **Progrès** : l'historique, les chiffres de la semaine, les séries par muscle, chaque exercice.
+- **Progrès**, en trois parties : Résumé (historique, bilan du mois, objectifs, semaine), Muscles (corps 3D, niveau de force), Exercices (records, stagnation, chaque exercice).
 - **Corps** : le poids et les mensurations.
-- **Plus** : programmes, exercices, calculateur 1RM, disques, mes aliments, rappels, et les réglages (profil, séance, Apple Santé, à propos).
+- **Plus** : programmes, exercices, calculateur 1RM, disques, mes aliments, rappels, compte, et une page Réglages (profil, planning, séance, Apple Santé, calendrier, IA, données).
 
 ## Synchro avec le site
 

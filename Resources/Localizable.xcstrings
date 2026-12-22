@@ -52,6 +52,16 @@
         }
       }
     },
+    "%@ kg vs pesée précédente": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ kg vs the last weigh-in"
+          }
+        }
+      }
+    },
     "%@ par côté": {
       "localizations": {
         "en": {
@@ -82,6 +92,26 @@
         }
       }
     },
+    "%@ vs 7 jours d'avant": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ vs the 7 days before"
+          }
+        }
+      }
+    },
+    "%@ vs mois d'avant": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ vs the month before"
+          }
+        }
+      }
+    },
     "%@ · %@": {
       "localizations": {
         "fr": {
@@ -98,6 +128,16 @@
           "stringUnit": {
             "state": "new",
             "value": "%1$@ · %2$@ · %3$@"
+          }
+        }
+      }
+    },
+    "%@ · %@ à %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · %@ at %@"
           }
         }
       }
@@ -278,6 +318,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld day%@"
+          }
+        }
+      }
+    },
+    "%lld jour%@ d'entraînement": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld training day%@"
           }
         }
       }
@@ -613,6 +663,16 @@
       }
     },
     "0": {},
+    "1 an": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 year"
+          }
+        }
+      }
+    },
     "1 série non cochée ne sera pas enregistrée.": {
       "localizations": {
         "en": {
@@ -656,22 +716,22 @@
     },
     "178": {},
     "1995": {},
-    "1RM": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1RM"
-          }
-        }
-      }
-    },
     "1RM %@": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "1RM %@"
+          }
+        }
+      }
+    },
+    "1RM %@, %@ × ton poids": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1RM %@, %@ × your body weight"
           }
         }
       }
@@ -717,6 +777,16 @@
       }
     },
     "20": {},
+    "3 mois": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3 months"
+          }
+        }
+      }
+    },
     "4 semaines": {
       "localizations": {
         "en": {
@@ -728,6 +798,16 @@
       }
     },
     "5": {},
+    "6 mois": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "6 months"
+          }
+        }
+      }
+    },
     "7 derniers jours": {
       "localizations": {
         "en": {
@@ -835,6 +915,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Schedule"
+          }
+        }
+      }
+    },
+    "Aide": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Assistance"
           }
         }
       }
@@ -1239,6 +1329,16 @@
         }
       }
     },
+    "Application": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App"
+          }
+        }
+      }
+    },
     "Après %lld semaines": {
       "localizations": {
         "en": {
@@ -1385,6 +1485,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "None (I pick the exercises)"
+          }
+        }
+      }
+    },
+    "Aucune pesée enregistrée": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No weigh-in logged"
           }
         }
       }
@@ -1625,6 +1735,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Coach review"
+          }
+        }
+      }
+    },
+    "Bilan du mois": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monthly recap"
           }
         }
       }
@@ -2049,6 +2169,36 @@
         }
       }
     },
+    "Comme la pesée précédente": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Same as the last weigh-in"
+          }
+        }
+      }
+    },
+    "Comme le mois d'avant": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Same as the month before"
+          }
+        }
+      }
+    },
+    "Comme les 7 jours d'avant": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Same as the 7 days before"
+          }
+        }
+      }
+    },
     "Comment faire : les 2 ou 3 points clés de la technique": {
       "localizations": {
         "en": {
@@ -2459,6 +2609,16 @@
         }
       }
     },
+    "Dernière séance": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last workout"
+          }
+        }
+      }
+    },
     "Dernières séances": {
       "localizations": {
         "en": {
@@ -2519,6 +2679,16 @@
         }
       }
     },
+    "Distance": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Distance"
+          }
+        }
+      }
+    },
     "Dit quelle séance de ta rotation t'attend, et se tait si tu t'es déjà entraîné. « Démarrer » lance la séance.": {
       "localizations": {
         "en": {
@@ -2565,6 +2735,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Start"
+          }
+        }
+      }
+    },
+    "Décharge": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deload"
           }
         }
       }
@@ -2799,6 +2979,16 @@
         }
       }
     },
+    "Encore %lld g": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld g to go"
+          }
+        }
+      }
+    },
     "Enregistrer": {
       "localizations": {
         "en": {
@@ -2945,6 +3135,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Export my backup first"
+          }
+        }
+      }
+    },
+    "FC repos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "resting HR"
           }
         }
       }
@@ -3499,6 +3699,16 @@
         }
       }
     },
+    "Jours d'entraînement": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Training days"
+          }
+        }
+      }
+    },
     "Jusqu'à %lld h": {
       "localizations": {
         "en": {
@@ -3545,6 +3755,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "The AI runs on the Fonte server, with your account: no key is stored on the phone."
+          }
+        }
+      }
+    },
+    "L'aide la plus faible de chaque jour : moins il y en a, mieux c'est.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The lowest assistance of each day: less is better."
           }
         }
       }
@@ -3615,6 +3835,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "The formula said %lld kcal: you burn %lld kcal more than expected. You can set your calories manually in your profile."
+          }
+        }
+      }
+    },
+    "La meilleure série de chaque jour, sans l'échauffement.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The best set of each day, warm-up left out."
           }
         }
       }
@@ -3739,6 +3969,16 @@
         }
       }
     },
+    "Le mois n'est pas fini : il est comparé au mois d'avant à la même date.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The month isn't over: it is compared with the month before, up to the same date."
+          }
+        }
+      }
+    },
     "Le premier exercice de chaque muscle, 3 séries chacun. Tu peux aussi ajouter une série aux séances déjà prévues.": {
       "localizations": {
         "en": {
@@ -3799,6 +4039,16 @@
         }
       }
     },
+    "Le total de chaque jour, sans l'échauffement.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Each day's total, warm-up left out."
+          }
+        }
+      }
+    },
     "Les bases": {
       "localizations": {
         "en": {
@@ -3815,6 +4065,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Notifications are off for Fonte. Turn them on in Settings › Notifications › Fonte."
+          }
+        }
+      }
+    },
+    "Les plus travaillés": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Most trained"
           }
         }
       }
@@ -3875,6 +4135,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "The sets you logged will be lost."
+          }
+        }
+      }
+    },
+    "Lest max": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Max added weight"
           }
         }
       }
@@ -4265,6 +4535,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Muscle"
+          }
+        }
+      }
+    },
+    "Muscles": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muscles"
           }
         }
       }
@@ -4909,6 +5189,16 @@
         }
       }
     },
+    "Pas assez de séances sur cette période pour tracer une courbe.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not enough workouts in this period to draw a chart."
+          }
+        }
+      }
+    },
     "Pas besoin d'être parfait": {
       "localizations": {
         "en": {
@@ -4935,6 +5225,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "No photo for this ID."
+          }
+        }
+      }
+    },
+    "Pas de séance ce mois-ci.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No workout this month."
           }
         }
       }
@@ -5339,6 +5639,16 @@
         }
       }
     },
+    "Première pesée": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "First weigh-in"
+          }
+        }
+      }
+    },
     "Prendre en photo": {
       "localizations": {
         "en": {
@@ -5435,6 +5745,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ready-made programs"
+          }
+        }
+      }
+    },
+    "Progression": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Progress"
           }
         }
       }
@@ -6469,6 +6789,16 @@
         }
       }
     },
+    "Résumé": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Summary"
+          }
+        }
+      }
+    },
     "S": {
       "localizations": {
         "en": {
@@ -6619,6 +6949,16 @@
         }
       }
     },
+    "Semaine %lld sur %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Week %lld of %lld"
+          }
+        }
+      }
+    },
     "Semaine %lld sur %lld, décharge ensuite": {
       "localizations": {
         "en": {
@@ -6745,6 +7085,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sources"
+          }
+        }
+      }
+    },
+    "Stable": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No change"
           }
         }
       }
@@ -6895,6 +7245,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Your data stays on this phone: you can keep using the app without an account."
+          }
+        }
+      }
+    },
+    "Sur la période": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Over the period"
           }
         }
       }
@@ -7119,6 +7479,16 @@
         }
       }
     },
+    "Séries au-dessus de ton meilleur 1RM estimé": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sets above your best estimated 1RM"
+          }
+        }
+      }
+    },
     "Séries de travail par semaine, repère 10 à 20 par muscle. Fais glisser pour tourner, touche un muscle pour le voir. Modèle 3D : Z-Anatomy / BodyParts3D, adapté par Gymmetry (CC BY-SA 4.0).": {
       "localizations": {
         "en": {
@@ -7145,6 +7515,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sets missing this week"
+          }
+        }
+      }
+    },
+    "Séries par muscle": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sets per muscle"
           }
         }
       }
@@ -7539,6 +7919,16 @@
         }
       }
     },
+    "Tout": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All"
+          }
+        }
+      }
+    },
     "Tout est effacé tout de suite et pour de bon : séances, programmes, records, mesures, photos, journal, coach, profil public et sa photo. Les autres appareils connectés à ce compte sont déconnectés.": {
       "localizations": {
         "en": {
@@ -7759,6 +8149,16 @@
         }
       }
     },
+    "Une séance cette semaine lance ta série": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One workout this week starts your streak"
+          }
+        }
+      }
+    },
     "Unité": {
       "localizations": {
         "en": {
@@ -7879,6 +8279,36 @@
         }
       }
     },
+    "dernier poids": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "last weight"
+          }
+        }
+      }
+    },
+    "dernière mesure": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "last measurement"
+          }
+        }
+      }
+    },
+    "durée": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "duration"
+          }
+        }
+      }
+    },
     "en semaine": {
       "localizations": {
         "en": {
@@ -7929,12 +8359,82 @@
         }
       }
     },
+    "kcal actives": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "active kcal"
+          }
+        }
+      }
+    },
     "le week-end": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "on weekends"
+          }
+        }
+      }
+    },
+    "pas": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "steps"
+          }
+        }
+      }
+    },
+    "poids du corps": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "body weight"
+          }
+        }
+      }
+    },
+    "protéines": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "protein"
+          }
+        }
+      }
+    },
+    "records, 30 jours": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "records, 30 days"
+          }
+        }
+      }
+    },
+    "semaine d'affilée": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "week in a row"
+          }
+        }
+      }
+    },
+    "semaines d'affilée": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "weeks in a row"
           }
         }
       }
@@ -7949,12 +8449,72 @@
         }
       }
     },
+    "séances": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "workouts"
+          }
+        }
+      }
+    },
+    "séries": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sets"
+          }
+        }
+      }
+    },
+    "séries de travail": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "working sets"
+          }
+        }
+      }
+    },
+    "temps d'entraînement": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "training time"
+          }
+        }
+      }
+    },
+    "tour de taille": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "waist"
+          }
+        }
+      }
+    },
     "tous les jours": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "every day"
+          }
+        }
+      }
+    },
+    "volume": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "volume"
           }
         }
       }

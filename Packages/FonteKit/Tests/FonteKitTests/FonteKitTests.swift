@@ -326,3 +326,29 @@ import Testing
         #expect(clean?.items.first?.superset == nil)
     }
 }
+
+@Suite struct ExerciseTrendTests {
+    private let day = Date(timeIntervalSince1970: 1_800_000_000)
+    private func made(_ days: Double, _ weight: Double?, _ reps: Int, _ type: SetType = .normal) -> DatedSet {
+        DatedSet(date: day.addingTimeInterval(days * 86_400), weight: weight, reps: reps, type: type)
+    }
+
+    @Test func oneValuePerDay() {
+        let sets = [made(7, 85, 5), made(0, 40, 10, .warmup), made(0, 80, 8), made(0, 82.5, 5)]
+        #expect(ExerciseTrend.points(sets, measure: .weight, kind: .weight).map(\.value) == [82.5, 85])
+        #expect(ExerciseTrend.points(sets, measure: .volume, kind: .weight).map(\.value) == [80 * 8 + 82.5 * 5, 425])
+        #expect(ExerciseTrend.points(sets, measure: .reps, kind: .weight).map(\.value) == [8, 5])
+    }
+
+    @Test func assistanceGoesDown() {
+        let sets = [made(0, 30, 8), made(0, 20, 5), made(7, 0, 5)]
+        #expect(ExerciseTrend.points(sets, measure: .weight, kind: .assisted).map(\.value) == [20, 0])
+    }
+
+    @Test func nothingLoggedGivesNoPoint() {
+        let sets = [made(0, nil, 12), made(7, nil, 14)]
+        #expect(ExerciseTrend.points(sets, measure: .e1rm, kind: .bodyweight).isEmpty)
+        #expect(ExerciseTrend.points(sets, measure: .volume, kind: .bodyweight).isEmpty)
+        #expect(ExerciseTrend.points(sets, measure: .reps, kind: .bodyweight).map(\.value) == [12, 14])
+    }
+}

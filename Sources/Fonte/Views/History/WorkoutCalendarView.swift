@@ -7,7 +7,9 @@ struct WorkoutCalendarView: View {
     @State private var month = Calendar.current.dateInterval(of: .month, for: .now)?.start ?? .now
     @State private var day: Date?
 
-    private var calendar: Calendar {
+    private var calendar: Calendar { Self.calendar }
+
+    private static var calendar: Calendar {
         var calendar = Calendar(identifier: .gregorian)
         calendar.locale = .current
         calendar.firstWeekday = 2
@@ -20,7 +22,7 @@ struct WorkoutCalendarView: View {
     }
 
     /// Les cases du mois, lundi d'abord ; nil pour les cases vides du début.
-    private var cells: [Date?] {
+    static func cells(of month: Date) -> [Date?] {
         guard let range = calendar.range(of: .day, in: .month, for: month) else { return [] }
         let weekday = calendar.component(.weekday, from: month)
         let lead = (weekday - calendar.firstWeekday + 7) % 7
@@ -51,7 +53,7 @@ struct WorkoutCalendarView: View {
                 ForEach(0..<7, id: \.self) { index in
                     Text(verbatim: initials[(index + 1) % 7]).font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
                 }
-                ForEach(Array(cells.enumerated()), id: \.offset) { _, date in
+                ForEach(Array(Self.cells(of: month).enumerated()), id: \.offset) { _, date in
                     if let date {
                         let count = byDay[date]?.count ?? 0
                         let isToday = calendar.isDateInToday(date)

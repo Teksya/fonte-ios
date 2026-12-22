@@ -9,6 +9,7 @@
 - `attempt { }` affiche les échecs d'écriture (`FailureAlert` dans `FonteApp.swift`).
 - Nouveautés 0.4.0 : objectif de la semaine et 12 dernières semaines (`WeeklyTrendSection.swift`), séance faite → séance type (`createRoutine(from:)`), note épinglée et superset depuis la séance, export CSV sans compte (`DataExport.localCSV`).
 - Aussi dans la 0.4.0 : objectifs chiffrés (table `goal`, migration `v6-objectifs`), séries manquantes (`MissingSetsView.swift`), partage d'une séance type (`ShareRoutineView.swift`, page `/partage` du dépôt web, à déployer pour que les liens marchent), sauvegarde sans compte (`LocalBackup.swift` : y ajouter toute nouvelle table), photos d'exercices livrées avec l'app, trois programmes de plus (aussi dans `src/programs.ts` du site), boutons du Centre de contrôle (`ControlWidgets.swift`).
+- Affichage de la 0.4.0 : Progrès en trois parties (Résumé, Muscles, Exercices), réglages regroupés dans Plus › Réglages (`SettingsView`), courbe d'un exercice au choix (`ExerciseTrendSection.swift`, calcul dans `FonteKit/ExerciseTrend.swift`), bilan du mois partageable (`MonthlyRecapView.swift`, `MonthRecap.swift`).
 
 ## Mise à jour (16 décembre 2026)
 

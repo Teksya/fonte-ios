@@ -18,7 +18,7 @@ final class HealthService {
     private let store = HKHealthStore()
     private(set) var isAuthorized = UserDefaults.standard.bool(forKey: "healthAuthorized")
     private(set) var today = Today()
-    /// Pourquoi la connexion à Santé a échoué (affiché dans Plus › Apple Santé), au lieu d'échouer en silence.
+    /// Pourquoi la connexion à Santé a échoué (affiché dans Plus › Réglages › Apple Santé), au lieu d'échouer en silence.
     private(set) var lastError: String?
     /// Dernière fréquence cardiaque reçue pendant la séance (la montre l'envoie à Santé).
     private(set) var liveHeartRate: Double?

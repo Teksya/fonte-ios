@@ -58,7 +58,7 @@ struct DashboardFigures: Equatable {
     }
 
     /// Comme recentRecords() du site : chaque série de travail comparée au meilleur 1RM estimé d'avant elle.
-    private static func records(since: Date, _ db: Database) throws -> [RecentRecord] {
+    static func records(since: Date, _ db: Database) throws -> [RecentRecord] {
         let exercises = Dictionary(uniqueKeysWithValues: try Exercise.fetchAll(db).compactMap { e in e.id.map { ($0, e) } })
         let rows = try Row.fetchAll(db, sql: """
             SELECT workoutSet.id AS id, workoutEntry.exerciseId AS exerciseId, workoutSet.weight AS weight, workoutSet.reps AS reps,

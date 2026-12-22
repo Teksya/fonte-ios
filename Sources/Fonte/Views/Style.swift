@@ -97,7 +97,7 @@ extension View {
 /// Un chiffre et sa légende, avec une icône : les tuiles de Progrès et l'en-tête de séance.
 struct StatTile: View {
     let value: String
-    let label: String
+    let label: LocalizedStringKey
     var symbol: String?
     var tint: Color = .fonte
     /// Une ligne de plus sous le libellé (comparaison, ce qui reste).

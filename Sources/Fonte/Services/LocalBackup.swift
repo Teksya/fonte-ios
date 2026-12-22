@@ -11,7 +11,7 @@ enum LocalBackup {
                                  "recipe", "recipeItem", "foodEntry", "waterEntry"]
     /// Les réglages recopiés. Pas le compte, ni les autorisations d'iOS : ils sont propres à chaque téléphone.
     private static let settings = ["bodyProfile", ReminderStore.key, DeloadPlan.weeksKey, DeloadPlan.startKey, "barWeight", "restBeeps", "aiFeatures",
-                                   "trendMeasure", "muscleBodyDays", "historyCalendar"]
+                                   "trendMeasure", "exerciseTrendPeriod", "muscleBodyDays", "historyCalendar"]
     private static let settingsTable = "backupSetting"
 
     /// Ce que contient une sauvegarde, à montrer avant de la restaurer.

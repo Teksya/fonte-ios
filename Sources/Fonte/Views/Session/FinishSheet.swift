@@ -160,7 +160,7 @@ struct WorkoutShareCard: View {
         .background(LinearGradient(colors: [.fonteFill, .fonteFill.opacity(0.7)], startPoint: .topLeading, endPoint: .bottomTrailing))
     }
 
-    private func figure(_ value: String, _ label: String) -> some View {
+    private func figure(_ value: String, _ label: LocalizedStringKey) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(value).font(.title3.bold()).monospacedDigit()
             Text(label).font(.caption).foregroundStyle(.white.opacity(0.7))

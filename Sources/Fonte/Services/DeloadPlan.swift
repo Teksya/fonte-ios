@@ -1,4 +1,4 @@
-// Le réglage de la périodisation : une semaine de décharge toutes les N semaines (Plus > Séance).
+// Le réglage de la périodisation : une semaine de décharge toutes les N semaines (Plus › Réglages › Séance).
 import Foundation
 import FonteKit
 
