@@ -1,8 +1,19 @@
 import SwiftUI
 
 extension ShapeStyle where Self == Color {
-    /// Le bleu de Fonte, celui du site (#2563eb).
-    static var fonte: Color { Color(red: 37 / 255, green: 99 / 255, blue: 235 / 255) }
+    /// Le bleu de Fonte, celui du site (#2563eb), plus clair en mode sombre pour rester lisible sur les cartes.
+    static var fonte: Color { FonteColor.accent }
+    /// Le même bleu en fond, sous du texte blanc : identique en clair et en sombre.
+    static var fonteFill: Color { FonteColor.fill }
+}
+
+private enum FonteColor {
+    static let fill = Color(red: 37 / 255, green: 99 / 255, blue: 235 / 255)
+    static let accent = Color(uiColor: UIColor { traits in
+        traits.userInterfaceStyle == .dark
+            ? UIColor(red: 77 / 255, green: 134 / 255, blue: 247 / 255, alpha: 1)
+            : UIColor(red: 37 / 255, green: 99 / 255, blue: 235 / 255, alpha: 1)
+    })
 }
 
 // Liquid Glass n'existe qu'avec le SDK iOS 26 ou plus. On ne sait pas toujours avec quel SDK xtool compile :
@@ -100,7 +111,7 @@ struct StatTile: View {
             Text(value).font(.title2.bold()).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
             Text(label).font(.caption).foregroundStyle(.secondary).lineLimit(2)
             if let detail {
-                Text(detail).font(.caption2).foregroundStyle(.tertiary).lineLimit(2)
+                Text(detail).font(.caption2).foregroundStyle(.secondary).lineLimit(2)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

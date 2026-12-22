@@ -2,7 +2,15 @@
 
 À lire en premier. Ce fichier résume une longue session de travail (15 décembre 2026) faite sous Linux : l'état exact du projet, les décisions prises et pourquoi, et la suite.
 
-## Mise à jour (16 décembre 2026) — la plus récente
+## Mise à jour (22 décembre 2026) — la plus récente
+
+- **Pas de carte de salle de sport** (« Ma salle », Fitness Park) : retirée de l'app et du site à la demande de l'utilisateur (usage pas vraiment autorisé). Ne pas la remettre.
+- Couleurs : `.fonte` (texte, icônes, courbes) s'éclaircit en mode sombre ; `.fonteFill` pour un fond sous du texte blanc.
+- `attempt { }` affiche les échecs d'écriture (`FailureAlert` dans `FonteApp.swift`).
+- Nouveautés 0.4.0 : objectif de la semaine et 12 dernières semaines (`WeeklyTrendSection.swift`), séance faite → séance type (`createRoutine(from:)`), note épinglée et superset depuis la séance, export CSV sans compte (`DataExport.localCSV`).
+- Aussi dans la 0.4.0 : objectifs chiffrés (table `goal`, migration `v6-objectifs`), séries manquantes (`MissingSetsView.swift`), partage d'une séance type (`ShareRoutineView.swift`, page `/partage` du dépôt web, à déployer pour que les liens marchent), sauvegarde sans compte (`LocalBackup.swift` : y ajouter toute nouvelle table), photos d'exercices livrées avec l'app, trois programmes de plus (aussi dans `src/programs.ts` du site), boutons du Centre de contrôle (`ControlWidgets.swift`).
+
+## Mise à jour (16 décembre 2026)
 
 - Anglais : catalogues `Resources/*.xcstrings` (voir « Langues » du README). Textes hors vues : `String(localized:)`.
 - Dépôt public, licence GPL-3.0 (`LICENSE`) ; le nom et l'icône restent réservés.

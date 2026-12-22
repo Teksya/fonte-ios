@@ -6,15 +6,25 @@ import FonteKit
 /// Les progrès : chiffres de la semaine, Apple Santé du jour, régularité, séries par muscle, et chaque exercice fait.
 struct ProgressTab: View {
     @Environment(HealthService.self) private var health
+    @Environment(\.scenePhase) private var scenePhase
     @State private var stalled = LiveQuery<[StalledExercise]>([]) { db in try Queries.stalledExercises(db) }
     @State private var figures = LiveQuery(DashboardFigures()) { db in try DashboardFigures.load(db) }
-    @State private var today = LiveQuery(NutritionDay(day: Day.key(), entries: [], waterMl: 0)) { db in try NutritionDay.load(Day.key(), db) }
-    @State private var data = LiveQuery<(week: [WorkoutDetail], starts: [Date], exercises: [Exercise])>(([], [], [])) { db in
-        let since = Date.now.addingTimeInterval(-7 * 86_400)
-        let week = try Workout.filter(sql: "endedAt IS NOT NULL AND startedAt > ?", arguments: [since]).fetchAll(db)
-            .map { try Queries.detail(of: $0, db, withHints: false) }
-        let starts = try Date.fetchAll(db, sql: "SELECT startedAt FROM workout WHERE endedAt IS NOT NULL")
-        return (week, starts, try Queries.doneExercises(db))
+    @State private var today = ProgressTab.todayQuery()
+    @State private var data = ProgressTab.weekQuery()
+
+    private static func weekQuery() -> LiveQuery<(week: [WorkoutDetail], starts: [Date], exercises: [Exercise])> {
+        LiveQuery(([], [], [])) { db in
+            let since = Date.now.addingTimeInterval(-7 * 86_400)
+            let week = try Workout.filter(sql: "endedAt IS NOT NULL AND startedAt > ?", arguments: [since]).fetchAll(db)
+                .map { try Queries.detail(of: $0, db, withHints: false) }
+            let starts = try Date.fetchAll(db, sql: "SELECT startedAt FROM workout WHERE endedAt IS NOT NULL")
+            return (week, starts, try Queries.doneExercises(db))
+        }
+    }
+
+    private static func todayQuery() -> LiveQuery<NutritionDay> {
+        let key = Day.key()
+        return LiveQuery(NutritionDay(day: key, entries: [], waterMl: 0)) { db in try NutritionDay.load(key, db) }
     }
 
     /// Semaines (lundi → dimanche) d'affilée avec au moins une séance, jusqu'à cette semaine (ou la précédente).
@@ -82,6 +92,7 @@ struct ProgressTab: View {
                     }
                     .cardRow()
                 }
+                GoalsSection()
                 Section("Aujourd'hui") {
                     let needs = Nutrition.needs(profile: ProfileStore.load(), weightKg: today.value.weight ?? f.weights.first)
                     let protein = today.value.totals.protein
@@ -134,6 +145,7 @@ struct ProgressTab: View {
                         .cardRow()
                     }
                 }
+                WeeklyTrendSection().id(today.value.day)
                 StrengthSection()
                 MuscleBodySection()
                 WeeklyReviewSection()
@@ -164,6 +176,13 @@ struct ProgressTab: View {
             .navigationTitle("Progrès")
             .refreshable { await health.refreshToday() }
             .task { await health.refreshToday() }
+            // L'app restée ouverte depuis hier : « Aujourd'hui » et les 7 derniers jours repartent de la bonne date.
+            .onChange(of: scenePhase) { _, phase in
+                guard phase == .active, today.value.day != Day.key() else { return }
+                today = Self.todayQuery()
+                data = Self.weekQuery()
+                figures = LiveQuery(DashboardFigures()) { db in try DashboardFigures.load(db) }
+            }
         }
     }
 }

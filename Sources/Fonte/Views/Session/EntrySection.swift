@@ -14,6 +14,9 @@ struct EntrySection: View {
     @State private var showPlates = false
     @State private var dictation = VoiceDictation()
     @State private var voiceMessage: String?
+    @State private var confirmRemove = false
+    @State private var editingNote = false
+    @State private var noteText = ""
     @ScaledMetric(relativeTo: .subheadline) private var numberWidth = SetGrid.number
     @ScaledMetric(relativeTo: .subheadline) private var weightWidth = SetGrid.weight
     @ScaledMetric(relativeTo: .subheadline) private var repsWidth = SetGrid.reps
@@ -43,6 +46,7 @@ struct EntrySection: View {
             .foregroundStyle(.secondary)
             .lineLimit(1)
             .minimumScaleFactor(0.7)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
 
             ForEach(entry.sets) { set in
                 let workIndex = working.firstIndex { $0.id == set.id }
@@ -50,11 +54,18 @@ struct EntrySection: View {
                 SetRow(set: set, kind: entry.kind, number: workIndex.map { $0 + 1 },
                        previous: before.map { Format.set(kind: entry.kind, weight: $0.weight, reps: $0.reps) },
                        onCheck: {
+                           // Pas de reps notées : on ouvre le pavé dessus au lieu de cocher une série vide.
+                           if !set.isDone, !set.hasReps, let id = set.id {
+                               keypad = KeypadTarget(setId: id, input: .reps)
+                               return
+                           }
                            if let updated = try? service.toggle(set) { onCheck(updated) }
                        },
                        editing: keypad?.setId == set.id ? keypad?.input : nil,
                        onEdit: { input in if let id = set.id { keypad = KeypadTarget(setId: id, input: input) } })
-                .swipeActions { Button("Supprimer", role: .destructive) { attempt { try service.delete(set) } } }
+                .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                    Button("Supprimer", role: .destructive) { attempt { try service.delete(set) } }
+                }
             }
             Button { attempt { try service.addSet(to: entry.entry.id!) } } label: { Label("Ajouter une série", systemImage: "plus.circle") }
                 .font(.subheadline.weight(.medium))
@@ -85,7 +96,7 @@ struct EntrySection: View {
                     VStack(alignment: .leading, spacing: 2) {
                         HStack(spacing: 6) {
                             if let letter = entry.entry.superset {
-                                Text(letter).font(.caption.bold()).padding(.horizontal, 6).background(.fonte, in: .capsule).foregroundStyle(.white)
+                                Text(letter).font(.caption.bold()).padding(.horizontal, 6).background(.fonteFill, in: .capsule).foregroundStyle(.white)
                             }
                             Text(entry.exercise.name).font(.title3.bold()).foregroundStyle(.primary).multilineTextAlignment(.leading)
                         }
@@ -95,25 +106,7 @@ struct EntrySection: View {
                 }
                 .buttonStyle(.plain)
                 Spacer()
-                Menu {
-                    if entry.kind == .weight {
-                        Button { addWarmups() } label: { Label("Échauffement automatique", systemImage: "flame") }
-                        Button { showPlates = true } label: { Label("Disques à charger", systemImage: "circle.grid.2x1") }
-                    }
-                    Button { onReplace() } label: { Label("Remplacer l'exercice", systemImage: "arrow.triangle.2.circlepath") }
-                    Menu("Repos") {
-                        ForEach([0, 30, 60, 90, 120, 150, 180, 240, 300], id: \.self) { seconds in
-                            Button(seconds == 0 ? "Sans repos" : Format.clock(seconds)) {
-                                var updated = entry.entry
-                                updated.restSeconds = seconds
-                                attempt { try service.update(updated) }
-                            }
-                        }
-                    }
-                    Button(role: .destructive) { attempt { try service.remove(entry.entry) } } label: { Label("Retirer de la séance", systemImage: "trash") }
-                } label: {
-                    Image(systemName: "ellipsis.circle").font(.title2).frame(minWidth: 44, minHeight: 44).contentShape(.rect)
-                }
+                optionsMenu
             }
             .textCase(nil)
         }
@@ -129,6 +122,67 @@ struct EntrySection: View {
 }
 
 extension EntrySection {
+    /// Le menu « … » de l'exercice, avec ses confirmations.
+    private var optionsMenu: some View {
+        Menu {
+            if entry.kind == .weight {
+                Button { addWarmups() } label: { Label("Échauffement automatique", systemImage: "flame") }
+                Button { showPlates = true } label: { Label("Disques à charger", systemImage: "circle.grid.2x1") }
+            }
+            Button { onReplace() } label: { Label("Remplacer l'exercice", systemImage: "arrow.triangle.2.circlepath") }
+            Menu("Repos") {
+                ForEach([0, 30, 60, 90, 120, 150, 180, 240, 300], id: \.self) { seconds in
+                    Button(seconds == 0 ? "Sans repos" : Format.clock(seconds)) {
+                        var updated = entry.entry
+                        updated.restSeconds = seconds
+                        attempt { try service.update(updated) }
+                    }
+                }
+            }
+            Picker("Superset", selection: superset) {
+                Text("Aucun").tag("")
+                ForEach(["A", "B", "C", "D"], id: \.self) { Text($0).tag($0) }
+            }
+            .pickerStyle(.menu)
+            Button { noteText = entry.exercise.notes ?? ""; editingNote = true } label: { Label("Note épinglée", systemImage: "pin") }
+            Button(role: .destructive) {
+                // Rien de fait : rien à perdre, on retire sans demander.
+                if entry.doneSets.isEmpty { attempt { try service.remove(entry.entry) } } else { confirmRemove = true }
+            } label: { Label("Retirer de la séance", systemImage: "trash") }
+        } label: {
+            Image(systemName: "ellipsis.circle").font(.title2).frame(minWidth: 44, minHeight: 44).contentShape(.rect)
+        }
+        .accessibilityLabel("Options de \(entry.exercise.name)")
+        .confirmationDialog("Retirer \(entry.exercise.name) ?", isPresented: $confirmRemove, titleVisibility: .visible) {
+            Button("Retirer de la séance", role: .destructive) { attempt { try service.remove(entry.entry) } }
+        } message: {
+            Text("Ses séries déjà faites seront perdues.")
+        }
+        .alert("Note épinglée", isPresented: $editingNote) {
+            TextField("Réglage du siège, prise…", text: $noteText)
+            Button("Enregistrer") { saveNote() }
+            Button("Annuler", role: .cancel) {}
+        } message: {
+            Text("Elle réapparaît à chaque fois que tu fais cet exercice.")
+        }
+    }
+
+    /// Même lettre : exercices enchaînés sans repos, pour cette séance.
+    private var superset: Binding<String> {
+        Binding(get: { entry.entry.superset ?? "" }, set: { letter in
+            var updated = entry.entry
+            updated.superset = letter.isEmpty ? nil : letter
+            attempt { try service.update(updated) }
+        })
+    }
+
+    private func saveNote() {
+        let text = noteText.trimmingCharacters(in: .whitespacesAndNewlines)
+        var exercise = entry.exercise
+        exercise.notes = text.isEmpty ? nil : text
+        attempt { try service.save(exercise) }
+    }
+
     /// Une série dite à voix haute : remplit et coche la prochaine série pas faite (comme « Dicter la série » du site).
     /// Échauffement automatique : si rien n'est ajouté, on dit pourquoi au lieu de ne rien faire.
     private func addWarmups() {
@@ -217,7 +271,10 @@ struct SetRow: View {
                     .font(.subheadline.bold())
                     .foregroundStyle(set.type == .normal ? Color.primary : Color.orange)
                     .frame(width: numberWidth, alignment: .leading)
+                    .frame(minHeight: 44)
+                    .contentShape(.rect)
             }
+            .accessibilityLabel(number.map { Text("Série \($0), type et effort") } ?? Text("Série d'échauffement, type et effort"))
             // La dernière fois, puis le RPE et la fréquence cardiaque de cette série.
             VStack(alignment: .leading, spacing: 1) {
                 Text(previous ?? "—").font(.subheadline).foregroundStyle(.secondary)
@@ -246,14 +303,18 @@ struct SetRow: View {
                     .contentShape(.rect)
             }
             .buttonStyle(.plain)
+            .accessibilityLabel(set.isDone ? "Décocher la série" : "Valider la série")
             .sensoryFeedback(.impact(weight: .medium), trigger: set.isDone)
         }
+        // Des zones de 44 points sans rallonger la ligne.
+        .padding(.vertical, -4)
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .listRowBackground(set.isDone ? Color.green.opacity(0.14) : nil)
     }
 
     private func valueButton(_ value: Double?, input: SetInput) -> some View {
         Button { onEdit(input) } label: {
-            Text(value.map { Format.number($0) } ?? "0")
+            Text(value.map { Format.number($0) } ?? "–")
                 .foregroundStyle(value == nil ? Color.secondary : Color.primary)
                 .frame(maxWidth: .infinity)
                 .modifier(SetField())
@@ -287,7 +348,7 @@ enum SetGrid {
     static let number: CGFloat = 32
     static let weight: CGFloat = 68
     static let reps: CGFloat = 52
-    static let check: CGFloat = 36
+    static let check: CGFloat = 44
 }
 
 /// Le calculateur de disques : ce qu'on charge de chaque côté de la barre (feuille de la séance, ou Plus › Disques).

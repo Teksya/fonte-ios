@@ -22,15 +22,28 @@ struct StartWorkoutView: View {
     }
     @State private var showPrograms = false
     @State private var editing: Int64?
+    @State private var sharing: RoutineDetail?
+    @State private var missing = MissingSetsRow.query()
+    @Environment(\.scenePhase) private var scenePhase
+    /// Lu pour que l'écran se redessine quand l'objectif change dans le profil.
+    @AppStorage("bodyProfile") private var profileData: Data?
 
     private var service: WorkoutService { WorkoutService() }
 
     var body: some View {
+        let _ = profileData
         List {
             if let next = data.value.routines.first(where: { $0.routine.id == data.value.next }) {
                 Section {
                     NextRoutineCard(detail: next) { attempt { try service.start(routineId: next.routine.id) } }
                         .cardRow()
+                }
+            }
+            // Sans objectif dans le profil, pas de section vide.
+            if ProfileStore.load().trainingDaysPerWeek > 0 {
+                Section {
+                    WeekGoalRow()
+                    if !missing.value.isEmpty { MissingSetsRow(missing: missing.value) }
                 }
             }
             Section("Séances types") {
@@ -41,6 +54,9 @@ struct StartWorkoutView: View {
                     .tint(.primary)
                     .contextMenu {
                         Button { editing = detail.routine.id } label: { Label("Modifier", systemImage: "pencil") }
+                        if !detail.items.isEmpty {
+                            Button { sharing = detail } label: { Label("Partager", systemImage: "square.and.arrow.up") }
+                        }
                     }
                 }
                 NavigationLink { RoutineEditor(routineId: nil) } label: { Label("Nouvelle séance type", systemImage: "plus") }
@@ -53,7 +69,7 @@ struct StartWorkoutView: View {
             Section {
                 Button { attempt { try service.start(routineId: nil) } } label: { Label("Séance libre", systemImage: "bolt") }
             } footer: {
-                Text("Tu ajoutes les exercices au fur et à mesure. Appui long sur une séance type pour la modifier.")
+                Text("Tu ajoutes les exercices au fur et à mesure. Appui long sur une séance type pour la modifier ou la partager.")
             }
         }
         .navigationTitle("Séance")
@@ -61,6 +77,10 @@ struct StartWorkoutView: View {
             NavigationLink { HistoryView() } label: { Label("Historique", systemImage: "clock.arrow.circlepath") }
         }
         .sheet(isPresented: $showPrograms) { ProgramPicker() }
+        .sheet(item: $sharing) { ShareRoutineView(detail: $0) }
+        .onChange(of: profileData) { missing = MissingSetsRow.query() }
+        // Un nouveau jour peut ouvrir une nouvelle semaine.
+        .onChange(of: scenePhase) { _, phase in if phase == .active { missing = MissingSetsRow.query() } }
         .navigationDestination(item: $editing) { id in RoutineEditor(routineId: id) }
     }
 }
@@ -103,7 +123,7 @@ private struct NextRoutineCard: View {
                 Label("Démarrer", systemImage: "play.fill").font(.headline).frame(maxWidth: .infinity).padding(.vertical, 6)
             }
             .glassButton(prominent: true)
-            .tint(.fonte)
+            .tint(.fonteFill)
         }
         .padding(18)
         .cardBackground()
@@ -149,6 +169,7 @@ struct ProgramPicker: View {
                         Text(program.title).font(.headline)
                         Text(program.summary).font(.subheadline).foregroundStyle(.secondary)
                         Text(program.routines.map(\.name).joined(separator: ", ")).font(.caption).foregroundStyle(.tertiary)
+                        ProgramCycleLabel(program: program)
                     }
                 }
                 .tint(.primary)
@@ -172,8 +193,23 @@ struct ProgramPicker: View {
     }
 
     private func install(_ program: Program, replacing: Bool) {
-        attempt { try WorkoutService().install(program, replacing: replacing) }
+        attempt {
+            try WorkoutService().install(program, replacing: replacing)
+            DeloadPlan.adopt(program, replacing: replacing)
+        }
         dismiss()
+    }
+}
+
+/// « Cycle de 4 semaines, puis une semaine de décharge », pour les programmes en cycles.
+struct ProgramCycleLabel: View {
+    let program: Program
+
+    var body: some View {
+        if let weeks = program.cycleWeeks {
+            Label("Cycle de \(weeks) semaines, puis une semaine de décharge", systemImage: "arrow.triangle.2.circlepath")
+                .font(.caption).foregroundStyle(.secondary)
+        }
     }
 }
 
@@ -271,6 +307,29 @@ struct ArchivedRoutinesView: View {
     private func restore(_ routine: Routine) {
         guard let id = routine.id else { return }
         attempt { try WorkoutService().restore(routineId: id) }
+    }
+}
+
+// MARK: - Séance faite → séance type
+
+extension WorkoutService {
+    /// Une séance type tirée d'une séance faite : mêmes exercices, séries de travail, fourchettes, repos et supersets.
+    /// Elle se place à la fin de la rotation. Les charges n'y sont pas : elles viennent toujours de la dernière fois.
+    func createRoutine(from detail: WorkoutDetail) throws -> Int64? {
+        try database.writer.write { db in
+            let name = try Self.freeRoutineName(detail.workout.name, db)
+            let last = try Int.fetchOne(db, sql: "SELECT MAX(sort) FROM routine WHERE isArchived = 0") ?? -1
+            var routine = Routine(name: name, sort: last + 1)
+            try routine.insert(db)
+            for (index, entry) in detail.entries.filter({ !$0.doneSets.isEmpty }).enumerated() {
+                let working = entry.doneSets.filter { $0.type.isWorking }.count
+                var line = RoutineItem(routineId: routine.id!, exerciseId: entry.entry.exerciseId, sort: index, sets: max(1, working),
+                                       repMin: entry.entry.repMin, repMax: entry.entry.repMax, restSeconds: entry.entry.restSeconds,
+                                       superset: entry.entry.superset)
+                try line.insert(db)
+            }
+            return routine.id
+        }
     }
 }
 

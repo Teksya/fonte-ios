@@ -2,6 +2,8 @@
 // (Fonte, Strong, Hevy) ou restaurer une sauvegarde. Routes /api/ios/data. Après un import, une synchro ramène
 // sur le téléphone ce que le site a changé.
 import SwiftUI
+import GRDB
+import FonteKit
 import UniformTypeIdentifiers
 
 /// Les fichiers d'export du site, rangés dans le dossier temporaire pour la feuille de partage.
@@ -14,10 +16,52 @@ enum DataExport {
         let file = try await FonteAPI.download("data/export", query: [URLQueryItem(name: "format", value: kind.rawValue)], timeout: 300)
         let day = Date.now.formatted(.iso8601.year().month().day())
         let fallback = kind == .csv ? "muscu-historique-\(day).csv" : "muscu-sauvegarde-\(day).json"
+        return try write(file.data, named: file.filename ?? fallback)
+    }
+
+    /// L'historique du téléphone, sans compte ni réseau : les colonnes du CSV du site (src/history.ts), qui sait donc le relire.
+    static func localCSV() async throws -> URL {
+        let text = try await AppDatabase.shared.writer.read { db in try csv(db) }
+        let day = Date.now.formatted(.iso8601.year().month().day())
+        return try write(Data(text.utf8), named: "muscu-historique-\(day).csv")
+    }
+
+    private static func csv(_ db: Database) throws -> String {
+        var lines = ["Date,Séance,Durée (min),Exercice,Série,Poids (kg),Reps,Effort (RPE),Échauffement,Notes"]
+        for workout in try Queries.finishedWorkouts(db).reversed() {
+            let detail = try Queries.detail(of: workout, db, withHints: false)
+            let minutes = Int((workout.duration / 60).rounded())
+            for entry in detail.entries {
+                for (index, set) in entry.doneSets.enumerated() {
+                    let cells: [String] = [workout.startedAt.ISO8601Format(), workout.name, String(minutes), entry.exercise.name, String(index + 1),
+                                 plain(set.weight), set.reps.map(String.init) ?? "", plain(set.rpe),
+                                 set.type == .warmup ? "oui" : "", workout.notes ?? ""]
+                    lines.append(cells.map(cell).joined(separator: ","))
+                }
+            }
+        }
+        // Marque UTF-8 au début : Excel lit alors les accents.
+        return "\u{FEFF}" + lines.joined(separator: "\r\n") + "\r\n"
+    }
+
+    /// Un nombre avec un point, sans séparateur de milliers, quelle que soit la langue du téléphone.
+    private static func plain(_ value: Double?) -> String {
+        guard let value else { return "" }
+        return value == value.rounded() ? String(Int(value)) : String(value)
+    }
+
+    /// Entre guillemets si besoin. On cherche par scalaires : pour Swift, « \r\n » est un seul caractère.
+    private static func cell(_ text: String) -> String {
+        let special = ",;\"\n\r".unicodeScalars
+        guard text.unicodeScalars.contains(where: { special.contains($0) }) else { return text }
+        return "\"" + text.replacingOccurrences(of: "\"", with: "\"\"") + "\""
+    }
+
+    private static func write(_ data: Data, named name: String) throws -> URL {
         let folder = FileManager.default.temporaryDirectory.appending(path: "Export", directoryHint: .isDirectory)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        let url = folder.appending(path: file.filename ?? fallback)
-        try file.data.write(to: url, options: .atomic)
+        let url = folder.appending(path: name)
+        try data.write(to: url, options: .atomic)
         return url
     }
 }
@@ -103,13 +147,17 @@ struct DataView: View {
 
     var body: some View {
         Group {
-            if !sync.isConnected {
-                ConnectAccountPrompt(message: "L'export et l'import passent par ton compte Fonte : ce sont les données du site, synchronisées avec ce téléphone.")
+            if sync.isConnected {
+                connected
             } else {
-                form
+                LocalDataForm()
             }
         }
         .navigationTitle("Mes données")
+    }
+
+    private var connected: some View {
+        form
         .sheet(item: $shared) { file in
             ShareSheet(items: [file.url]).presentationDetents([.medium, .large])
         }

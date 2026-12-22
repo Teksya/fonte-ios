@@ -10,7 +10,7 @@ final class AppDatabase: Sendable {
 
     init(_ writer: any DatabaseWriter) throws {
         self.writer = writer
-        try migrator.migrate(writer)
+        try Self.migrations.migrate(writer)
     }
 
     private static func open() -> AppDatabase {
@@ -36,7 +36,8 @@ final class AppDatabase: Sendable {
 
     // MARK: - Tables
 
-    private var migrator: DatabaseMigrator {
+    /// Aussi utilisées par LocalBackup pour lire une sauvegarde d'une ancienne version.
+    static var migrations: DatabaseMigrator {
         var migrator = DatabaseMigrator()
         #if DEBUG
         migrator.eraseDatabaseOnSchemaChange = false
@@ -253,6 +254,18 @@ final class AppDatabase: Sendable {
             }
             try db.alter(table: "workout") { t in
                 t.add(column: "isDeload", .boolean).notNull().defaults(to: false)
+            }
+        }
+        // Objectifs chiffrés (charge ou poids de corps), gardés sur le téléphone.
+        migrator.registerMigration("v6-objectifs") { db in
+            try db.create(table: "goal") { t in
+                t.autoIncrementedPrimaryKey("id")
+                t.column("uuid", .text).notNull().unique()
+                t.column("kind", .text).notNull()
+                t.belongsTo("exercise", onDelete: .cascade)
+                t.column("target", .double).notNull()
+                t.column("start", .double).notNull()
+                t.column("createdAt", .datetime).notNull()
             }
         }
         return migrator

@@ -172,6 +172,7 @@ struct PublicProfileView: View {
                     .frame(maxWidth: .infinity)
                 }
                 .glassButton(prominent: true)
+                .tint(.fonteFill)
                 .disabled(saving)
                 .listRowBackground(Color.clear)
                 if let error {

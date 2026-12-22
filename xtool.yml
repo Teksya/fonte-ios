@@ -11,6 +11,7 @@ resources:
   - Resources/rest-end.wav
   - Resources/changelog.json
   - Resources/MuscleMap
+  - Resources/ExercisePhotos
 extensions:
   - product: FonteWidgets
     bundleID: fr.fonte.app.widgets

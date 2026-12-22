@@ -36,8 +36,15 @@ struct OnboardingView: View {
                         .font(.headline).frame(maxWidth: .infinity).padding(.vertical, 6)
                 }
                 .glassButton(prominent: true)
-                .tint(.fonte)
+                .tint(.fonteFill)
                 .padding()
+            }
+            .toolbar {
+                if step > 0 {
+                    ToolbarItem(placement: .topBarLeading) {
+                        Button { withAnimation { step -= 1 } } label: { Label("Retour", systemImage: "chevron.left") }
+                    }
+                }
             }
         }
     }
@@ -120,6 +127,7 @@ struct OnboardingView: View {
                                 Text(program.title).font(.headline)
                                 Text(program.summary).font(.subheadline).foregroundStyle(.secondary)
                                 Text(program.routines.map(\.name).joined(separator: " · ")).font(.caption).foregroundStyle(.fonte)
+                                ProgramCycleLabel(program: program)
                             }
                             Spacer()
                             check(selected == program.id)
@@ -141,7 +149,12 @@ struct OnboardingView: View {
     }
 
     private func finish() {
-        if let program = Program.all.first(where: { $0.id == selected }) { attempt { try WorkoutService().install(program) } }
+        if let program = Program.all.first(where: { $0.id == selected }) {
+            attempt {
+                try WorkoutService().install(program)
+                DeloadPlan.adopt(program, replacing: true)
+            }
+        }
         done()
     }
 }

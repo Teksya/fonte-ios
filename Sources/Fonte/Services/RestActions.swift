@@ -8,6 +8,11 @@ enum RestActions {
     #if APP_INTENTS
     static func register() {
         RestIntentHandler.handle = { action in perform(action) }
+        ControlIntentHandler.startWorkout = { AppActions.startNextWorkout() }
+        ControlIntentHandler.addWater = { ml in
+            try NutritionService().addWater(ml, day: Day.key())
+            await WidgetService.refresh()
+        }
     }
     #endif
 
@@ -61,7 +66,8 @@ enum AppActions {
         AppRouter.shared.tab = .session
     }
 
-    /// `fonte://seance/demarrer`, `fonte://seance`, `fonte://nutrition`, `fonte://eau/250`, `fonte://corps`.
+    /// `fonte://seance/demarrer`, `fonte://seance`, `fonte://nutrition`, `fonte://eau/250`, `fonte://corps`,
+    /// `fonte://partage?s=…` (séance type reçue, voir ShareRoutineView.swift).
     static func open(_ url: URL) {
         guard url.scheme == "fonte" else { return }
         let parts = [url.host() ?? ""] + url.pathComponents.filter { $0 != "/" }
@@ -73,6 +79,13 @@ enum AppActions {
         case "eau":
             if let ml = parts.dropFirst().first.flatMap(Int.init) { attempt { try NutritionService().addWater(ml, day: Day.key()) } }
             AppRouter.shared.tab = .nutrition
+        case "partage":
+            if let shared = SharedRoutine(link: url) {
+                AppRouter.shared.sharedRoutine = shared
+            } else {
+                FailureAlert.show(String(localized: "Ce lien de séance type est incomplet ou abîmé. Demande à la personne de le renvoyer."),
+                                  title: String(localized: "Lien illisible"))
+            }
         case "corps":
             AppRouter.shared.tab = .body
         default:

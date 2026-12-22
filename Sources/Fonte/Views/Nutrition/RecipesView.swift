@@ -215,9 +215,11 @@ struct RecipeLogView: View {
                 ToolbarItem(placement: .cancellationAction) { Button("Annuler") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Ajouter") {
-                        attempt { try NutritionService().log(detail, servings: servings, meal: meal, day: day) }
+                        attempt {
+                            try NutritionService().log(detail, servings: servings, meal: meal, day: day)
+                            done()
+                        }
                         dismiss()
-                        done()
                     }
                 }
             }

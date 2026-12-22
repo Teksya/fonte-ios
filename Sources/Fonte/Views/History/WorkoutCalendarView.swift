@@ -34,10 +34,12 @@ struct WorkoutCalendarView: View {
         Section {
             HStack {
                 Button { move(-1) } label: { Image(systemName: "chevron.left") }
+                    .accessibilityLabel("Mois précédent")
                 Spacer()
                 Text(month.formatted(.dateTime.month(.wide).year()).capitalized).font(.headline)
                 Spacer()
                 Button { move(1) } label: { Image(systemName: "chevron.right") }
+                    .accessibilityLabel("Mois suivant")
                     .disabled(calendar.isDate(month, equalTo: .now, toGranularity: .month))
             }
             .buttonStyle(.borderless)
@@ -63,7 +65,7 @@ struct WorkoutCalendarView: View {
                                     .foregroundStyle(count > 0 ? Color.white : isToday ? Color.fonte : Color.primary)
                                     .frame(width: 34, height: 34)
                                     .background {
-                                        if count > 0 { Circle().fill(Color.fonte) }
+                                        if count > 0 { Circle().fill(Color.fonteFill) }
                                         else if isToday { Circle().stroke(Color.fonte, lineWidth: 1.5) }
                                     }
                                     .overlay {

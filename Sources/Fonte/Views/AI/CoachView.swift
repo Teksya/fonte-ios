@@ -9,6 +9,8 @@ struct CoachView: View {
     @State private var draft = ""
     @State private var loading = true
     @State private var thinking = false
+    /// Ton message, affiché tout de suite, le temps que le coach réponde.
+    @State private var pending: String?
     @State private var error: String?
     @State private var showProfile = false
     @State private var confirmReset = false
@@ -26,7 +28,7 @@ struct CoachView: View {
                 } description: {
                     Text("Le coach tourne sur le serveur Fonte et lit tes séances synchronisées.")
                 } actions: {
-                    NavigationLink("Compte Fonte") { AccountView() }.glassButton(prominent: true)
+                    NavigationLink("Compte Fonte") { AccountView() }.glassButton(prominent: true).tint(.fonteFill)
                 }
             } else {
                 conversation
@@ -42,6 +44,7 @@ struct CoachView: View {
             } label: {
                 Image(systemName: "ellipsis.circle")
             }
+            .accessibilityLabel("Options du coach")
             .disabled(!sync.isConnected)
         }
         .onDisappear { dictation.finish() }
@@ -77,7 +80,7 @@ struct CoachView: View {
                 LazyVStack(alignment: .leading, spacing: 12) {
                     if loading {
                         ProgressView().frame(maxWidth: .infinity).padding(.top, 40)
-                    } else if messages.isEmpty {
+                    } else if messages.isEmpty, pending == nil {
                         VStack(alignment: .leading, spacing: 8) {
                             Text("Pose ta question").font(.headline)
                             Text("Ton programme, une douleur, une stagnation, ce que tu manges : le coach connaît tes séances, tes records et ta nutrition. Il peut aussi adapter tes séances types, avec ta confirmation.")
@@ -101,6 +104,14 @@ struct CoachView: View {
                             }
                         }
                         .id(message.id)
+                    }
+                    if let pending {
+                        Text(pending)
+                            .padding(.horizontal, 14).padding(.vertical, 10)
+                            .foregroundStyle(.white)
+                            .background(Color.fonteFill, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                            .frame(maxWidth: .infinity, alignment: .trailing)
+                            .padding(.leading, 40)
                     }
                     if thinking {
                         HStack(spacing: 8) {
@@ -147,6 +158,7 @@ struct CoachView: View {
                 Image(systemName: "arrow.up").font(.headline).padding(10)
             }
             .glassButton(prominent: true)
+            .tint(.fonteFill)
             .buttonBorderShape(.circle)
             .disabled(draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || thinking)
             .accessibilityLabel("Envoyer")
@@ -200,22 +212,26 @@ struct CoachView: View {
 
     private func send() async {
         let text = draft.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !text.isEmpty else { return }
-        // Les séances du téléphone d'abord : le coach doit voir la dernière.
-        await sync.syncIfConnected()
+        // Avant toute attente : un second appui pendant la synchro n'envoie pas le message deux fois.
+        guard !text.isEmpty, !thinking else { return }
+        thinking = true
+        pending = text
         draft = ""
         focused = false
         error = nil
-        thinking = true
-        defer { thinking = false }
+        var sent = false
+        defer { thinking = false; pending = nil }
+        // Les séances du téléphone d'abord : le coach doit voir la dernière.
+        await sync.syncIfConnected()
         do {
             struct Body: Encodable { let message: String }
             let _: CoachReply = try await FonteAPI.send("POST", "coach", body: Body(message: text))
+            sent = true
             let state: CoachState = try await FonteAPI.get("coach")
             messages = state.messages
             profile = state.profile
         } catch {
-            draft = text
+            if !sent { draft = text }
             self.error = error.localizedDescription
         }
     }
@@ -262,7 +278,7 @@ private struct MessageBubble: View {
                 .padding(.horizontal, 14)
                 .padding(.vertical, 10)
                 .foregroundStyle(message.isUser ? Color.white : Color.primary)
-                .background(message.isUser ? Color.fonte : Color(.secondarySystemGroupedBackground),
+                .background(message.isUser ? Color.fonteFill : Color(.secondarySystemGroupedBackground),
                             in: RoundedRectangle(cornerRadius: 18, style: .continuous))
             if message.reported == true {
                 Label("Signalée", systemImage: "flag.fill").font(.caption).foregroundStyle(.secondary)
@@ -280,7 +296,7 @@ private struct MessageBubble: View {
                         HStack {
                             Button(action.confirmLabel ?? "Confirmer", role: action.danger == true ? .destructive : nil) { decide(action, true) }
                                 .glassButton(prominent: true)
-                                .tint(action.danger == true ? .red : .fonte)
+                                .tint(action.danger == true ? .red : .fonteFill)
                             Button("Annuler", role: .cancel) { decide(action, false) }.glassButton()
                         }
                         .font(.subheadline)

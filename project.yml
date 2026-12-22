@@ -15,7 +15,7 @@ packages:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "0.3.0"
+    MARKETING_VERSION: "0.4.0"
     CURRENT_PROJECT_VERSION: "1"
     # Compilé par Xcode : les App Intents sont enregistrés, on peut s'en servir.
     SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) APP_INTENTS
@@ -46,6 +46,10 @@ targets:
         buildPhase: resources
       # Le corps 3D (three.js et le modèle des muscles), servi à une vue web locale.
       - path: Resources/MuscleMap
+        type: folder
+        buildPhase: resources
+      # Les photos des exercices du catalogue (free-exercise-db, domaine public), pour les voir sans réseau.
+      - path: Resources/ExercisePhotos
         type: folder
         buildPhase: resources
       - path: build/Assets.xcassets

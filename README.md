@@ -4,7 +4,7 @@ L'app iPhone native de [Fonte](https://github.com/Teksya/fonte), en SwiftUI. Ell
 
 ## Ce qui est fait (phase 1)
 
-- **Accueil** : choix d'un programme tout fait (full body, maison, haut/bas, PPL, 5×5) ou départ de zéro.
+- **Accueil** : choix d'un programme tout fait (full body, maison, haut/bas, PPL, 5×5, fessiers, haltères seuls, force et volume) ou départ de zéro.
 - **Séance** :
   - la prochaine séance de la rotation est proposée ;
   - les séries sont préremplies avec la charge proposée (double progression) ;
@@ -40,6 +40,12 @@ L'app iPhone native de [Fonte](https://github.com/Teksya/fonte), en SwiftUI. Ell
   - les pesées dans les deux sens ;
   - chaque séance enregistrée en « Musculation », sans doublon si la montre en a déjà enregistré une.
 - **Apple Watch** : la Live Activity du repos s'affiche dans la Smart Stack de la montre (watchOS 11 et plus), dans un format adapté. Une vraie app montre demandera un build sur Mac (Codemagic), tant que xtool ne sait pas la faire.
+
+- **Objectifs** (Progrès) : une charge sur un exercice (comparée au 1RM estimé) ou un poids de corps, avec la progression et la date estimée d'après la tendance des 12 dernières semaines (`FonteKit/Goals.swift`). Ils restent sur le téléphone.
+- **Séries manquantes** (Séance) : pour les grands muscles, les séries faites depuis lundi plus celles des séances prévues, face au repère de 10 par semaine (`FonteKit/WeeklyVolume.swift`), avec des exercices et une séance de rattrapage.
+- **Partager une séance type** : par QR code (`fonte://partage?s=…`) ou par lien (`/partage#…` sur le site, qui ne reçoit pas le contenu). Format : `FonteKit/SharedRoutine.swift`, relu par `src/sharedRoutine.ts` du dépôt web.
+- **Sauvegarde sans compte** (Plus › Mes données) : une copie de la base et des réglages, à restaurer sur un autre iPhone (`LocalBackup.swift`). Une nouvelle table ou un nouveau réglage doit y être ajouté. Les photos de progression n'y sont pas.
+- **Photos des exercices** : livrées avec l'app (`Resources/ExercisePhotos`, de free-exercise-db, domaine public), deux par exercice pour montrer le mouvement.
 
 ## Rappels et nutrition complète
 
@@ -85,7 +91,8 @@ Plus › Compte Fonte ouvre la page de connexion de fonte.nullpoint.fr (`/ios/co
 - **Apple Watch** (`Sources/FonteWatch`) : la série à faire, « Série faite », le repos avec +15 s et Passer, trois tapotements puis un fort à la fin du repos. La montre lance une séance d'entraînement Apple (fréquence cardiaque, calories, anneaux) ; l'iPhone n'en enregistre alors pas une deuxième dans Santé.
 - **Widgets** : « Aujourd'hui » (protéines, calories, eau) et « Prochaine séance » (touche pour démarrer), sur l'écran d'accueil et l'écran verrouillé.
 - **Siri, Raccourcis, bouton Action** : démarrer la séance, ajouter de l'eau, ajouter des protéines, noter son poids.
-- **Liens** : `fonte://seance/demarrer`, `fonte://seance`, `fonte://nutrition`, `fonte://eau/250`, `fonte://corps`.
+- **Centre de contrôle** (iOS 18) : démarrer la séance, ajouter 25 cl d'eau (`ControlWidgets.swift`, `Sources/Shared/ControlIntents.swift`).
+- **Liens** : `fonte://seance/demarrer`, `fonte://seance`, `fonte://nutrition`, `fonte://eau/250`, `fonte://corps`, `fonte://partage?s=…`.
 
 Ces fonctions demandent le build Xcode (GitHub Actions) : xtool n'enregistre pas les App Intents et n'embarque pas d'app montre.
 

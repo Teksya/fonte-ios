@@ -5,11 +5,16 @@ import FonteKit
 /// La nutrition du jour : objectifs calculés depuis le profil et la dernière pesée, journal par repas, eau.
 struct NutritionTab: View {
     @Environment(AppRouter.self) private var router
+    @Environment(\.scenePhase) private var scenePhase
     @State private var date = Date.now
+    /// Le jour affiché est « aujourd'hui » : après minuit, l'écran passe au jour suivant.
+    @State private var followsToday = true
     @State private var day: LiveQuery<NutritionDay> = NutritionTab.query(for: Day.key())
     @State private var adding: Meal?
     @State private var manual = false
     @State private var profile = ProfileStore.load()
+    /// Le profil peut changer ailleurs (onglet Plus, sauvegarde restaurée) : on ne garde pas une vieille copie.
+    @AppStorage("bodyProfile") private var profileData: Data?
     @State private var editingProfile = false
     @State private var showWeek = false
     @AppStorage("aiFeatures") private var aiFeatures = true
@@ -32,6 +37,11 @@ struct NutritionTab: View {
 
         NavigationStack {
             List {
+                if !Calendar.current.isDateInToday(date) {
+                    Section {
+                        Button { goToToday() } label: { Label("Revenir à aujourd'hui", systemImage: "arrow.uturn.left") }
+                    }
+                }
                 Section {
                     DayHeader(totals: totals, needs: needs, explain: { showNeeds = true }).cardRow()
                     if !needs.missing.isEmpty {
@@ -90,8 +100,9 @@ struct NutritionTab: View {
                                     Label("Recopier celui d'un autre jour", systemImage: "calendar")
                                 }
                             } label: {
-                                Image(systemName: "ellipsis.circle")
+                                Image(systemName: "ellipsis.circle").frame(minWidth: 44, minHeight: 32).contentShape(.rect)
                             }
+                            .accessibilityLabel("Recopier : \(meal.label)")
                         }
                     }
                 }
@@ -142,13 +153,20 @@ struct NutritionTab: View {
             .onChange(of: day.value) { _, _ in Task { await ReminderService.refresh() } }
             .onChange(of: router.mealToLog) { _, meal in
                 guard let meal else { return }
-                if !Calendar.current.isDateInToday(date) { date = .now; day = Self.query(for: Day.key()) }
+                goToToday()
                 adding = meal
                 router.mealToLog = nil
             }
+            .onChange(of: scenePhase) { _, phase in if phase == .active { catchUp() } }
+            .onChange(of: isAdding) { _, open in if !open { catchUp() } }
+            .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in
+                catchUp()
+            }
             .onAppear {
+                catchUp()
                 if let meal = router.mealToLog { adding = meal; router.mealToLog = nil }
             }
+            .onChange(of: profileData) { profile = ProfileStore.load() }
             .sheet(isPresented: $manual) { ManualEntryView(day: today.day).presentationDetents([.medium, .large]) }
             .sheet(isPresented: $editingProfile, onDismiss: { profile = ProfileStore.load() }) {
                 NavigationStack {
@@ -181,6 +199,23 @@ struct NutritionTab: View {
     private func shift(_ days: Int) {
         date = Calendar.current.date(byAdding: .day, value: days, to: date) ?? date
         day = Self.query(for: Day.key(date))
+        followsToday = Calendar.current.isDateInToday(date)
+    }
+
+    /// Une feuille qui note dans le jour affiché est ouverte : on ne change pas de jour sous elle.
+    private var isAdding: Bool {
+        adding != nil || manual || estimating || copyingMeals != nil || quickProtein
+    }
+
+    /// Passe au nouveau jour après minuit, si l'écran montrait aujourd'hui.
+    private func catchUp() {
+        if followsToday, !isAdding { goToToday() }
+    }
+
+    private func goToToday() {
+        date = .now
+        followsToday = true
+        if day.value.day != Day.key() { day = Self.query(for: Day.key()) }
     }
 }
 
@@ -232,7 +267,7 @@ private struct DayHeader: View {
             HStack(spacing: 14) {
                 macro("Protéines", totals.protein, needs.protein, .pink)
                 macro("Glucides", totals.carbs, needs.carbs, .blue)
-                macro("Lipides", totals.fat, needs.fat, .yellow)
+                macro("Lipides", totals.fat, needs.fat, .orange)
             }
         }
         .padding(18)
@@ -260,7 +295,12 @@ private struct WaterRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
-                Label("Eau", systemImage: "drop.fill").font(.subheadline.weight(.semibold)).foregroundStyle(.cyan)
+                Label {
+                    Text("Eau")
+                } icon: {
+                    Image(systemName: "drop.fill").foregroundStyle(.cyan)
+                }
+                .font(.subheadline.weight(.semibold))
                 Spacer()
                 Text("\(Format.number(Double(ml) / 1000, maxDecimals: 2)) L\(goalL.map { " / \(Format.number($0)) L" } ?? "")")
                     .font(.subheadline).foregroundStyle(.secondary).monospacedDigit()
@@ -279,7 +319,6 @@ private struct WaterRow: View {
             .buttonStyle(.bordered)
             .buttonBorderShape(.capsule)
         }
-        .tint(.cyan)
         .padding(.vertical, 4)
     }
 }

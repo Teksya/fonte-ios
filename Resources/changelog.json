@@ -1,5 +1,41 @@
 [
   {
+    "version": "0.4.0",
+    "date": "2026-12-22",
+    "items": [
+      "Fixe-toi un objectif, « 100 kg au couché » ou « 75 kg de poids de corps » : Progrès montre où tu en es et la date estimée.",
+      "Séance te dit s'il manque des séries à un muscle cette semaine, avec des exercices et une séance de rattrapage prête à lancer.",
+      "Partage une séance type par QR code ou par lien.",
+      "Sauvegarde et restaure toutes tes données sans compte, dans Plus › Mes données.",
+      "Trois nouveaux programmes : fessiers, haltères seuls, force et volume en cycles de 4 semaines.",
+      "Les photos des exercices marchent sans réseau et montrent le mouvement.",
+      "Deux boutons pour le Centre de contrôle : démarrer la séance, ajouter de l'eau.",
+      "Ton objectif de la semaine dans Séance, et la courbe de tes 12 dernières semaines dans Progrès : séances, séries ou volume.",
+      "Une séance qui t'a plu devient une séance type en un geste, depuis l'historique.",
+      "Pendant la séance : épingle une note sur un exercice, ou enchaîne deux exercices en superset, depuis le menu de l'exercice.",
+      "Ajoute plusieurs aliments d'affilée sans que la recherche se ferme.",
+      "Exporte l'historique de tes séances (CSV) même sans compte Fonte.",
+      "Plus de place pour voir tes séries quand le pavé est ouvert, et des couleurs plus lisibles en mode sombre.",
+      "Moins d'erreurs possibles : une série sans reps ne se coche plus, une séance vide ne s'efface plus en l'enregistrant, et le journal passe au bon jour après minuit."
+    ],
+    "en": [
+      "Set a goal, a 100 kg bench press or a 75 kg body weight: Progress shows where you stand and the estimated date.",
+      "Workout tells you when a muscle is short of sets this week, with exercises and a catch-up workout ready to start.",
+      "Share a routine with a QR code or a link.",
+      "Back up and restore all your data without an account, in More › My data.",
+      "Three new programs: glutes, dumbbells only, strength and volume in 4-week cycles.",
+      "Exercise photos work offline and show the movement.",
+      "Two Control Center buttons: start your workout, add water.",
+      "Your weekly goal in Workout, and a chart of your last 12 weeks in Progress: workouts, sets or volume.",
+      "Turn a workout you liked into a routine in one tap, from your history.",
+      "During a workout: pin a note to an exercise, or pair two exercises as a superset, from the exercise menu.",
+      "Add several foods in a row without the search closing.",
+      "Export your workout history (CSV) even without a Fonte account.",
+      "More room to see your sets when the keypad is open, and colors that are easier to read in dark mode.",
+      "Fewer slips: a set without reps can no longer be ticked, an empty workout is no longer erased when you save it, and the food log moves to the right day after midnight."
+    ]
+  },
+  {
     "version": "0.3.0",
     "date": "2026-12-16",
     "items": [
@@ -9,8 +45,7 @@
       "Une semaine de décharge planifiée toutes les quelques semaines (Plus > Séance) : charges un peu plus légères et une série de moins, pour mieux repartir.",
       "Prends ton repas en photo : le coach reconnaît les aliments et leurs quantités, et les valeurs viennent de la table Ciqual. Tu peux corriger chaque ligne.",
       "Fonte est maintenant open source, sous licence GPL-3.0.",
-      "Fonte est maintenant disponible en anglais.",
-      "QR code Fitness Park intégré : connecte-toi dans Plus > Fitness Park, puis affiche ton QR en grand pour scanner au tourniquet."
+      "Fonte est maintenant disponible en anglais."
     ],
     "en": [
       "A new welcome screen: sign in or create your Fonte account, or continue without one. You can also pick another server if you host your own Fonte.",
@@ -19,8 +54,7 @@
       "A planned deload week every few weeks (More > Workout): slightly lighter weights and one set less, to come back stronger.",
       "Take a photo of your meal: the coach recognizes the foods and their amounts, and the values come from the Ciqual table. You can fix each line.",
       "Fonte is now open source, under the GPL-3.0 license.",
-      "Fonte is now available in English.",
-      "Fitness Park QR code built in: sign in under More > Fitness Park, then show your full-screen QR at the gate."
+      "Fonte is now available in English."
     ]
   },
   {

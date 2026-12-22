@@ -212,12 +212,32 @@
         }
       }
     },
+    "%lld ajoutés, dernier : %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld added, latest: %@"
+          }
+        }
+      }
+    },
     "%lld bpm": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "%lld bpm"
+          }
+        }
+      }
+    },
+    "%lld faites depuis lundi, %lld prévues dans ta rotation, repère %lld.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld done since Monday, %lld planned in your rotation, benchmark %lld."
           }
         }
       }
@@ -392,6 +412,16 @@
         }
       }
     },
+    "%lld sur %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld of %lld"
+          }
+        }
+      }
+    },
     "%lld séance%@ ce mois-ci, %@ d'entraînement.": {
       "localizations": {
         "en": {
@@ -442,22 +472,42 @@
         }
       }
     },
-    "%lld série%@ non cochée%@ ne sera pas enregistrée.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$lld unchecked set%2$@ won't be saved."
-          }
-        }
-      }
-    },
     "%lld séries": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "%lld sets"
+          }
+        }
+      }
+    },
+    "%lld séries non cochées ne seront pas enregistrées.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld unticked sets won't be saved."
+          }
+        }
+      }
+    },
+    "%lld séries à trouver": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld sets to find"
+          }
+        }
+      }
+    },
+    "%lld × %lld–%lld %@ · repos %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld × %lld–%lld %@ · rest %@"
           }
         }
       }
@@ -563,7 +613,27 @@
       }
     },
     "0": {},
+    "1 série non cochée ne sera pas enregistrée.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 unticked set won't be saved."
+          }
+        }
+      }
+    },
     "100": {},
+    "12 dernières semaines": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last 12 weeks"
+          }
+        }
+      }
+    },
     "14 jours": {
       "localizations": {
         "en": {
@@ -622,6 +692,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Estimated 1RM: %@ over the last 3 workouts, PR %@"
+          }
+        }
+      }
+    },
+    "1RM estimé aujourd'hui": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estimated 1RM today"
           }
         }
       }
@@ -849,6 +929,16 @@
         }
       }
     },
+    "Ajouter 25 cl d'eau": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add 250 ml of water"
+          }
+        }
+      }
+    },
     "Ajouter : ses séances se placent à la fin de ta rotation. Remplacer : tes séances types actuelles sont archivées, tu pourras les restaurer. Ton historique ne bouge pas.": {
       "localizations": {
         "en": {
@@ -965,6 +1055,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Added"
+          }
+        }
+      }
+    },
+    "Ajouté : %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Added: %@"
           }
         }
       }
@@ -1299,12 +1399,42 @@
         }
       }
     },
+    "Aucune série cochée : il n'y a rien à enregistrer. Continue la séance et coche tes séries, ou annule-la depuis l'écran de séance.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No set is ticked, so there is nothing to save. Continue the workout and tick your sets, or cancel it from the workout screen."
+          }
+        }
+      }
+    },
     "Aujourd'hui": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Today"
+          }
+        }
+      }
+    },
+    "Aujourd'hui %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today %@"
+          }
+        }
+      }
+    },
+    "Aujourd'hui %@ · vers le %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today %@ · around %@"
           }
         }
       }
@@ -1365,6 +1495,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Before / after"
+          }
+        }
+      }
+    },
+    "Avec un compte Fonte, la sauvegarde est automatique, et tu peux importer un historique Strong ou Hevy.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "With a Fonte account, backup is automatic, and you can import a Strong or Hevy history."
           }
         }
       }
@@ -1609,12 +1749,32 @@
         }
       }
     },
+    "Ce fichier n'est pas une sauvegarde de Fonte, ou il est abîmé.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This file is not a Fonte backup, or it is damaged."
+          }
+        }
+      }
+    },
     "Ce guide donne des repères généraux, pas un avis médical.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "This guide gives general guidelines, not medical advice."
+          }
+        }
+      }
+    },
+    "Ce lien de séance type est incomplet ou abîmé. Demande à la personne de le renvoyer.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This routine link is incomplete or damaged. Ask the person to send it again."
           }
         }
       }
@@ -1689,12 +1849,42 @@
         }
       }
     },
+    "Cette sauvegarde contient %lld séances (la dernière : %@), %lld séances types et %lld lignes de journal. Elle remplace tout ce qui est sur ce téléphone, sans retour possible. Fais d'abord une sauvegarde si tu veux garder tes données actuelles.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This backup holds %lld workouts (the last one: %@), %lld routines and %lld food log entries. It replaces everything on this phone and cannot be undone. Make a backup first if you want to keep your current data."
+          }
+        }
+      }
+    },
+    "Cette sauvegarde vient d'une version plus récente de Fonte. Mets l'app à jour, puis réessaie.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This backup comes from a newer version of Fonte. Update the app, then try again."
+          }
+        }
+      }
+    },
     "Cette semaine": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "This week"
+          }
+        }
+      }
+    },
+    "Cette séance type est trop longue pour un QR code. Envoie plutôt le lien.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This routine is too long for a QR code. Send the link instead."
           }
         }
       }
@@ -1715,6 +1905,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Each finished workout goes to a “Fonte” calendar, with its sets and volume, and follows your history edits. Turning it off removes this calendar. Your upcoming planned workouts are in the subscribed calendar (Account and schedule)."
+          }
+        }
+      }
+    },
+    "Charge": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weight"
           }
         }
       }
@@ -1819,6 +2019,16 @@
         }
       }
     },
+    "Cible (kg)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Target (kg)"
+          }
+        }
+      }
+    },
     "Coach IA": {
       "localizations": {
         "en": {
@@ -1865,6 +2075,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Compare before / after"
+          }
+        }
+      }
+    },
+    "Comparée à la moyenne de tes pesées sur 7 jours.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compared with the average of your weigh-ins over 7 days."
           }
         }
       }
@@ -2159,6 +2379,16 @@
         }
       }
     },
+    "Cycle de %lld semaines, puis une semaine de décharge": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld-week cycle, then a deload week"
+          }
+        }
+      }
+    },
     "D": {
       "localizations": {
         "en": {
@@ -2339,6 +2569,16 @@
         }
       }
     },
+    "Décocher la série": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Untick the set"
+          }
+        }
+      }
+    },
     "Décrire le repas, l'IA estime": {
       "localizations": {
         "en": {
@@ -2399,6 +2639,16 @@
         }
       }
     },
+    "Démarrer une séance de rattrapage": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start a catch-up workout"
+          }
+        }
+      }
+    },
     "Dépense réelle (3 semaines)": {
       "localizations": {
         "en": {
@@ -2449,6 +2699,16 @@
         }
       }
     },
+    "Effacer le plan ?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clear the plan?"
+          }
+        }
+      }
+    },
     "Effacer les filtres": {
       "localizations": {
         "en": {
@@ -2459,12 +2719,42 @@
         }
       }
     },
+    "Elle arrive à la fin de ta rotation dès que tu lui donnes un nom ou un premier exercice.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It joins the end of your rotation once you give it a name or a first exercise."
+          }
+        }
+      }
+    },
+    "Elle réapparaît à chaque fois que tu fais cet exercice.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It shows up every time you do this exercise."
+          }
+        }
+      }
+    },
     "Elle s'affiche à chaque fois que tu fais l'exercice.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "It shows up every time you do the exercise."
+          }
+        }
+      }
+    },
+    "Elle se place à la fin de ta rotation. Les exercices que tu n'as pas sont ajoutés à ta bibliothèque.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It goes at the end of your rotation. Exercises you don't have are added to your library."
           }
         }
       }
@@ -2485,6 +2775,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pending"
+          }
+        }
+      }
+    },
+    "En faire une séance type": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn into a routine"
+          }
+        }
+      }
+    },
+    "En pointillés : ton objectif, réglé dans ton profil.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dashed line: your goal, set in your profile."
           }
         }
       }
@@ -2539,6 +2849,16 @@
         }
       }
     },
+    "Envoyer le lien": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send the link"
+          }
+        }
+      }
+    },
     "Estimer": {
       "localizations": {
         "en": {
@@ -2575,6 +2895,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "E.g. a plate of spaghetti bolognese, a yogurt and an apple"
+          }
+        }
+      }
+    },
+    "Exercice": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exercise"
+          }
+        }
+      }
+    },
+    "Exercice supprimé": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deleted exercise"
           }
         }
       }
@@ -2685,6 +3025,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fonte"
+          }
+        }
+      }
+    },
+    "Fonte n'a pas accès à la caméra : le scan du code-barres ne peut pas s'ouvrir.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fonte can't access the camera, so the barcode scanner can't open."
           }
         }
       }
@@ -2855,6 +3205,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Workout history"
+          }
+        }
+      }
+    },
+    "Historique des séances (CSV)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Workout history (CSV)"
           }
         }
       }
@@ -3209,12 +3569,32 @@
         }
       }
     },
+    "La cible se compare à ton 1RM estimé : la charge que tu pourrais soulever une fois, calculée d'après tes séries. Pas besoin de tester ton maximum.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The target is compared with your estimated 1RM: the weight you could lift once, worked out from your sets. No need to test your max."
+          }
+        }
+      }
+    },
     "La conversation est effacée. Ce qu'il sait de toi est gardé.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "The conversation is cleared. What it knows about you is kept."
+          }
+        }
+      }
+    },
+    "La date vient de ta tendance des 12 dernières semaines. C'est une estimation, pas une promesse.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The date comes from your trend over the last 12 weeks. It's an estimate, not a promise."
           }
         }
       }
@@ -3339,12 +3719,32 @@
         }
       }
     },
+    "Le lien contient les exercices, séries, répétitions et repos. Ni tes charges, ni tes notes.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The link holds the exercises, sets, reps and rest times. Not your weights, not your notes."
+          }
+        }
+      }
+    },
     "Le lien ne montre rien tant que ton profil n'est pas public.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "The link shows nothing until your profile is public."
+          }
+        }
+      }
+    },
+    "Le premier exercice de chaque muscle, 3 séries chacun. Tu peux aussi ajouter une série aux séances déjà prévues.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The first exercise for each muscle, 3 sets each. You can also add a set to the workouts already planned."
           }
         }
       }
@@ -3419,6 +3819,16 @@
         }
       }
     },
+    "Les repas déjà ajoutés à ton journal restent.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meals already added to your log stay there."
+          }
+        }
+      }
+    },
     "Les séances déjà faites restent dans l'historique.": {
       "localizations": {
         "en": {
@@ -3475,6 +3885,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Link copied"
+          }
+        }
+      }
+    },
+    "Lien illisible": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unreadable link"
           }
         }
       }
@@ -3709,6 +4129,16 @@
         }
       }
     },
+    "Modification non enregistrée": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Change not saved"
+          }
+        }
+      }
+    },
     "Modifier": {
       "localizations": {
         "en": {
@@ -3735,6 +4165,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Template"
+          }
+        }
+      }
+    },
+    "Mois précédent": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Previous month"
+          }
+        }
+      }
+    },
+    "Mois suivant": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next month"
           }
         }
       }
@@ -3785,6 +4235,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Average (logged days)"
+          }
+        }
+      }
+    },
+    "Moyenne (semaines avec séance)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Average (weeks with a workout)"
           }
         }
       }
@@ -3949,6 +4409,16 @@
         }
       }
     },
+    "Note d'abord une pesée dans l'onglet Corps.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Log a weigh-in in the Body tab first."
+          }
+        }
+      }
+    },
     "Note tes repas et pèse-toi pendant 2 à 3 semaines : Fonte calculera ta vraie dépense à partir de ce que tu manges et de l'évolution de ton poids. Pour l'instant : %lld jour noté sur les 21 derniers.": {
       "localizations": {
         "en": {
@@ -3995,6 +4465,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Log your weight (Body tab) to see where your strength stands."
+          }
+        }
+      }
+    },
+    "Note un verre d'eau dans ton journal, sans ouvrir l'app.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Logs a glass of water without opening the app."
+          }
+        }
+      }
+    },
+    "Note épinglée": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pinned note"
           }
         }
       }
@@ -4109,6 +4599,16 @@
         }
       }
     },
+    "Nouvel objectif": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New goal"
+          }
+        }
+      }
+    },
     "Nouvelle conversation": {
       "localizations": {
         "en": {
@@ -4209,6 +4709,16 @@
         }
       }
     },
+    "Objectifs": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Goals"
+          }
+        }
+      }
+    },
     "Objectifs à la main (facultatif)": {
       "localizations": {
         "en": {
@@ -4225,6 +4735,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Options"
+          }
+        }
+      }
+    },
+    "Options de %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Options for %@"
+          }
+        }
+      }
+    },
+    "Options du coach": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coach options"
           }
         }
       }
@@ -4255,6 +4785,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Open Fonte to see your day."
+          }
+        }
+      }
+    },
+    "Ouvre Fonte sur la prochaine séance de ta rotation.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opens Fonte on the next workout in your rotation."
+          }
+        }
+      }
+    },
+    "Ouvrir les réglages": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Settings"
           }
         }
       }
@@ -4315,6 +4865,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Per serving: %lld kcal · P %@ g · C %@ g · F %@ g"
+          }
+        }
+      }
+    },
+    "Partager": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share"
+          }
+        }
+      }
+    },
+    "Partager cette séance type": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share this routine"
           }
         }
       }
@@ -4389,6 +4959,16 @@
         }
       }
     },
+    "Pas encore de pesée": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No weigh-in yet"
+          }
+        }
+      }
+    },
     "Pas encore de photo": {
       "localizations": {
         "en": {
@@ -4425,6 +5005,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "No workouts yet"
+          }
+        }
+      }
+    },
+    "Pas encore de série notée": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No set logged yet"
           }
         }
       }
@@ -4509,6 +5099,26 @@
         }
       }
     },
+    "Photo du %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Photo from %@"
+          }
+        }
+      }
+    },
+    "Photo pas disponible sans réseau.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This photo needs a connection."
+          }
+        }
+      }
+    },
     "Photo prise d'au-dessus, toute l'assiette visible, avec les couverts à côté : l'IA s'en sert pour juger les portions. Vérifie les grammes ensuite.": {
       "localizations": {
         "en": {
@@ -4525,6 +5135,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Progress photos"
+          }
+        }
+      }
+    },
+    "Photos du mouvement": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Photos of the movement"
           }
         }
       }
@@ -4605,6 +5225,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Weight (kg)"
+          }
+        }
+      }
+    },
+    "Poids aujourd'hui": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weight today"
+          }
+        }
+      }
+    },
+    "Poids de corps": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Body weight"
           }
         }
       }
@@ -4979,6 +5619,16 @@
         }
       }
     },
+    "Préparer ou effacer": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prepare or clear"
+          }
+        }
+      }
+    },
     "Pseudo": {
       "localizations": {
         "en": {
@@ -5035,6 +5685,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Periodization"
+          }
+        }
+      }
+    },
+    "QR code de la séance type": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "QR code of the routine"
           }
         }
       }
@@ -5179,6 +5839,16 @@
         }
       }
     },
+    "Rattrapage": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Catch-up"
+          }
+        }
+      }
+    },
     "Recadrée en carré au centre, puis réduite à 500 × 500 px. Elle est enregistrée tout de suite.": {
       "localizations": {
         "en": {
@@ -5235,6 +5905,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Copy the label's table, “per 100 g” column."
+          }
+        }
+      }
+    },
+    "Recopier : %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy: %@"
           }
         }
       }
@@ -5319,12 +5999,32 @@
         }
       }
     },
+    "Remettre les rappels de départ ?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore the default reminders?"
+          }
+        }
+      }
+    },
     "Remplacer l'exercice": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Replace exercise"
+          }
+        }
+      }
+    },
+    "Remplacer les données du téléphone ?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Replace the data on this phone?"
           }
         }
       }
@@ -5509,6 +6209,16 @@
         }
       }
     },
+    "Restaurer une sauvegarde": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore a backup"
+          }
+        }
+      }
+    },
     "Reste de la veille": {
       "localizations": {
         "en": {
@@ -5549,6 +6259,16 @@
         }
       }
     },
+    "Retirer %@ ?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove %@?"
+          }
+        }
+      }
+    },
     "Retirer de la séance": {
       "localizations": {
         "en": {
@@ -5575,6 +6295,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Remove photo"
+          }
+        }
+      }
+    },
+    "Retour": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back"
+          }
+        }
+      }
+    },
+    "Revenir à aujourd'hui": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back to today"
           }
         }
       }
@@ -5645,6 +6385,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Try again"
+          }
+        }
+      }
+    },
+    "Réglage du siège, prise…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seat setting, grip…"
           }
         }
       }
@@ -5779,12 +6529,52 @@
         }
       }
     },
+    "Sauvegarde": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backup"
+          }
+        }
+      }
+    },
     "Sauvegarde Fonte (JSON)": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Fonte backup (JSON)"
+          }
+        }
+      }
+    },
+    "Sauvegarde complète": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Full backup"
+          }
+        }
+      }
+    },
+    "Sauvegarde restaurée : %lld séances, %lld séances types.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backup restored: %lld workouts, %lld routines."
+          }
+        }
+      }
+    },
+    "Scanner un code-barres": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scan a barcode"
           }
         }
       }
@@ -5815,6 +6605,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sign out"
+          }
+        }
+      }
+    },
+    "Semaine": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Week"
           }
         }
       }
@@ -5869,6 +6669,16 @@
         }
       }
     },
+    "Ses exercices, séries, repos et supersets deviennent une séance type, à la fin de ta rotation. Tu peux ensuite la modifier.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Its exercises, sets, rest times and supersets become a routine at the end of your rotation. You can edit it afterwards."
+          }
+        }
+      }
+    },
     "Ses séances deviennent ta rotation.": {
       "localizations": {
         "en": {
@@ -5885,6 +6695,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Its sets are also removed from PRs and charts. It stays in Apple Health."
+          }
+        }
+      }
+    },
+    "Ses séries déjà faites seront perdues.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Its completed sets will be lost."
           }
         }
       }
@@ -6149,6 +6969,16 @@
         }
       }
     },
+    "Séance non enregistrée": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Workout not saved"
+          }
+        }
+      }
+    },
     "Séance passée": {
       "localizations": {
         "en": {
@@ -6169,12 +6999,42 @@
         }
       }
     },
+    "Séance type reçue": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Routine received"
+          }
+        }
+      }
+    },
     "Séance, exercice, note": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Workout, exercise, note"
+          }
+        }
+      }
+    },
+    "Séances": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Workouts"
+          }
+        }
+      }
+    },
+    "Séances cette semaine : %lld sur %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Workouts this week: %lld of %lld"
           }
         }
       }
@@ -6209,6 +7069,26 @@
         }
       }
     },
+    "Série %lld, type et effort": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set %lld, type and effort"
+          }
+        }
+      }
+    },
+    "Série d'échauffement, type et effort": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Warm-up set, type and effort"
+          }
+        }
+      }
+    },
     "Série faite": {
       "localizations": {
         "en": {
@@ -6229,12 +7109,42 @@
         }
       }
     },
+    "Séries": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sets"
+          }
+        }
+      }
+    },
     "Séries de travail par semaine, repère 10 à 20 par muscle. Fais glisser pour tourner, touche un muscle pour le voir. Modèle 3D : Z-Anatomy / BodyParts3D, adapté par Gymmetry (CC BY-SA 4.0).": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Working sets per week, aim for 10 to 20 per muscle. Drag to rotate, tap a muscle to see it. 3D model: Z-Anatomy / BodyParts3D, adapted by Gymmetry (CC BY-SA 4.0)."
+          }
+        }
+      }
+    },
+    "Séries manquantes": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Missing sets"
+          }
+        }
+      }
+    },
+    "Séries manquantes cette semaine": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sets missing this week"
           }
         }
       }
@@ -6349,6 +7259,16 @@
         }
       }
     },
+    "Terminé": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done"
+          }
+        }
+      }
+    },
     "Tes besoins": {
       "localizations": {
         "en": {
@@ -6385,6 +7305,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Your programs from the website come in with sync. You can also add a ready-made program."
+          }
+        }
+      }
+    },
+    "Tes rappels ajoutés ou modifiés seront perdus.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reminders you added or changed will be lost."
           }
         }
       }
@@ -6699,12 +7629,12 @@
         }
       }
     },
-    "Tu ajoutes les exercices au fur et à mesure. Appui long sur une séance type pour la modifier.": {
+    "Tu ajoutes les exercices au fur et à mesure. Appui long sur une séance type pour la modifier ou la partager.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "You add exercises as you go. Long-press a routine to edit it."
+            "value": "You add exercises as you go. Long press a routine to edit or share it."
           }
         }
       }
@@ -6739,6 +7669,26 @@
         }
       }
     },
+    "Type d'objectif": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Goal type"
+          }
+        }
+      }
+    },
+    "Un fichier avec tes séances, séances types, exercices, mesures, objectifs, journal, aliments, recettes et réglages. Garde-le dans iCloud Drive ou envoie-le sur ton prochain iPhone. Les photos de progression n'y sont pas.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One file with your workouts, routines, exercises, measurements, goals, food log, foods, recipes and settings. Keep it in iCloud Drive or send it to your next iPhone. Progress photos are not included."
+          }
+        }
+      }
+    },
     "Un fichier avec tout ton compte, à garder. Tu pourras le restaurer sur un nouveau compte (Mes données › Importer).": {
       "localizations": {
         "en": {
@@ -6769,12 +7719,32 @@
         }
       }
     },
+    "Une charge à atteindre sur un exercice, ou un poids de corps. Fonte suit ta progression et estime la date.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A weight to reach on an exercise, or a body weight. Fonte tracks your progress and estimates the date."
+          }
+        }
+      }
+    },
     "Une collation ? Note-la, même petite : c'est souvent là que les calories se cachent.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Had a snack? Log it, even a small one: that's often where calories hide."
+          }
+        }
+      }
+    },
+    "Une ligne par série faite, à ouvrir dans Numbers ou Excel.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One line per completed set, to open in Numbers or Excel."
           }
         }
       }
@@ -7047,6 +8017,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "About"
+          }
+        }
+      }
+    },
+    "À scanner avec l'appareil photo d'un iPhone qui a Fonte.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scan it with the camera of an iPhone that has Fonte."
           }
         }
       }

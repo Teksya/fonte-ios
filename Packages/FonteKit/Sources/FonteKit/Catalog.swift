@@ -93,6 +93,12 @@ public struct Program: Sendable, Hashable, Identifiable {
     public let title: String
     public let summary: String
     public let routines: [ProgramRoutine]
+    /// Programme en cycles : semaines de progression avant la semaine de décharge. Nil : pas de cycle prévu.
+    public let cycleWeeks: Int?
+
+    init(id: String, title: String, summary: String, routines: [ProgramRoutine], cycleWeeks: Int? = nil) {
+        self.id = id; self.title = title; self.summary = summary; self.routines = routines; self.cycleWeeks = cycleWeeks
+    }
 
     public static let all: [Program] = [
         Program(id: "full_body_debutant", title: "Full body débutant · 3 j/sem.",
@@ -123,5 +129,23 @@ public struct Program: Sendable, Hashable, Identifiable {
             .init(name: "5×5 A", items: [.init("Squat", 5, 5, 5, 180), .init("Développé couché", 5, 5, 5, 180), .init("Rowing barre", 5, 5, 5, 150), .init("Gainage", 2, 30, 60, 60)]),
             .init(name: "5×5 B", items: [.init("Squat", 5, 5, 5, 180), .init("Développé militaire", 5, 5, 5, 180), .init("Soulevé de terre", 1, 5, 5, 240), .init("Tractions", 3, 5, 8, 150)]),
         ]),
+        Program(id: "fessiers", title: "Fessiers et bas du corps · 3 j/sem.",
+                summary: "Deux séances centrées sur les fessiers et les cuisses, une séance de haut du corps pour garder l'équilibre.", routines: [
+            .init(name: "Fessiers A", items: [.init("Hip thrust", 4, 8, 12, 150), .init("Fentes bulgares", 3, 8, 12, 90), .init("Soulevé de terre roumain", 3, 8, 10, 150), .init("Leg curl", 3, 10, 15, 60), .init("Gainage", 3, 30, 60, 60)]),
+            .init(name: "Haut du corps", items: [.init("Développé couché haltères", 3, 8, 12, 120), .init("Tirage vertical", 3, 8, 12, 90), .init("Développé épaules haltères", 3, 8, 12, 90), .init("Tirage horizontal", 3, 8, 12, 90), .init("Élévations latérales", 3, 12, 15, 60)]),
+            .init(name: "Fessiers B", items: [.init("Presse à cuisses", 4, 8, 12, 120), .init("Hip thrust", 3, 10, 15, 120), .init("Squat goblet", 3, 10, 12, 90), .init("Pont fessier", 3, 12, 20, 60), .init("Mollets debout", 3, 10, 15, 60)]),
+        ]),
+        Program(id: "halteres", title: "Haltères seuls · 3 j/sem.",
+                summary: "Deux séances A/B en alternance avec une paire d'haltères et un banc : tout le corps, à la maison ou en voyage.", routines: [
+            .init(name: "Haltères A", items: [.init("Squat goblet", 4, 8, 12, 90), .init("Développé couché haltères", 4, 8, 12, 120), .init("Rowing haltère", 4, 8, 12, 90), .init("Élévations latérales", 3, 12, 15, 60), .init("Curl marteau", 3, 10, 15, 60)]),
+            .init(name: "Haltères B", items: [.init("Fentes bulgares", 4, 8, 12, 90), .init("Développé épaules haltères", 4, 8, 12, 90), .init("Rowing haltère", 3, 10, 12, 90), .init("Développé incliné haltères", 3, 8, 12, 120), .init("Pont fessier", 3, 12, 20, 60), .init("Gainage", 2, 30, 60, 60)]),
+        ]),
+        Program(id: "force_volume", title: "Force et volume · 4 j/sem.",
+                summary: "Deux séances lourdes puis deux séances plus longues et plus légères : pour les intermédiaires qui veulent les deux.", routines: [
+            .init(name: "Force haut", items: [.init("Développé couché", 5, 3, 5, 210), .init("Rowing barre", 5, 4, 6, 180), .init("Développé militaire", 3, 4, 6, 180), .init("Tractions", 3, 5, 8, 150)]),
+            .init(name: "Force bas", items: [.init("Squat", 5, 3, 5, 210), .init("Soulevé de terre", 3, 3, 5, 240), .init("Presse à cuisses", 3, 6, 8, 150), .init("Gainage", 3, 30, 60, 60)]),
+            .init(name: "Volume haut", items: [.init("Développé incliné haltères", 4, 8, 12, 120), .init("Tirage horizontal", 4, 8, 12, 90), .init("Écarté à la poulie", 3, 12, 15, 60), .init("Élévations latérales", 4, 12, 20, 60), .init("Curl marteau", 3, 10, 15, 60), .init("Extension triceps poulie", 3, 10, 15, 60)]),
+            .init(name: "Volume bas", items: [.init("Hip thrust", 4, 8, 12, 120), .init("Fentes bulgares", 3, 8, 12, 90), .init("Leg curl", 4, 10, 15, 60), .init("Leg extension", 3, 12, 15, 60), .init("Mollets debout", 4, 10, 15, 60), .init("Crunch à la poulie", 3, 10, 15, 60)]),
+        ], cycleWeeks: 4),
     ]
 }

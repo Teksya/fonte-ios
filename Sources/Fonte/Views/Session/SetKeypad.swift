@@ -24,6 +24,8 @@ struct SetKeypad: View {
     /// Ce qu'on tape ; « fresh » : la prochaine touche remplace la valeur au lieu de s'y ajouter.
     @State private var buffer = ""
     @State private var fresh = true
+    /// Compte les appuis sur ±, pour la vibration.
+    @State private var steps = 0
 
     private var service: WorkoutService { WorkoutService() }
     private var hasWeight: Bool { entry.kind.columns.weight != nil }
@@ -36,7 +38,7 @@ struct SetKeypad: View {
     }
 
     var body: some View {
-        VStack(spacing: 12) {
+        VStack(spacing: 10) {
             header
             HStack(spacing: 10) {
                 if hasWeight { cell(.weight, title: entry.kind.columns.weight ?? "kg", value: set?.weight) }
@@ -56,21 +58,22 @@ struct SetKeypad: View {
             }
             HStack(spacing: 10) {
                 Button { next() } label: {
-                    Text("Suivant").frame(maxWidth: .infinity).frame(height: 48)
+                    Text("Suivant").frame(maxWidth: .infinity).frame(height: 44)
                 }
                 .buttonStyle(.bordered)
                 Button { validate() } label: {
-                    Text(set?.isDone == true ? "Série faite" : "Valider la série").bold().frame(maxWidth: .infinity).frame(height: 48)
+                    Text(set?.isDone == true ? "Série faite" : "Valider la série").bold().frame(maxWidth: .infinity).frame(height: 44)
                 }
                 .buttonStyle(.borderedProminent)
-                .tint(set?.isDone == true ? .green : .fonte)
+                .tint(set?.isDone == true ? .green : .fonteFill)
             }
             .font(.headline)
         }
         .padding(.horizontal)
-        .padding(.top, 14)
+        .padding(.top, 12)
         .onChange(of: target) { _, _ in buffer = ""; fresh = true }
         .sensoryFeedback(.selection, trigger: buffer)
+        .sensoryFeedback(.selection, trigger: steps)
     }
 
     private var header: some View {
@@ -81,7 +84,7 @@ struct SetKeypad: View {
                 Text(number.map { "Série \($0)" } ?? (set?.type.label ?? "Série")).font(.caption).foregroundStyle(.secondary)
             }
             Spacer()
-            Button { target = nil } label: { Image(systemName: "keyboard.chevron.compact.down").font(.title3) }
+            Button { target = nil } label: { Image(systemName: "keyboard.chevron.compact.down").font(.title3).frame(minWidth: 44, minHeight: 44).contentShape(.rect) }
                 .accessibilityLabel("Fermer le pavé")
         }
     }
@@ -91,12 +94,12 @@ struct SetKeypad: View {
         let shown = active && !fresh ? (buffer.isEmpty ? "0" : buffer) : value.map { Format.number($0) } ?? "–"
         return Button { target?.input = kind } label: {
             VStack(spacing: 2) {
-                Text(shown).font(.system(size: 34, weight: .bold, design: .rounded)).monospacedDigit()
+                Text(shown).font(.system(size: 28, weight: .bold, design: .rounded)).monospacedDigit()
                     .lineLimit(1).minimumScaleFactor(0.5)
                 Text(title).font(.caption).foregroundStyle(.secondary)
             }
             .frame(maxWidth: .infinity)
-            .padding(.vertical, 8)
+            .padding(.vertical, 6)
             .background(Color(.tertiarySystemFill), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
             .overlay {
                 RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(active ? Color.fonte : .clear, lineWidth: 2)
@@ -110,7 +113,7 @@ struct SetKeypad: View {
         return Button { change(by: delta) } label: {
             Text("\(delta > 0 ? "+" : "−")\(Format.number(abs(delta)))\(unit)")
                 .font(.title3.weight(.semibold)).monospacedDigit()
-                .frame(maxWidth: .infinity).frame(height: 46)
+                .frame(maxWidth: .infinity).frame(height: 40)
         }
         .buttonStyle(.bordered)
     }
@@ -121,7 +124,7 @@ struct SetKeypad: View {
                 if let symbol { Image(systemName: symbol) } else { Text(label) }
             }
             .font(.title2.weight(.medium))
-            .frame(maxWidth: .infinity).frame(height: 48)
+            .frame(maxWidth: .infinity).frame(height: 44)
             .background(Color(.secondarySystemFill), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         }
         .buttonStyle(.plain)
@@ -178,6 +181,7 @@ struct SetKeypad: View {
         apply(value)
         buffer = ""
         fresh = true
+        steps += 1
     }
 
     /// Charge, puis reps, puis la série suivante.
@@ -192,9 +196,13 @@ struct SetKeypad: View {
         target = KeypadTarget(setId: nextId, input: hasWeight ? .weight : .reps)
     }
 
-    /// Coche la série (le repos démarre), puis passe à la prochaine pas faite.
+    /// Coche la série (le repos démarre), puis passe à la prochaine pas faite. Sans reps, on les demande d'abord.
     private func validate() {
         guard let set else { return }
+        if !set.isDone, !set.hasReps {
+            target = KeypadTarget(setId: set.id ?? 0, input: .reps)
+            return
+        }
         if !set.isDone, let updated = try? service.toggle(set) { onCheck(updated) }
         let after = entry.sets.drop { $0.id != set.id }.dropFirst()
         if let next = after.first(where: { !$0.isDone }), let id = next.id {

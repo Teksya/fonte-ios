@@ -35,6 +35,7 @@ struct EstimateMealView: View {
                                 Button { self.photo = nil } label: {
                                     Image(systemName: "xmark.circle.fill").font(.title2).symbolRenderingMode(.palette).foregroundStyle(.white, .black.opacity(0.5))
                                 }
+                                .accessibilityLabel("Retirer la photo")
                                 .padding(8)
                             }
                             .listRowInsets(EdgeInsets())

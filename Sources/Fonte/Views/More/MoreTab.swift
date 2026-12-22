@@ -6,6 +6,8 @@ import FonteKit
 /// Plus : ce que le site range dans Bibliothèque, Nutrition et Réglages.
 struct MoreTab: View {
     @State private var profile = ProfileStore.load()
+    /// Le profil peut changer ailleurs (onglet Corps, sauvegarde restaurée) : on ne garde pas une vieille copie.
+    @AppStorage("bodyProfile") private var profileData: Data?
     @AppStorage("aiFeatures") private var aiFeatures = true
 
     var body: some View {
@@ -35,15 +37,6 @@ struct MoreTab: View {
                         NavigationLink { MealPlanView() } label: { Label("Préparer mes repas (IA)", systemImage: "fork.knife.circle") }
                     }
                     NavigationLink { RemindersView() } label: { Label("Rappels", systemImage: "bell.badge") }
-                }
-                Section("Salle") {
-                    NavigationLink { FitnessParkView() } label: {
-                        LabeledContent {
-                            Text(FitnessParkService.shared.isConnected ? "Connecté" : "Non connecté")
-                        } label: {
-                            Label("Fitness Park", systemImage: "qrcode")
-                        }
-                    }
                 }
                 Section("Réglages") {
                     NavigationLink { AccountView() } label: {
@@ -79,6 +72,7 @@ struct MoreTab: View {
                 }
             }
             .navigationTitle("Plus")
+            .onChange(of: profileData) { profile = ProfileStore.load() }
         }
     }
 }
@@ -385,6 +379,7 @@ struct AccountView: View {
                             .frame(maxWidth: .infinity)
                     }
                     .glassButton(prominent: true)
+                    .tint(.fonteFill)
                     .listRowBackground(Color.clear)
                 }
                 if let error = sync.lastError {

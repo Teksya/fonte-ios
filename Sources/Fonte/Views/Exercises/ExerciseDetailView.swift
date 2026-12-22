@@ -35,10 +35,7 @@ struct ExerciseDetailView: View {
                 }
             }
             Section {
-                if let url = exercise.imageURL {
-                    AsyncImage(url: url) { $0.resizable().scaledToFit() } placeholder: { ProgressView() }
-                        .frame(maxWidth: .infinity, minHeight: 160)
-                }
+                if let key = exercise.photoKey { ExerciseMovement(key: key) }
                 LabeledContent("Muscle", value: exercise.muscle.label)
                 LabeledContent("Matériel", value: exercise.equipment.label)
                 LabeledContent("Niveau", value: exercise.level.label)

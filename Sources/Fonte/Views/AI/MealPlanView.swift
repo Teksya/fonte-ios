@@ -87,6 +87,7 @@ struct MealPlanView: View {
     @State private var error: String?
     @State private var asking = false
     @State private var working = false
+    @State private var confirmClear = false
 
     var body: some View {
         List {
@@ -139,6 +140,8 @@ struct MealPlanView: View {
                         Label("Pas encore de plan", systemImage: "fork.knife.circle")
                     } description: {
                         Text("Le coach compose tes repas d'un à sept jours, selon tes besoins, tes goûts, ton budget et ton temps.")
+                    } actions: {
+                        Button("Préparer mes repas") { asking = true }.glassButton(prominent: true).tint(.fonteFill)
                     }
                 }
             } else if error == nil {
@@ -150,12 +153,18 @@ struct MealPlanView: View {
             Menu {
                 Button { asking = true } label: { Label("Préparer de nouveaux repas", systemImage: "wand.and.stars") }
                 if state?.plan != nil {
-                    Button(role: .destructive) { Task { await clear() } } label: { Label("Effacer le plan", systemImage: "trash") }
+                    Button(role: .destructive) { confirmClear = true } label: { Label("Effacer le plan", systemImage: "trash") }
                 }
             } label: {
                 Image(systemName: "plus")
             }
-            .disabled(state?.status == "running" || working)
+            .accessibilityLabel("Préparer ou effacer")
+            .disabled(state == nil || state?.status == "running" || working)
+        }
+        .confirmationDialog("Effacer le plan ?", isPresented: $confirmClear, titleVisibility: .visible) {
+            Button("Effacer le plan", role: .destructive) { Task { await clear() } }
+        } message: {
+            Text("Les repas déjà ajoutés à ton journal restent.")
         }
         .sheet(isPresented: $asking) {
             if let state { MealPlanForm(state: state) { await reload() } }

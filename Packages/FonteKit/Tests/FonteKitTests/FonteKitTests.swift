@@ -248,3 +248,81 @@ import Testing
         #expect(Deload.sets(2) == 2)
     }
 }
+
+@Suite struct GoalTests {
+    private let now = Date(timeIntervalSince1970: 1_800_000_000)
+    private func points(_ values: [Double], every days: Double = 7) -> [GoalPoint] {
+        values.enumerated().map { index, value in
+            GoalPoint(date: now.addingTimeInterval(-Double(values.count - 1 - index) * days * 86_400), value: value)
+        }
+    }
+
+    @Test func progressWorksBothWays() {
+        #expect(Goals.progress(start: 80, current: 90, target: 100) == 0.5)
+        #expect(Goals.progress(start: 80, current: 77.5, target: 75) == 0.5)
+        #expect(Goals.progress(start: 80, current: 70, target: 100) == 0)
+        #expect(Goals.reached(start: 80, current: 100, target: 100))
+        #expect(!Goals.reached(start: 80, current: 76, target: 75))
+        #expect(Goals.reached(start: 80, current: 74.8, target: 75))
+    }
+
+    @Test func aSteadyPaceGivesADate() {
+        // +2 kg par semaine, 90 aujourd'hui : 100 dans 5 semaines.
+        let date = Goals.projection(points([82, 84, 86, 88, 90]), target: 100, now: now)
+        #expect(date.map { abs($0.timeIntervalSince(now) / 86_400 - 35) < 0.01 } == true)
+    }
+
+    @Test func noDateWithoutEnoughProof() {
+        #expect(Goals.projection(points([84, 86, 88]), target: 100, now: now) == nil)
+        #expect(Goals.projection(points([84, 86, 88, 90], every: 2), target: 100, now: now) == nil)
+        #expect(Goals.projection(points([90, 90, 90, 90]), target: 100, now: now) == nil)
+        #expect(Goals.projection(points([90, 88, 86, 84]), target: 100, now: now) == nil)
+        #expect(Goals.projection(points([80, 80.1, 80.2, 80.3]), target: 140, now: now) == nil)
+    }
+}
+
+@Suite struct WeeklyVolumeTests {
+    @Test func plannedWorkoutsCount() {
+        // 1 séance faite sur 3 : les deux suivantes de la rotation comptent, dans l'ordre.
+        let gaps = WeeklyVolume.gaps(done: [.pectoraux: 4], workouts: 1, days: 3, rotation: [[.dos: 6], [.pectoraux: 6, .quadriceps: 3]])
+        #expect(gaps.map(\.muscle) == [.epaules, .ischios, .quadriceps, .dos])
+        #expect(gaps.map(\.missing) == [10, 10, 7, 4])
+    }
+
+    @Test func nothingPlannedOnceTheWeekIsDone() {
+        let gaps = WeeklyVolume.gaps(done: [.dos: 6, .pectoraux: 8], workouts: 3, days: 3, rotation: [[.dos: 6]])
+        #expect(gaps.first(where: { $0.muscle == .dos })?.missing == 4)
+        // 2 séries de moins que le repère : trop peu pour en parler.
+        #expect(!gaps.contains { $0.muscle == .pectoraux })
+    }
+}
+
+@Suite struct SharedRoutineTests {
+    private let routine = SharedRoutine(name: "Haut A", items: [
+        .init(name: "Développé couché", muscle: .pectoraux, equipment: .barre, kind: .weight, sets: 4, repMin: 6, repMax: 8, rest: 180, superset: "A"),
+        .init(name: "Gainage", muscle: .abdos, equipment: .poids_du_corps, kind: .time, sets: 2, repMin: 30, repMax: 60, rest: 60),
+    ])
+
+    @Test func roundTrip() {
+        #expect(SharedRoutine(code: routine.code) == routine)
+        #expect(routine.code.allSatisfy { $0.isASCII && ($0.isLetter || $0.isNumber || $0 == "-" || $0 == "_") })
+    }
+
+    @Test func badCodesAreRefused() {
+        #expect(SharedRoutine(code: "") == nil)
+        #expect(SharedRoutine(code: "pas-un-code") == nil)
+        #expect(SharedRoutine(code: SharedRoutine(name: "Vide", items: []).code) == nil)
+    }
+
+    @Test func valuesAreBounded() {
+        let wild = SharedRoutine(name: "  ", items: [.init(name: "X\nY", muscle: .dos, equipment: .autre, kind: .weight, sets: 900, repMin: -3, repMax: -9, rest: 99_999, superset: "Z")])
+        let clean = SharedRoutine(code: wild.code)
+        #expect(clean?.name == "Séance partagée")
+        #expect(clean?.items.first?.name == "X Y")
+        #expect(clean?.items.first?.sets == 10)
+        #expect(clean?.items.first?.repMin == 1)
+        #expect(clean?.items.first?.repMax == 1)
+        #expect(clean?.items.first?.rest == 600)
+        #expect(clean?.items.first?.superset == nil)
+    }
+}

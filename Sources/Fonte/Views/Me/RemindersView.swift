@@ -7,6 +7,7 @@ struct RemindersView: View {
     @State private var reminders = ReminderStore.load()
     @State private var editing: Reminder?
     @State private var denied = false
+    @State private var confirmReset = false
 
     var body: some View {
         List {
@@ -31,7 +32,7 @@ struct RemindersView: View {
                         .buttonStyle(.borderless)
                         .tint(.primary)
                         Spacer()
-                        Toggle("", isOn: $reminder.enabled).labelsHidden()
+                        Toggle(reminder.displayTitle, isOn: $reminder.enabled).labelsHidden()
                     }
                 }
                 .onDelete { reminders.remove(atOffsets: $0) }
@@ -47,7 +48,12 @@ struct RemindersView: View {
                 } label: {
                     Label("Ajouter un rappel", systemImage: "plus.circle.fill")
                 }
-                Button("Remettre les rappels de départ", role: .destructive) { reminders = Reminder.defaults }
+                Button("Remettre les rappels de départ", role: .destructive) { confirmReset = true }
+                    .confirmationDialog("Remettre les rappels de départ ?", isPresented: $confirmReset, titleVisibility: .visible) {
+                        Button("Remettre les rappels de départ", role: .destructive) { reminders = Reminder.defaults }
+                    } message: {
+                        Text("Tes rappels ajoutés ou modifiés seront perdus.")
+                    }
             }
         }
         .navigationTitle("Rappels")
@@ -125,9 +131,11 @@ private struct ReminderEditor: View {
                             Button(day.letter) { toggle(day.number) }
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 6)
-                                .background(on ? Color.fonte : Color.secondary.opacity(0.15), in: .circle)
+                                .background(on ? Color.fonteFill : Color.secondary.opacity(0.15), in: .circle)
                                 .foregroundStyle(on ? Color.white : Color.primary)
                                 .buttonStyle(.plain)
+                                .accessibilityLabel(Calendar.current.weekdaySymbols[(day.number - 1) % 7])
+                                .accessibilityAddTraits(on ? .isSelected : [])
                         }
                     }
                     Text(reminder.daysLabel.prefix(1).uppercased() + reminder.daysLabel.dropFirst()).font(.caption).foregroundStyle(.secondary)

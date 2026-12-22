@@ -1,3 +1,4 @@
+import AVFoundation
 import SwiftUI
 import GRDB
 import VisionKit
@@ -17,6 +18,11 @@ struct FoodSearchView: View {
     @State private var chosen: Food?
     @State private var scanning = false
     @State private var scanMessage: String?
+    @State private var cameraDenied = false
+    /// La feuille reste ouverte après un ajout : un repas a souvent plusieurs aliments.
+    @State private var added = 0
+    @State private var lastAdded = ""
+    @Environment(\.openURL) private var openURL
     @State private var creatingFood = false
     @State private var estimating = false
     @AppStorage("aiFeatures") private var aiFeatures = true
@@ -24,12 +30,23 @@ struct FoodSearchView: View {
     var body: some View {
         NavigationStack {
             List {
+                if let scanMessage { Section { Text(scanMessage).foregroundStyle(.secondary) } }
+                if cameraDenied {
+                    Section {
+                        Text("Fonte n'a pas accès à la caméra : le scan du code-barres ne peut pas s'ouvrir.").foregroundStyle(.secondary)
+                        Button("Ouvrir les réglages") {
+                            if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+                        }
+                    }
+                }
                 if search.isEmpty && !recents.isEmpty {
                     Section("Récents") {
                         ForEach(recents) { entry in
                             Button {
-                                attempt { try NutritionService().repeatEntry(entry, meal: meal, day: day) }
-                                dismiss()
+                                attempt {
+                                    try NutritionService().repeatEntry(entry, meal: meal, day: day)
+                                    noteAdded(entry.label)
+                                }
                             } label: {
                                 HStack {
                                     Text(entry.label).lineLimit(1)
@@ -72,7 +89,6 @@ struct FoodSearchView: View {
                             }
                     }
                 }
-                if let scanMessage { Section { Text(scanMessage).foregroundStyle(.secondary) } }
                 Section {
                     if aiFeatures {
                         Button { estimating = true } label: { Label("Décrire le repas, l'IA estime", systemImage: "wand.and.stars") }
@@ -84,19 +100,31 @@ struct FoodSearchView: View {
             .navigationTitle(meal.label)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Fermer") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button(added > 0 ? "Terminé" : "Fermer") { dismiss() } }
                 ToolbarItem(placement: .primaryAction) {
-                    Button { scanning = true } label: { Image(systemName: "barcode.viewfinder") }
+                    Button { Task { await scan() } } label: { Label("Scanner un code-barres", systemImage: "barcode.viewfinder") }
                         .disabled(!DataScannerViewController.isSupported)
                 }
             }
+            .safeAreaInset(edge: .bottom) {
+                if added > 0 {
+                    Label(added == 1 ? "Ajouté : \(lastAdded)" : "\(added) ajoutés, dernier : \(lastAdded)", systemImage: "checkmark.circle.fill")
+                        .font(.subheadline.weight(.medium)).lineLimit(1)
+                        .padding(.horizontal, 16).padding(.vertical, 10)
+                        .glassBackground(in: Capsule())
+                        .padding(.horizontal).padding(.bottom, 8)
+                        .transition(.move(edge: .bottom).combined(with: .opacity))
+                }
+            }
+            .animation(.snappy, value: added)
+            .sensoryFeedback(.success, trigger: added)
             .task(id: search) { await load() }
             .sheet(isPresented: $estimating) { EstimateMealView(meal: meal, day: day) }
             .sheet(item: $chosenRecipe) { detail in
-                RecipeLogView(detail: detail, meal: meal, day: day) { dismiss() }.presentationDetents([.medium, .large])
+                RecipeLogView(detail: detail, meal: meal, day: day) { noteAdded(detail.recipe.name) }.presentationDetents([.medium, .large])
             }
             .sheet(item: $chosen) { food in
-                FoodAmountView(food: food, meal: meal, day: day) { dismiss() }.presentationDetents([.medium, .large])
+                FoodAmountView(food: food, meal: meal, day: day) { noteAdded(food.name) }.presentationDetents([.medium, .large])
             }
             .sheet(isPresented: $creatingFood, onDismiss: { Task { await load() } }) {
                 CustomFoodView(initialName: search).presentationDetents([.medium, .large])
@@ -111,6 +139,23 @@ struct FoodSearchView: View {
                 .ignoresSafeArea()
             }
         }
+    }
+
+    /// Un aliment vient d'être noté : on le dit, et la recherche repart à vide pour le suivant.
+    private func noteAdded(_ label: String) {
+        lastAdded = label
+        added += 1
+        search = ""
+        scanMessage = nil
+    }
+
+    private func scan() async {
+        switch AVCaptureDevice.authorizationStatus(for: .video) {
+        case .notDetermined: cameraDenied = !(await AVCaptureDevice.requestAccess(for: .video))
+        case .denied, .restricted: cameraDenied = true
+        default: cameraDenied = false
+        }
+        if !cameraDenied { scanMessage = nil; scanning = true }
     }
 
     private func load() async {
@@ -201,9 +246,11 @@ struct FoodAmountView: View {
                 ToolbarItem(placement: .cancellationAction) { Button("Annuler") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Ajouter") {
-                        attempt { try NutritionService().log(food, grams: totalGrams, portion: portion, count: count, meal: meal, day: day) }
+                        attempt {
+                            try NutritionService().log(food, grams: totalGrams, portion: portion, count: count, meal: meal, day: day)
+                            done()
+                        }
                         dismiss()
-                        done()
                     }
                     .disabled(totalGrams <= 0)
                 }

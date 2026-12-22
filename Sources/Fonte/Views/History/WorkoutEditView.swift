@@ -104,7 +104,7 @@ struct PastWorkoutSheet: View {
                             dismiss()
                             created(id)
                         } catch {
-                            print("Fonte :", error)
+                            FailureAlert.show(error.localizedDescription)
                         }
                     }
                 }
@@ -124,6 +124,7 @@ struct WorkoutEditView: View {
     @State private var notes = ""
     @State private var loaded = false
     @State private var picking = false
+    @State private var removing: EntryDetail?
 
     private var service: WorkoutService { WorkoutService() }
 
@@ -160,8 +161,8 @@ struct WorkoutEditView: View {
                         HStack {
                             Text(entry.exercise.name)
                             Spacer()
-                            Button(role: .destructive) { attempt { try service.remove(entry.entry) } } label: {
-                                Image(systemName: "trash")
+                            Button(role: .destructive) { removing = entry } label: {
+                                Image(systemName: "trash").frame(minWidth: 44, minHeight: 32).contentShape(.rect)
                             }
                             .accessibilityLabel("Retirer \(entry.exercise.name)")
                         }
@@ -180,6 +181,12 @@ struct WorkoutEditView: View {
             ToolbarItem(placement: .confirmationAction) {
                 Button("OK") { saveInfo(); dismiss() }
             }
+        }
+        .confirmationDialog("Retirer \(removing?.exercise.name ?? "") ?", isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }),
+                            titleVisibility: .visible, presenting: removing) { entry in
+            Button("Retirer de la séance", role: .destructive) { attempt { try service.remove(entry.entry) } }
+        } message: { _ in
+            Text("Ses séries déjà faites seront perdues.")
         }
         .sheet(isPresented: $picking) {
             ExercisePicker { exercise in attempt { try service.addDone(exerciseId: exercise.id!, to: workoutId) } }

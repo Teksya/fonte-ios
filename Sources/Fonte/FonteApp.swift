@@ -10,6 +10,8 @@ struct FonteApp: App {
 
     init() {
         _ = AppDatabase.shared
+        // Restes d'une ancienne version (carte de salle de sport, retirée) : on les efface du téléphone.
+        for key in ["fp_number", "fp_externalId"] { UserDefaults.standard.removeObject(forKey: key) }
     }
 
     var body: some Scene {
@@ -18,7 +20,6 @@ struct FonteApp: App {
                 .environment(restTimer)
                 .environment(health)
                 .environment(AppRouter.shared)
-                .task { await RestTimer.requestPermission() }
                 .task {
                     SyncService.shared.start()
                     WidgetService.start()
@@ -42,6 +43,8 @@ final class AppRouter {
     var tab: AppTab = .session
     var mealToLog: Meal?
     var addWeight = false
+    /// Une séance type reçue par lien ou QR code, à accepter ou non.
+    var sharedRoutine: SharedRoutine?
 }
 
 struct RootView: View {
@@ -73,7 +76,19 @@ struct RootView: View {
             }
         }
         .onAppear { whatsNew = Changelog.pending(onboarded: onboarded) }
+        // Les notifications se demandent une fois l'accueil passé, pas par-dessus le premier écran.
+        .task(id: onboarded) { if onboarded { await RestTimer.requestPermission() } }
         .sheet(item: $whatsNew, onDismiss: Changelog.markSeen) { WhatsNewSheet(entry: $0) }
+        // Après l'accueil seulement : y choisir un programme archive les séances types déjà là.
+        // Posée sur l'écran du dessus : une feuille SwiftUI de la racine ne s'ouvre pas si un onglet en montre déjà une.
+        .task(id: onboarded && whatsNew == nil ? router.sharedRoutine : nil) {
+            guard onboarded, whatsNew == nil, let shared = self.router.sharedRoutine else { return }
+            // Le temps que l'app passe au premier plan, ou que la feuille des nouveautés se ferme.
+            try? await Task.sleep(for: .milliseconds(700))
+            guard let top = await TopScreen.ready(), !Task.isCancelled else { return }
+            self.router.sharedRoutine = nil
+            top.present(UIHostingController(rootView: ReceivedRoutineView(shared: shared).tint(.fonte)), animated: true)
+        }
         .onChange(of: scenePhase) { _, phase in
             if phase != .inactive { Task { await ReminderService.refresh() } }
             if phase == .active { Task { await SyncService.shared.syncIfConnected() } }
@@ -140,7 +155,49 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
     }
 }
 
-/// Affiche une erreur d'écriture sans planter l'app.
+/// Lance une écriture ; si elle échoue, le dit à l'écran sans planter l'app.
 func attempt(_ action: () throws -> Void) {
-    do { try action() } catch { print("Fonte :", error) }
+    do { try action() } catch {
+        print("Fonte :", error)
+        let message = error.localizedDescription
+        Task { @MainActor in
+            // Beaucoup d'écrans se ferment juste après l'écriture : on attend la fin de l'animation, sinon l'alerte part avec eux.
+            try? await Task.sleep(for: .milliseconds(700))
+            FailureAlert.show(message)
+        }
+    }
+}
+
+/// L'écran du dessus, feuille ouverte ou non.
+@MainActor
+enum TopScreen {
+    /// Attend que l'app soit au premier plan : un lien ou une notification arrive juste avant. Nil après 5 s.
+    static func ready() async -> UIViewController? {
+        for _ in 0..<25 {
+            if let top = current { return top }
+            do { try await Task.sleep(for: .milliseconds(200)) } catch { return nil }
+        }
+        return nil
+    }
+
+    private static var current: UIViewController? {
+        let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+        guard let scene = scenes.first(where: { $0.activationState == .foregroundActive }),
+              var top = scene.keyWindow?.rootViewController else { return nil }
+        while let next = top.presentedViewController, !next.isBeingDismissed { top = next }
+        return top
+    }
+}
+
+/// Une alerte posée sur l'écran du dessus (une alerte SwiftUI de la racine resterait derrière une feuille ouverte).
+@MainActor
+enum FailureAlert {
+    static func show(_ message: String, title: String = String(localized: "Modification non enregistrée")) {
+        Task {
+            guard let top = await TopScreen.ready(), !(top is UIAlertController) else { return }
+            let alert = UIAlertController(title: title, message: message, preferredStyle: .alert)
+            alert.addAction(UIAlertAction(title: "OK", style: .default))
+            top.present(alert, animated: true)
+        }
+    }
 }

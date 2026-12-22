@@ -110,6 +110,8 @@ struct WorkoutDetailView: View {
     @State private var live: LiveQuery<WorkoutDetail?>
     private let initial: WorkoutDetail
     @State private var confirmDelete = false
+    @State private var newRoutineId: Int64?
+    @State private var showNewRoutine = false
 
     init(detail: WorkoutDetail) {
         initial = detail
@@ -153,6 +155,19 @@ struct WorkoutDetailView: View {
             }
             WorkoutReviewSection(workout: detail.workout)
             Section {
+                Button {
+                    attempt {
+                        newRoutineId = try WorkoutService().createRoutine(from: detail)
+                        showNewRoutine = newRoutineId != nil
+                    }
+                } label: {
+                    Label("En faire une séance type", systemImage: "square.on.square")
+                }
+                .disabled(detail.entries.allSatisfy { $0.doneSets.isEmpty })
+            } footer: {
+                Text("Ses exercices, séries, repos et supersets deviennent une séance type, à la fin de ta rotation. Tu peux ensuite la modifier.")
+            }
+            Section {
                 Button("Supprimer la séance", role: .destructive) { confirmDelete = true }
             }
         }
@@ -160,6 +175,9 @@ struct WorkoutDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             NavigationLink { WorkoutEditView(workoutId: detail.workout.id!) } label: { Text("Modifier") }
+        }
+        .navigationDestination(isPresented: $showNewRoutine) {
+            if let newRoutineId { RoutineEditor(routineId: newRoutineId) }
         }
         .confirmationDialog("Supprimer cette séance ?", isPresented: $confirmDelete, titleVisibility: .visible) {
             Button("Supprimer", role: .destructive) {

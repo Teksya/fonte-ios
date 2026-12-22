@@ -16,6 +16,14 @@ enum DeloadPlan {
     /// Le cycle repart de cette semaine (semaine 1).
     static func restart() { UserDefaults.standard.set(Date.now, forKey: startKey) }
 
+    /// Un programme en cycles règle la décharge avec lui, en repartant de la semaine 1. Un réglage déjà choisi reste,
+    /// sauf si le programme remplace les séances types actuelles.
+    static func adopt(_ program: Program, replacing: Bool) {
+        guard let cycle = program.cycleWeeks, replacing || weeks == 0 else { return }
+        UserDefaults.standard.set(cycle, forKey: weeksKey)
+        restart()
+    }
+
     /// Cette semaine devient la semaine de décharge, et le cycle suivant part de la semaine prochaine.
     static func deloadThisWeek() {
         let back = Calendar.iso8601Local.date(byAdding: .weekOfYear, value: -max(weeks, 1), to: .now) ?? .now

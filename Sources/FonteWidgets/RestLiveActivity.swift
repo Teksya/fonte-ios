@@ -4,8 +4,16 @@ import WidgetKit
 import FonteKit
 
 extension ShapeStyle where Self == Color {
-    /// Le bleu de Fonte, celui du site (#2563eb).
-    static var fonte: Color { Color(red: 37 / 255, green: 99 / 255, blue: 235 / 255) }
+    /// Le bleu de Fonte, celui du site (#2563eb), plus clair en mode sombre (comme `Style.swift` dans l'app).
+    static var fonte: Color { FonteColor.accent }
+}
+
+private enum FonteColor {
+    static let accent = Color(uiColor: UIColor { traits in
+        traits.userInterfaceStyle == .dark
+            ? UIColor(red: 77 / 255, green: 134 / 255, blue: 247 / 255, alpha: 1)
+            : UIColor(red: 37 / 255, green: 99 / 255, blue: 235 / 255, alpha: 1)
+    })
 }
 
 @main
@@ -14,6 +22,10 @@ struct FonteWidgetsBundle: WidgetBundle {
         RestLiveActivity()
         NextWorkoutWidget()
         TodayWidget()
+        #if APP_INTENTS
+        StartWorkoutControl()
+        AddWaterControl()
+        #endif
     }
 }
 

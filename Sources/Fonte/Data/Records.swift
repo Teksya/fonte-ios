@@ -46,13 +46,18 @@ struct Exercise: Record {
         isCustom = true
     }
 
-    var imageURL: URL? { Self.imageURL(key: imageKey) }
+    /// L'identifiant de la photo, s'il y en a une (effacé sur le site, il arrive vide).
+    var photoKey: String? { imageKey.flatMap { key in
+        let trimmed = key.trimmingCharacters(in: .whitespaces)
+        return trimmed.isEmpty ? nil : trimmed
+    } }
 
     /// La photo d'un exercice de la base libre free-exercise-db, comme imageUrl() de src/enums.ts (« Barbell_Squat »).
-    static func imageURL(key: String?) -> URL? {
+    /// `frame` : 0 au départ du mouvement, 1 à l'arrivée.
+    static func imageURL(key: String?, frame: Int = 0) -> URL? {
         guard let trimmed = key?.trimmingCharacters(in: .whitespaces), !trimmed.isEmpty,
               let encoded = trimmed.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) else { return nil }
-        return URL(string: "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/\(encoded)/0.jpg")
+        return URL(string: "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/\(encoded)/\(frame).jpg")
     }
 
     /// Les consignes, s'il y en a (une consigne effacée sur le site arrive vide).
@@ -137,6 +142,9 @@ struct WorkoutSet: Record {
     static let databaseTableName = "workoutSet"
 
     var record: SetRecord { SetRecord(weight: weight, reps: reps, rpe: rpe, type: type) }
+
+    /// Des reps (ou une durée) sont notées : sans elles, une série cochée ne compterait nulle part.
+    var hasReps: Bool { (reps ?? 0) > 0 }
 }
 
 struct BodyMetric: Record {

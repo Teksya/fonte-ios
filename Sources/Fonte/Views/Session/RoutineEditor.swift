@@ -14,6 +14,7 @@ struct RoutineEditor: View {
     @State private var name = ""
     @State private var notes = ""
     @State private var picking = false
+    @State private var sharing: RoutineDetail?
     @State private var confirmArchive = false
     @State private var editMode: EditMode = .inactive
 
@@ -54,12 +55,25 @@ struct RoutineEditor: View {
                 } footer: {
                     Text("Sans réglage, la fourchette de reps et le repos sont ceux de l'exercice. Même lettre de superset : enchaînés sans repos.")
                 }
+                if !current.items.isEmpty {
+                    Section {
+                        Button { sharing = current } label: { Label("Partager cette séance type", systemImage: "square.and.arrow.up") }
+                    }
+                }
                 if routineId != nil {
                     Section {
                         Button("Archiver cette séance type", role: .destructive) { confirmArchive = true }
                     } footer: {
                         Text("Elle sort de la rotation. Les séances déjà faites restent dans l'historique. Tu peux la restaurer depuis Séance › Séances types archivées.")
                     }
+                }
+            } else if id == nil {
+                Section {
+                    Button { picking = true } label: { Label("Ajouter un exercice", systemImage: "plus") }
+                } header: {
+                    Text("Exercices")
+                } footer: {
+                    Text("Elle arrive à la fin de ta rotation dès que tu lui donnes un nom ou un premier exercice.")
                 }
             }
         }
@@ -68,9 +82,10 @@ struct RoutineEditor: View {
         .toolbar { Button(editMode.isEditing ? "OK" : "Réordonner") { editMode = editMode.isEditing ? .inactive : .active } }
         .sheet(isPresented: $picking) {
             ExercisePicker { exercise in
-                if let id, let exerciseId = exercise.id { attempt { try service.addItem(exerciseId: exerciseId, to: id) } }
+                if let exerciseId = exercise.id, let id = existingOrNew() { attempt { try service.addItem(exerciseId: exerciseId, to: id) } }
             }
         }
+        .sheet(item: $sharing) { ShareRoutineView(detail: $0) }
         .confirmationDialog("Archiver \(name) ?", isPresented: $confirmArchive, titleVisibility: .visible) {
             Button("Archiver", role: .destructive) {
                 saveHeader()
@@ -83,28 +98,45 @@ struct RoutineEditor: View {
     }
 
     private func load() {
-        guard data == nil else { return }
-        var current = routineId
-        if current == nil {
-            let sort = (try? AppDatabase.shared.writer.read { db in try Int.fetchOne(db, sql: "SELECT MAX(sort) FROM routine WHERE isArchived = 0") }) ?? nil
-            current = try? service.save(Routine(name: "Nouvelle séance", sort: (sort ?? -1) + 1)).id
-        }
-        guard let current else { return }
+        guard data == nil, let routineId else { return }
+        open(routineId)
+        name = data?.value.detail?.routine.name ?? ""
+        notes = data?.value.detail?.routine.notes ?? ""
+    }
+
+    private func open(_ current: Int64) {
         id = current
-        let query = LiveQuery<(detail: RoutineDetail?, order: [Int64])>((nil, [])) { db in
+        data = LiveQuery<(detail: RoutineDetail?, order: [Int64])>((nil, [])) { db in
             (try Queries.routines(db).first { $0.routine.id == current },
              try Int64.fetchAll(db, sql: "SELECT id FROM routine WHERE isArchived = 0 ORDER BY sort, id"))
         }
-        data = query
-        name = query.value.detail?.routine.name ?? "Nouvelle séance"
-        notes = query.value.detail?.routine.notes ?? ""
+    }
+
+    /// La séance type en cours d'édition. Une nouvelle n'est créée qu'avec un nom, des notes ou un premier exercice :
+    /// ouvrir l'écran puis revenir ne laisse pas de séance type vide dans la rotation.
+    private func existingOrNew() -> Int64? {
+        if let id { return id }
+        let typed = name.trimmingCharacters(in: .whitespaces)
+        var created: Int64?
+        attempt {
+            let last = try AppDatabase.shared.writer.read { db in
+                try Int.fetchOne(db, sql: "SELECT MAX(sort) FROM routine WHERE isArchived = 0")
+            }
+            created = try service.save(Routine(name: typed.isEmpty ? "Nouvelle séance" : typed, sort: (last ?? -1) + 1)).id
+        }
+        guard let created else { return nil }
+        if typed.isEmpty { name = "Nouvelle séance" }
+        open(created)
+        return created
     }
 
     /// Enregistre le nom et les notes, relus dans la base : la séance type a pu changer entre-temps (archivée, déplacée).
     private func saveHeader() {
-        guard let id, var routine = try? AppDatabase.shared.writer.read({ db in try Routine.fetchOne(db, key: id) }) else { return }
         let newName = name.trimmingCharacters(in: .whitespaces)
         let trimmedNotes = notes.trimmingCharacters(in: .whitespacesAndNewlines)
+        if id == nil, newName.isEmpty, trimmedNotes.isEmpty { return }
+        guard let id = existingOrNew(),
+              var routine = try? AppDatabase.shared.writer.read({ db in try Routine.fetchOne(db, key: id) }) else { return }
         let newNotes: String? = trimmedNotes.isEmpty ? nil : trimmedNotes
         guard (!newName.isEmpty && newName != routine.name) || newNotes != routine.notes else { return }
         if !newName.isEmpty { routine.name = newName }

@@ -113,7 +113,7 @@ struct Reminder: Codable, Equatable, Identifiable {
 }
 
 enum ReminderStore {
-    private static let key = "reminders.v2"
+    static let key = "reminders.v2"
 
     static func load() -> [Reminder] {
         guard let data = UserDefaults.standard.data(forKey: key), let list = try? JSONDecoder().decode([Reminder].self, from: data) else {

@@ -25,6 +25,7 @@ struct ActiveWorkoutView: View {
     }
 
     private var service: WorkoutService { WorkoutService() }
+    private var keypadOpen: Bool { keypad != nil && !editMode.isEditing }
 
     var body: some View {
         ScrollViewReader { proxy in
@@ -42,8 +43,12 @@ struct ActiveWorkoutView: View {
             Section { WorkoutHeader(detail: detail, heartRate: health.liveHeartRate).cardRow() }
             if detail.workout.isDeload {
                 Section {
-                    Label("Semaine de décharge : charges −10 % et une série de moins, loin de l'échec. Cette séance ne compte pas pour la progression.", systemImage: "leaf")
-                        .font(.footnote).foregroundStyle(.green)
+                    Label {
+                        Text("Semaine de décharge : charges −10 % et une série de moins, loin de l'échec. Cette séance ne compte pas pour la progression.")
+                    } icon: {
+                        Image(systemName: "leaf").foregroundStyle(.green)
+                    }
+                    .font(.footnote)
                 }
             }
             if editMode.isEditing {
@@ -78,7 +83,7 @@ struct ActiveWorkoutView: View {
                 }
             }
             ToolbarItem(placement: .topBarTrailing) {
-                Button("Terminer") { finishing = true }.bold().glassButton(prominent: true).tint(.fonte)
+                Button("Terminer") { finishing = true }.bold().glassButton(prominent: true).tint(.fonteFill)
             }
         }
         // Le pavé de saisie n'est pas une feuille : il est posé en bas de la séance, qui se raccourcit au-dessus.
@@ -87,7 +92,15 @@ struct ActiveWorkoutView: View {
         .safeAreaInset(edge: .bottom, spacing: 0) {
             VStack(spacing: 0) {
                 if timer.isRunning {
-                    RestBar().padding(.horizontal).padding(.bottom, 6).transition(.move(edge: .bottom).combined(with: .opacity))
+                    // Pavé ouvert : le repos passe en une ligne, pour laisser voir les séries.
+                    Group {
+                        if keypadOpen {
+                            RestAccessory().padding(.vertical, 10).glassBackground(in: Capsule())
+                        } else {
+                            RestBar()
+                        }
+                    }
+                    .padding(.horizontal).padding(.bottom, 6).transition(.move(edge: .bottom).combined(with: .opacity))
                 }
                 if let target = keypad, !editMode.isEditing {
                     if let entry = detail.entries.first(where: { $0.sets.contains { $0.id == target.setId } }) {
@@ -108,6 +121,9 @@ struct ActiveWorkoutView: View {
             }
             .animation(.snappy(duration: 0.25), value: keypad == nil)
         }
+        .toolbar(keypadOpen ? .hidden : .visible, for: .tabBar)
+        // Sur la séance, pas sur le bandeau : il disparaît à la fin du repos, avant d'avoir pu vibrer.
+        .sensoryFeedback(.success, trigger: timer.isRunning) { old, new in old && !new }
         .sheet(item: $picker) { mode in
             ExercisePicker { exercise in
                 guard let exerciseId = exercise.id else { return }
@@ -233,11 +249,10 @@ private struct RestBar: View {
             .padding(16)
             .glassBackground(in: RoundedRectangle(cornerRadius: 28, style: .continuous))
         }
-        .sensoryFeedback(.success, trigger: timer.isRunning) { old, new in old && !new }
     }
 }
 
-/// Le repos en petit, sous les autres onglets : compte à rebours, série suivante, +15 s et Passer.
+/// Le repos en petit, sous les autres onglets et au-dessus du pavé de saisie : compte à rebours, série suivante, +15 s et Passer.
 /// Toucher le bandeau ramène à la séance.
 struct RestAccessory: View {
     @Environment(RestTimer.self) private var timer

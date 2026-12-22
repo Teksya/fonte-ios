@@ -107,7 +107,7 @@ struct AccountSettingsView: View {
                                 .font(.subheadline.weight(on ? .semibold : .regular))
                                 .frame(maxWidth: .infinity, minHeight: 36)
                                 .foregroundStyle(on ? Color.white : Color.primary)
-                                .background(on ? Color.fonte : Color(.tertiarySystemFill), in: Capsule())
+                                .background(on ? Color.fonteFill : Color(.tertiarySystemFill), in: Capsule())
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel(day.label)
@@ -150,6 +150,7 @@ struct AccountSettingsView: View {
                     .frame(maxWidth: .infinity)
                 }
                 .glassButton(prominent: true)
+                .tint(.fonteFill)
                 .disabled(saving)
                 .listRowBackground(Color.clear)
                 if let error {
@@ -313,7 +314,7 @@ struct ConnectAccountPrompt: View {
         } description: {
             Text(message)
         } actions: {
-            NavigationLink("Compte Fonte") { AccountView() }.glassButton(prominent: true)
+            NavigationLink("Compte Fonte") { AccountView() }.glassButton(prominent: true).tint(.fonteFill)
         }
     }
 }

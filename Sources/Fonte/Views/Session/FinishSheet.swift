@@ -10,6 +10,7 @@ struct FinishSheet: View {
     let detail: WorkoutDetail
     @State private var notes = ""
     @State private var shareImage: Image?
+    @State private var saveError: String?
 
     private var service: WorkoutService { WorkoutService() }
 
@@ -19,6 +20,13 @@ struct FinishSheet: View {
 
         NavigationStack {
             List {
+                if detail.doneSets.isEmpty {
+                    Section {
+                        Label("Aucune série cochée : il n'y a rien à enregistrer. Continue la séance et coche tes séries, ou annule-la depuis l'écran de séance.",
+                              systemImage: "exclamationmark.triangle.fill")
+                            .foregroundStyle(.orange)
+                    }
+                }
                 Section {
                     HStack(spacing: 10) {
                         StatTile(value: Format.duration(detail.workout.duration), label: "durée", symbol: "timer")
@@ -52,7 +60,11 @@ struct FinishSheet: View {
                     TextField("Comment ça s'est passé ?", text: $notes, axis: .vertical).lineLimit(3...6)
                 } footer: {
                     VStack(alignment: .leading, spacing: 4) {
-                        if pending > 0 { Text("\(pending) série\(pending > 1 ? "s" : "") non cochée\(pending > 1 ? "s" : "") ne sera pas enregistrée.") }
+                        if pending == 1 {
+                            Text("1 série non cochée ne sera pas enregistrée.")
+                        } else if pending > 1 {
+                            Text("\(pending) séries non cochées ne seront pas enregistrées.")
+                        }
                         if health.isAuthorized { Text("La séance sera aussi enregistrée dans Apple Santé.") }
                     }
                 }
@@ -63,8 +75,13 @@ struct FinishSheet: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Continuer") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Enregistrer") { save() }.bold()
+                    Button("Enregistrer") { save() }.bold().disabled(detail.doneSets.isEmpty)
                 }
+            }
+            .alert("Séance non enregistrée", isPresented: Binding(get: { saveError != nil }, set: { if !$0 { saveError = nil } })) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text(saveError ?? "")
             }
         }
     }
@@ -76,13 +93,21 @@ struct FinishSheet: View {
         return renderer.uiImage.map { Image(uiImage: $0) }
     }
 
+    /// Le repos et le cœur en direct ne s'arrêtent qu'une fois la séance enregistrée : en cas d'échec, elle continue.
     private func save() {
-        timer.endAll()
-        health.stopLiveHeartRate()
         let doneSets = detail.doneSets.map { (id: $0.1.id!, doneAt: $0.1.doneAt ?? .now) }
         let volume = detail.volume
-        guard let workout = try? service.finish(detail.workout.id!, notes: notes) else { dismiss(); return }
+        let finished: Workout?
+        do {
+            finished = try service.finish(detail.workout.id!, notes: notes)
+        } catch {
+            saveError = error.localizedDescription
+            return
+        }
+        timer.endAll()
+        health.stopLiveHeartRate()
         dismiss()
+        guard let workout = finished else { return }
         Task { await health.record(workout: workout, sets: doneSets, volume: volume) }
     }
 }
@@ -132,7 +157,7 @@ struct WorkoutShareCard: View {
         .foregroundStyle(.white)
         .padding(24)
         .frame(width: 360, alignment: .leading)
-        .background(LinearGradient(colors: [.fonte, .fonte.opacity(0.7)], startPoint: .topLeading, endPoint: .bottomTrailing))
+        .background(LinearGradient(colors: [.fonteFill, .fonteFill.opacity(0.7)], startPoint: .topLeading, endPoint: .bottomTrailing))
     }
 
     private func figure(_ value: String, _ label: String) -> some View {

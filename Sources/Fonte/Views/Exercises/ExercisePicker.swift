@@ -5,11 +5,13 @@ import FonteKit
 /// Choisir un exercice, dans une feuille : la liste, plus le bouton Fermer.
 struct ExercisePicker: View {
     @Environment(\.dismiss) private var dismiss
+    /// Seulement les exercices où un 1RM estimé a un sens (pas le cardio, les durées ni l'assisté).
+    var oneRepMaxOnly = false
     var onPick: (Exercise) -> Void
 
     var body: some View {
         NavigationStack {
-            ExerciseList { exercise in
+            ExerciseList(oneRepMaxOnly: oneRepMaxOnly) { exercise in
                 onPick(exercise)
                 dismiss()
             }
@@ -28,6 +30,7 @@ struct ExerciseList: View {
         let used = try Int64.fetchAll(db, sql: "SELECT DISTINCT exerciseId FROM workoutEntry")
         return (exercises, Set(used))
     }
+    var oneRepMaxOnly = false
     var onPick: ((Exercise) -> Void)?
 
     @State private var search = ""
@@ -40,7 +43,7 @@ struct ExerciseList: View {
 
     private var archivedMode: Bool { onPick == nil && showArchived }
     /// Les actifs, ou les archivés.
-    private var shelf: [Exercise] { data.value.exercises.filter { $0.isArchived == archivedMode } }
+    private var shelf: [Exercise] { data.value.exercises.filter { $0.isArchived == archivedMode && (!oneRepMaxOnly || $0.kind.hasOneRepMax) } }
 
     private var filtered: [Exercise] {
         shelf.filter { exercise in
@@ -152,9 +155,10 @@ struct ExerciseList: View {
         Button(title, action: action)
             .font(.subheadline)
             .padding(.horizontal, 12).padding(.vertical, 6)
-            .background(selected ? Color.fonte : Color.secondary.opacity(0.15), in: .capsule)
+            .background(selected ? Color.fonteFill : Color.secondary.opacity(0.15), in: .capsule)
             .foregroundStyle(selected ? Color.white : Color.primary)
             .buttonStyle(.plain)
+            .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
     /// Un filtre en menu : « Niveau », puis la valeur choisie.
@@ -173,7 +177,7 @@ struct ExerciseList: View {
             }
             .font(.subheadline)
             .padding(.horizontal, 12).padding(.vertical, 6)
-            .background(selected ? Color.fonte : Color.secondary.opacity(0.15), in: .capsule)
+            .background(selected ? Color.fonteFill : Color.secondary.opacity(0.15), in: .capsule)
             .foregroundStyle(selected ? Color.white : Color.primary)
         }
         .buttonStyle(.plain)
@@ -185,14 +189,7 @@ struct ExerciseRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            AsyncImage(url: exercise.imageURL) { image in
-                image.resizable().scaledToFill()
-            } placeholder: {
-                Image(systemName: exercise.equipment.symbol).foregroundStyle(.secondary)
-            }
-            .frame(width: 48, height: 48)
-            .background(.quaternary)
-            .clipShape(.rect(cornerRadius: 8))
+            ExerciseThumbnail(exercise: exercise)
             VStack(alignment: .leading, spacing: 2) {
                 Text(exercise.name)
                 Text("\(exercise.muscle.label) · \(exercise.equipment.label) · \(exercise.level.label)").font(.caption).foregroundStyle(.secondary)

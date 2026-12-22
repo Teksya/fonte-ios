@@ -78,6 +78,7 @@ struct ProgressPhotosView: View {
                         ForEach(months[month] ?? []) { photo in
                             Button { shown = photo } label: { PhotoThumb(photo: photo) }
                                 .buttonStyle(.plain)
+                                .accessibilityLabel("Photo du \(photo.date.formatted(date: .long, time: .omitted))")
                         }
                     }
                     .listRowInsets(EdgeInsets(top: 6, leading: 6, bottom: 6, trailing: 6))
@@ -169,7 +170,7 @@ private struct PhotoDetail: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Fermer") { dismiss() } }
                 ToolbarItem(placement: .destructiveAction) {
-                    Button(role: .destructive) { confirming = true } label: { Image(systemName: "trash") }
+                    Button(role: .destructive) { confirming = true } label: { Label("Supprimer", systemImage: "trash") }
                 }
             }
             .confirmationDialog("Supprimer cette photo ?", isPresented: $confirming, titleVisibility: .visible) {
